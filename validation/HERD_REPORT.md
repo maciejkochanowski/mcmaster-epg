@@ -68,53 +68,71 @@ Herds (distribution of true EPG among animals):
 
 ## 2. Fraction at or above a threshold and prevalence, gamma aggregation model (`aggregated_estimates`)
 
-800 herds per row with 30 animals, 400 with 100 (herds without any positive animal are skipped). Bias: mean estimate minus true fraction.
+800 herds per row with 30 animals, 400 with 100 (herds without any positive animal are skipped). Coverage with chi-square cutoffs (`calibrate=False`) and with cutoffs calibrated by a parametric bootstrap of 200 herds (`calibrate=True`; by default used below 60 animals). Width and bias of the calibrated intervals; bias: mean estimate minus true fraction.
 
-| Combination | Herd | Threshold | Animals | True fraction | Coverage | Mean width | Bias |
-|---|---|---:|---:|---:|---:|---:|---:|
-| Toxocara canis, dog, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 50 | 30 | 0.309 | 0.943 | 0.40 | +0.011 |
-| Toxocara canis, dog, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 150 | 30 | 0.193 | 0.936 | 0.41 | +0.011 |
-| Toxocara canis, dog, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 50 | 100 | 0.309 | 0.985 | 0.27 | +0.001 |
-| Toxocara canis, dog, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 150 | 100 | 0.193 | 0.980 | 0.26 | +0.002 |
-| Toxocara canis, dog, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 50 | 30 | 0.516 | 0.959 | 0.70 | +0.048 |
-| Toxocara canis, dog, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 150 | 30 | 0.089 | 0.919 | 0.38 | -0.019 |
-| Toxocara canis, dog, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 50 | 100 | 0.516 | 0.990 | 0.54 | +0.026 |
-| Toxocara canis, dog, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 150 | 100 | 0.089 | 0.990 | 0.27 | -0.014 |
-| Toxocara canis, dog, whole chamber | two groups: 70% free, 30% at 150 EPG | 50 | 100 | 0.300 | 0.993 | 0.26 | -0.001 |
-| Toxocara canis, dog, whole chamber | two groups: 70% free, 30% at 150 EPG | 150 | 100 | 0.300 | 0.920 | 0.38 | -0.170 |
-| Toxocara canis, dog, whole chamber | bimodal: 30% free, 50% at 45 EPG, 20% at 3000 | 50 | 100 | 0.200 | 0.000 | 0.17 | +0.250 |
-| Toxocara canis, dog, whole chamber | bimodal: 30% free, 50% at 45 EPG, 20% at 3000 | 150 | 100 | 0.200 | 0.077 | 0.17 | +0.154 |
-| Ascaris suum, pig, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 50 | 30 | 0.309 | 0.917 | 0.35 | +0.010 |
-| Ascaris suum, pig, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 150 | 30 | 0.193 | 0.909 | 0.30 | +0.005 |
-| Ascaris suum, pig, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 50 | 100 | 0.309 | 0.970 | 0.22 | -0.000 |
-| Ascaris suum, pig, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 150 | 100 | 0.193 | 0.978 | 0.19 | +0.000 |
-| Ascaris suum, pig, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 50 | 30 | 0.516 | 0.958 | 0.52 | +0.016 |
-| Ascaris suum, pig, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 150 | 30 | 0.089 | 0.921 | 0.25 | -0.008 |
-| Ascaris suum, pig, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 50 | 100 | 0.516 | 0.990 | 0.35 | -0.000 |
-| Ascaris suum, pig, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 150 | 100 | 0.089 | 0.998 | 0.18 | -0.000 |
-| Ascaris suum, pig, whole chamber | two groups: 70% free, 30% at 150 EPG | 50 | 100 | 0.300 | 0.960 | 0.20 | -0.004 |
-| Ascaris suum, pig, whole chamber | two groups: 70% free, 30% at 150 EPG | 150 | 100 | 0.300 | 0.797 | 0.33 | -0.152 |
-| Ascaris suum, pig, whole chamber | bimodal: 30% free, 50% at 45 EPG, 20% at 3000 | 50 | 100 | 0.200 | 0.000 | 0.15 | +0.286 |
-| Ascaris suum, pig, whole chamber | bimodal: 30% free, 50% at 45 EPG, 20% at 3000 | 150 | 100 | 0.200 | 0.005 | 0.15 | +0.181 |
+| Combination | Herd | Threshold | Animals | True fraction | Coverage, chi-square | Coverage, calibrated | Mean width | Bias |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Toxocara canis, dog, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 50 | 30 | 0.309 | 0.994 | 0.995 | 0.44 | +0.011 |
+| Toxocara canis, dog, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 150 | 30 | 0.193 | 0.990 | 0.991 | 0.45 | +0.011 |
+| Toxocara canis, dog, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 50 | 100 | 0.309 | 0.998 | 0.998 | 0.27 | +0.001 |
+| Toxocara canis, dog, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 150 | 100 | 0.193 | 0.995 | 0.998 | 0.27 | +0.002 |
+| Toxocara canis, dog, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 50 | 30 | 0.516 | 0.991 | 0.993 | 0.79 | +0.048 |
+| Toxocara canis, dog, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 150 | 30 | 0.089 | 0.998 | 0.998 | 0.49 | -0.019 |
+| Toxocara canis, dog, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 50 | 100 | 0.516 | 0.998 | 0.998 | 0.58 | +0.026 |
+| Toxocara canis, dog, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 150 | 100 | 0.089 | 0.993 | 0.995 | 0.27 | -0.014 |
+| Toxocara canis, dog, whole chamber | two groups: 70% free, 30% at 150 EPG | 50 | 100 | 0.300 | 0.988 | 0.990 | 0.26 | -0.001 |
+| Toxocara canis, dog, whole chamber | two groups: 70% free, 30% at 150 EPG | 150 | 100 | 0.300 | 0.920 | 0.920 | 0.38 | -0.170 |
+| Toxocara canis, dog, whole chamber | bimodal: 30% free, 50% at 45 EPG, 20% at 3000 | 50 | 100 | 0.200 | 0.000 | 0.000 | 0.25 | +0.250 |
+| Toxocara canis, dog, whole chamber | bimodal: 30% free, 50% at 45 EPG, 20% at 3000 | 150 | 100 | 0.200 | 0.077 | 0.083 | 0.23 | +0.154 |
+| Ascaris suum, pig, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 50 | 30 | 0.309 | 0.975 | 0.978 | 0.38 | +0.010 |
+| Ascaris suum, pig, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 150 | 30 | 0.193 | 0.978 | 0.980 | 0.33 | +0.005 |
+| Ascaris suum, pig, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 50 | 100 | 0.309 | 0.985 | 0.985 | 0.22 | -0.000 |
+| Ascaris suum, pig, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 150 | 100 | 0.193 | 0.993 | 0.993 | 0.19 | +0.000 |
+| Ascaris suum, pig, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 50 | 30 | 0.516 | 0.989 | 0.990 | 0.55 | +0.016 |
+| Ascaris suum, pig, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 150 | 30 | 0.089 | 0.980 | 0.981 | 0.28 | -0.008 |
+| Ascaris suum, pig, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 50 | 100 | 0.516 | 0.998 | 0.998 | 0.36 | -0.000 |
+| Ascaris suum, pig, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 150 | 100 | 0.089 | 0.998 | 0.998 | 0.19 | -0.000 |
+| Ascaris suum, pig, whole chamber | two groups: 70% free, 30% at 150 EPG | 50 | 100 | 0.300 | 0.940 | 0.958 | 0.20 | -0.004 |
+| Ascaris suum, pig, whole chamber | two groups: 70% free, 30% at 150 EPG | 150 | 100 | 0.300 | 0.797 | 0.802 | 0.33 | -0.152 |
+| Ascaris suum, pig, whole chamber | bimodal: 30% free, 50% at 45 EPG, 20% at 3000 | 50 | 100 | 0.200 | 0.000 | 0.000 | 0.21 | +0.286 |
+| Ascaris suum, pig, whole chamber | bimodal: 30% free, 50% at 45 EPG, 20% at 3000 | 150 | 100 | 0.200 | 0.005 | 0.005 | 0.20 | +0.181 |
 
-- Lowest coverage where the gamma model holds: 0.909; where it does not hold: 0.000.
+- Lowest coverage where the gamma model holds, 30 animals: chi-square 0.975, calibrated 0.978; 100 animals: chi-square 0.985, calibrated 0.985.
+- Where the model does not hold (100 animals): chi-square 0.000, calibrated 0.000; see the model check below.
 
 Prevalence of infection (any EPG above 0) under the same model:
 
-| Combination | Herd | Animals | True prevalence | Coverage | Upper limit 100% |
-|---|---|---:|---:|---:|---:|
-| Toxocara canis, dog, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 30 | 0.50 | 0.989 | 92% |
-| Toxocara canis, dog, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 100 | 0.50 | 0.990 | 88% |
-| Toxocara canis, dog, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 30 | 0.80 | 0.994 | 98% |
-| Toxocara canis, dog, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 100 | 0.80 | 0.993 | 91% |
-| Toxocara canis, dog, whole chamber | two groups: 70% free, 30% at 150 EPG | 100 | 0.30 | 0.985 | 5% |
-| Toxocara canis, dog, whole chamber | bimodal: 30% free, 50% at 45 EPG, 20% at 3000 | 100 | 0.70 | 0.305 | 100% |
-| Ascaris suum, pig, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 30 | 0.50 | 0.984 | 87% |
-| Ascaris suum, pig, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 100 | 0.50 | 0.978 | 67% |
-| Ascaris suum, pig, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 30 | 0.80 | 0.985 | 84% |
-| Ascaris suum, pig, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 100 | 0.80 | 0.983 | 60% |
-| Ascaris suum, pig, whole chamber | two groups: 70% free, 30% at 150 EPG | 100 | 0.30 | 0.960 | 0% |
-| Ascaris suum, pig, whole chamber | bimodal: 30% free, 50% at 45 EPG, 20% at 3000 | 100 | 0.70 | 0.003 | 100% |
+| Combination | Herd | Animals | True prevalence | Coverage, chi-square | Coverage, calibrated | Upper limit 100% |
+|---|---|---:|---:|---:|---:|---:|
+| Toxocara canis, dog, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 30 | 0.50 | 0.989 | 0.991 | 92% |
+| Toxocara canis, dog, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 100 | 0.50 | 0.990 | 0.993 | 89% |
+| Toxocara canis, dog, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 30 | 0.80 | 0.994 | 0.994 | 98% |
+| Toxocara canis, dog, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 100 | 0.80 | 0.993 | 0.993 | 91% |
+| Toxocara canis, dog, whole chamber | two groups: 70% free, 30% at 150 EPG | 100 | 0.30 | 0.985 | 0.985 | 5% |
+| Toxocara canis, dog, whole chamber | bimodal: 30% free, 50% at 45 EPG, 20% at 3000 | 100 | 0.70 | 0.305 | 0.315 | 100% |
+| Ascaris suum, pig, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 30 | 0.50 | 0.984 | 0.985 | 87% |
+| Ascaris suum, pig, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 100 | 0.50 | 0.978 | 0.978 | 69% |
+| Ascaris suum, pig, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 30 | 0.80 | 0.985 | 0.985 | 85% |
+| Ascaris suum, pig, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 100 | 0.80 | 0.983 | 0.983 | 61% |
+| Ascaris suum, pig, whole chamber | two groups: 70% free, 30% at 150 EPG | 100 | 0.30 | 0.960 | 0.960 | 0% |
+| Ascaris suum, pig, whole chamber | bimodal: 30% free, 50% at 45 EPG, 20% at 3000 | 100 | 0.70 | 0.003 | 0.003 | 100% |
+
+Model check (`model_check`): goodness-of-fit test of the counts in classes 0, 1, 2-3, 4-7, ..., 64+ (deviance, bootstrap p-value from the same 200 herds, rejection at p < 0.05), and estimates outside the limits without assumptions. Where the gamma model holds the rejection rate is the size of the test (target 0.05); where it does not hold, its power.
+
+| Combination | Herd | Animals | Herds | Goodness of fit rejected | Estimate outside the limits | Warning (either) |
+|---|---|---:|---:|---:|---:|---:|
+| Toxocara canis, dog, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 30 | 800 | 0.046 | 0.000 | 0.046 |
+| Toxocara canis, dog, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 100 | 400 | 0.048 | 0.000 | 0.048 |
+| Toxocara canis, dog, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 30 | 800 | 0.046 | 0.000 | 0.046 |
+| Toxocara canis, dog, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 100 | 400 | 0.043 | 0.000 | 0.043 |
+| Toxocara canis, dog, whole chamber | two groups: 70% free, 30% at 150 EPG | 100 | 400 | 0.062 | 0.000 | 0.062 |
+| Toxocara canis, dog, whole chamber | bimodal: 30% free, 50% at 45 EPG, 20% at 3000 | 100 | 400 | 1.000 | 0.000 | 1.000 |
+| Ascaris suum, pig, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 30 | 800 | 0.061 | 0.000 | 0.061 |
+| Ascaris suum, pig, whole chamber | aggregated: 50% free, gamma shape 0.5, mean 200 | 100 | 400 | 0.040 | 0.000 | 0.040 |
+| Ascaris suum, pig, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 30 | 800 | 0.043 | 0.000 | 0.043 |
+| Ascaris suum, pig, whole chamber | moderate: 20% free, gamma shape 2, mean 80 | 100 | 400 | 0.048 | 0.000 | 0.048 |
+| Ascaris suum, pig, whole chamber | two groups: 70% free, 30% at 150 EPG | 100 | 400 | 0.045 | 0.000 | 0.045 |
+| Ascaris suum, pig, whole chamber | bimodal: 30% free, 50% at 45 EPG, 20% at 3000 | 100 | 400 | 1.000 | 0.003 | 1.000 |
 
 ## 3. Mean EPG of the herd (`herd_mean`)
 

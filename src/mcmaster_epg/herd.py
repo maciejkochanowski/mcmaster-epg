@@ -15,7 +15,10 @@ Three questions are answered:
 
 Under the usual negative binomial (gamma) model of parasite aggregation,
 `aggregated_estimates` gives narrower intervals for the fraction above a
-threshold and an estimate of prevalence; it depends on that model.
+threshold and an estimate of prevalence; it depends on that model. In small
+herds its likelihood-ratio cutoffs are calibrated by a parametric bootstrap,
+and a goodness-of-fit test with a check against the assumption-free limits
+reports when the model does not describe the counts.
 
 The fraction of infected animals (any EPG above 0) has no upper bound: an
 animal with a very low EPG is almost always negative, so no number of
@@ -37,7 +40,7 @@ import math
 
 import numpy as np
 from scipy.optimize import brentq, linprog, minimize, minimize_scalar
-from scipy.special import expit, gammaincc, gammaln, roots_genlaguerre
+from scipy.special import expit, gammaincc, gammainccinv, gammaln, logit, roots_genlaguerre
 from scipy.stats import beta, chi2, nbinom, poisson
 
 from .profile import builtin_profile
@@ -266,9 +269,22 @@ def herd_mean(counts, model, conf=0.95):
 # limits of `fraction_above` at the price of the gamma assumption.
 
 _NODES = 40
+#: herds with fewer animals get bootstrap-calibrated intervals by default
+CALIBRATE_BELOW = 60
+#: significance level of the model check
+CHECK_ALPHA = 0.05
+#: lower edges of the count classes of the goodness-of-fit test
+GOF_EDGES = (0, 1, 2, 4, 8, 16, 32, 64)
 _A_BOUNDS = (math.log(0.02), math.log(50.0))
 _MU_BOUNDS = (math.log(1e-2), math.log(1e6))
 _Z_BOUNDS = (-12.0, 12.0)
+
+
+def _nb_pmf(y, a, m):
+    """Negative binomial pmf with shape a and mean m > 0 (the same values as
+    scipy.stats.nbinom.pmf(y, a, a / (a + m)), without its overhead)."""
+    return np.exp(gammaln(y + a) - gammaln(a) - gammaln(y + 1)
+                  - a * np.log1p(m / a) + y * (np.log(m) - np.log(a + m)))
 
 
 def _within(k):
@@ -286,18 +302,34 @@ class _Aggregated:
         self.values, self.freq = np.unique(y, return_counts=True)
         self.scale = r / model.factor
         self.g, self.gw = _within(k)
+        # optimiser tolerances; looser in the bootstrap herds (coarse=True),
+        # where the statistics are needed to about 1e-3
+        self.coarse = False
+
+    def _opts(self, fine):
+        if self.coarse:
+            return {"xatol": 1e-4, "fatol": 1e-5, "maxiter": 800}
+        return fine
 
     def infected_pmf(self, a, mu):
         m = self.scale * mu * self.g[None, :]
-        p = nbinom.pmf(self.values[:, None], a, a / (a + m))
-        return p @ self.gw
+        return _nb_pmf(self.values[:, None], a, m) @ self.gw
 
     def loglik(self, prevalence, a, mu):
         f = prevalence * self.infected_pmf(a, mu)
         f = f + (1 - prevalence) * (self.values == 0)
         return float((self.freq * np.log(np.clip(f, 1e-300, None))).sum())
 
-    def fit(self):
+    def pmf(self, values, prevalence, a, mu):
+        """P(count = v) for the counts `values` under the model."""
+        values = np.asarray(values)
+        m = self.scale * mu * self.g[None, :]
+        p = _nb_pmf(values[:, None], a, m) @ self.gw
+        return prevalence * p + (1 - prevalence) * (values == 0)
+
+    def fit(self, start=None):
+        """Maximum likelihood (prevalence, shape, mean, log-likelihood).
+        `start` (prevalence, shape, mean) replaces the first default start."""
         def nll(v):
             z, la, lmu = v
             if not (_Z_BOUNDS[0] <= z <= _Z_BOUNDS[1] and _A_BOUNDS[0] <= la <= _A_BOUNDS[1]
@@ -305,16 +337,21 @@ class _Aggregated:
                 return 1e12
             return -self.loglik(expit(z), math.exp(la), math.exp(lmu))
         mean = max(float((self.values * self.freq).sum() / self.freq.sum()), 0.05)
-        best = None
+        inits = []
         for p0, a0 in ((0.5, 1.0), (0.95, 0.3), (0.5, 3.0)):
-            mu0 = mean / (p0 * self.scale)
-            res = minimize(nll, (math.log(p0 / (1 - p0)), math.log(a0), math.log(mu0)),
-                           method="Nelder-Mead",
-                           options={"xatol": 1e-6, "fatol": 1e-8, "maxiter": 3000})
+            inits.append((math.log(p0 / (1 - p0)), math.log(a0), math.log(mean / (p0 * self.scale))))
+        if start is not None:
+            p0, a0, mu0 = start
+            z0 = float(np.clip(logit(min(max(p0, 1e-6), 1 - 1e-6)), *_Z_BOUNDS))
+            inits = [(z0, math.log(a0), math.log(mu0)), inits[0]]
+        best = None
+        for x0 in inits:
+            res = minimize(nll, x0, method="Nelder-Mead",
+                           options=self._opts({"xatol": 1e-6, "fatol": 1e-8, "maxiter": 3000}))
             if best is None or res.fun < best.fun:
                 best = res
         res = minimize(nll, best.x, method="Nelder-Mead",
-                       options={"xatol": 1e-8, "fatol": 1e-10, "maxiter": 3000})
+                       options=self._opts({"xatol": 1e-8, "fatol": 1e-10, "maxiter": 3000}))
         if res.fun < best.fun:
             best = res
         z, la, lmu = best.x
@@ -322,27 +359,76 @@ class _Aggregated:
 
     def profile(self, value, quantity, threshold, start):
         """Log-likelihood maximised with prevalence or the fraction above the
-        threshold fixed at `value`."""
-        def nll(v):
-            la, lmu = v
-            if not (_A_BOUNDS[0] <= la <= _A_BOUNDS[1] and _MU_BOUNDS[0] <= lmu <= _MU_BOUNDS[1]):
-                return 1e12
-            a, mu = math.exp(la), math.exp(lmu)
-            if quantity == "prevalence":
-                prev = value
-            else:
-                sf = float(gammaincc(a, a * threshold / mu))
-                if sf <= value:
+        threshold fixed at `value`. `start` holds (log shape, log mean)
+        starting points; the first is replaced by the optimum (warm start).
+
+        With the fraction above fixed at f, the free parameters are the
+        shape a and w, prevalence = f + (1 - f) expit(w); the mean then
+        follows from P(EPG >= t | infected) = f / prevalence. Every point
+        of this parametrisation is a valid model, so the search can start
+        anywhere (a search over (a, mean) has no valid model wherever
+        P(EPG >= t | infected) < f, which includes the maximum-likelihood
+        point when f is above the estimate)."""
+        if quantity == "prevalence":
+            def nll(v):
+                la, lmu = v
+                if not (_A_BOUNDS[0] <= la <= _A_BOUNDS[1] and _MU_BOUNDS[0] <= lmu <= _MU_BOUNDS[1]):
                     return 1e12
-                prev = value / sf
+                return -self.loglik(value, math.exp(la), math.exp(lmu))
+            best = None
+            for st in start:
+                res = minimize(nll, st, method="Nelder-Mead",
+                               options=self._opts({"xatol": 1e-5, "fatol": 1e-7, "maxiter": 1500}))
+                if best is None or res.fun < best.fun:
+                    best = res
+            start[0] = tuple(best.x)        # warm start for the next value
+            return -best.fun
+
+        f = value
+
+        def unpack(v):
+            la, w = v
+            a = math.exp(la)
+            prev = f + (1 - f) * float(expit(w))
+            x = float(gammainccinv(a, f / prev))
+            return a, prev, (a * threshold / x if x > 0 else math.inf)
+
+        def nll(v):
+            if not (_A_BOUNDS[0] <= v[0] <= _A_BOUNDS[1] and _Z_BOUNDS[0] <= v[1] <= _Z_BOUNDS[1]):
+                return 1e12
+            a, prev, mu = unpack(v)
+            if not (math.isfinite(mu) and _MU_BOUNDS[0] <= math.log(mu) <= _MU_BOUNDS[1]):
+                return 1e12
             return -self.loglik(prev, a, mu)
+
+        def to_w(la, lmu):
+            a, mu = math.exp(la), math.exp(lmu)
+            sf = float(gammaincc(a, a * threshold / mu))
+            prev = f / sf if sf > f else 1.0
+            u = (prev - f) / (1 - f) if f < 1 else 0.5
+            return float(np.clip(logit(min(max(u, 1e-5), 1 - 1e-5)), -11.5, 11.5))
+
+        inits = []
+        for la, lmu in start:
+            la = float(np.clip(la, _A_BOUNDS[0] + 1e-3, _A_BOUNDS[1] - 1e-3))
+            x0 = (la, to_w(la, lmu))
+            if x0 not in inits:
+                inits.append(x0)
+        # if no start gives a model with the mean inside its bounds (a small
+        # shape with a large fixed fraction needs a huge mean), shapes that do
+        extra = [(inits[0][0], 0.0), (0.0, 0.0), (math.log(3.0), 0.0)]
         best = None
-        for st in start:
-            res = minimize(nll, st, method="Nelder-Mead",
-                           options={"xatol": 1e-5, "fatol": 1e-7, "maxiter": 1500})
+        for x0 in inits + extra:
+            if best is not None and best.fun < 1e11 and x0 in extra:
+                break
+            res = minimize(nll, x0, method="Nelder-Mead",
+                           options=self._opts({"xatol": 1e-5, "fatol": 1e-7, "maxiter": 1500}))
             if best is None or res.fun < best.fun:
                 best = res
-        start[0] = tuple(best.x)        # warm start for the next value
+        if best.fun < 1e11:             # warm start for the next value, as (log a, log mu)
+            a, _, mu = unpack(best.x)
+            if math.isfinite(mu) and mu > 0:
+                start[0] = (math.log(a), math.log(mu))
         return -best.fun
 
 
@@ -395,12 +481,80 @@ def _profile_limit(agg, fit, quantity, threshold, cut, side):
     return brentq(g, edge, est, xtol=1e-4) if lower else brentq(g, est, edge, xtol=1e-4)
 
 
-def aggregated_estimates(counts, model, thresholds=(), conf=0.95):
+def _simulate(rng, n, fit, model):
+    """Counts of n animals drawn from the fitted aggregation model with the
+    count model at its estimates."""
+    prev, a, mu, _ = fit
+    lam = np.where(rng.random(n) < prev, rng.gamma(a, mu / a, n), 0.0)
+    m = model.recovery * lam / model.factor
+    if not (math.isinf(model.k) or model.k > 1e4):
+        m = m * rng.gamma(model.k, 1 / model.k, n)
+    return rng.poisson(m)
+
+
+def _gof_stat(agg, fit, y):
+    """Deviance G2 of the counts in the classes GOF_EDGES against the
+    fitted model."""
+    prev, a, mu, _ = fit
+    top = GOF_EDGES[-1]
+    p = agg.pmf(np.arange(top), prev, a, mu)
+    probs = [p[lo:hi].sum() for lo, hi in zip(GOF_EDGES[:-1], GOF_EDGES[1:])]
+    probs.append(max(0.0, 1.0 - p.sum()))
+    obs = np.array([((y >= lo) & (y < hi)).sum() for lo, hi in
+                    zip(GOF_EDGES, list(GOF_EDGES[1:]) + [math.inf])], float)
+    exp_ = np.clip(np.array(probs) * y.size, 1e-12, None)
+    pos = obs > 0
+    return float(2 * (obs[pos] * np.log(obs[pos] / exp_[pos])).sum())
+
+
+def _quantity_value(fit, quantity, t):
+    prev, a, mu, _ = fit
+    return float(prev if quantity == "prevalence" else prev * gammaincc(a, a * t / mu))
+
+
+def _bootstrap(y, model, fit, quantities, n_boot, seed):
+    """Parametric bootstrap from the fitted aggregation model (recovery and
+    k at their estimates). For every replicate: the likelihood-ratio
+    statistic 2 (max log-likelihood - profile log-likelihood at the value of
+    each quantity in the generating model) and the goodness-of-fit deviance."""
+    rng = np.random.default_rng(seed)
+    prev, a, mu, _ = fit
+    truth = [_quantity_value(fit, q, t) for q, t in quantities]
+    stats = np.full((n_boot, len(quantities)), np.nan)
+    gof = np.full(n_boot, np.nan)
+    for b in range(n_boot):
+        yb = _simulate(rng, y.size, fit, model)
+        agg = _Aggregated(yb, model, model.recovery, model.k)
+        agg.coarse = True
+        fb = agg.fit(start=(prev, a, mu))
+        gof[b] = _gof_stat(agg, fb, yb)
+        for j, ((q, t), v) in enumerate(zip(quantities, truth)):
+            if not 0 < v < 1:
+                continue
+            starts = [(math.log(fb[1]), math.log(fb[2])), (math.log(a), math.log(mu))]
+            ll_p = agg.profile(v, q, t, starts)
+            if ll_p > -1e11:
+                stats[b, j] = 2 * max(0.0, max(fb[3], ll_p) - ll_p)
+    return stats, gof
+
+
+def aggregated_estimates(counts, model, thresholds=(), conf=0.95, calibrate=None,
+                         n_boot=200, seed=0, check=True, free=None):
     """Prevalence and fractions at or above thresholds under the gamma
     aggregation model, with profile-likelihood intervals. As in
     `fraction_above`, the lower limits use the upper end of the recovery
     range and the upper limits its lower end, over the range of k; half of
-    1 - conf goes to the herd data, half to the parameters."""
+    1 - conf goes to the herd data, half to the parameters.
+
+    calibrate: replace the chi-square cutoff of each interval by the same
+    quantile of the likelihood-ratio statistic in `n_boot` parametric
+    bootstrap herds from the fitted model (never below the chi-square
+    cutoff). None: only for herds of fewer than CALIBRATE_BELOW animals.
+    check: model check (`model_check` in the result): a goodness-of-fit test
+    of the counts in classes 0, 1, 2-3, 4-7, ... (deviance, bootstrap
+    p-value from the same herds) and whether each estimate lies within the
+    assumption-free limits of `fraction_above` (`free`: those results, if
+    already computed). The bootstrap uses `seed`, so results are repeatable."""
     _check_conf(conf)
     s_level, p_level = _alpha_split(model, conf)
     level = 2 * s_level - 1 if model.has_ranges else conf
@@ -411,7 +565,10 @@ def aggregated_estimates(counts, model, thresholds=(), conf=0.95):
     else:
         r_lo = r_hi = model.recovery
         ks = [model.k]
-    point = _Aggregated(counts, model, model.recovery, model.k)
+    y = _counts(counts)
+    if calibrate is None:
+        calibrate = y.size < CALIBRATE_BELOW
+    point = _Aggregated(y, model, model.recovery, model.k)
     prev, a, mu, _ = fit = point.fit()
     fits = {}
     for r in {r_lo, r_hi}:
@@ -420,16 +577,47 @@ def aggregated_estimates(counts, model, thresholds=(), conf=0.95):
             fits[(r, k)] = (agg, agg.fit())
     out = {"prevalence": prev, "shape": a, "mean_infected_epg": mu, "conf": conf}
 
-    def limits_for(quantity, t):
-        lo = min(_profile_limit(*fits[(r_hi, k)], quantity, t, cut, "lower") for k in ks)
-        hi = max(_profile_limit(*fits[(r_lo, k)], quantity, t, cut, "upper") for k in ks)
+    quantities = [("prevalence", None)] + [("above", t) for t in thresholds]
+    cuts = [cut] * len(quantities)
+    gof_p = None
+    if calibrate or check:
+        stats, gof = _bootstrap(y, model, fit, quantities, n_boot, seed)
+        if calibrate:
+            for j in range(len(quantities)):
+                col = stats[:, j][np.isfinite(stats[:, j])]
+                if col.size:
+                    cuts[j] = max(cut, float(np.quantile(col, level)) / 2)
+        if check:
+            obs = _gof_stat(point, fit, y)
+            ok = gof[np.isfinite(gof)]
+            gof_p = float((1 + (ok >= obs - 1e-9).sum()) / (ok.size + 1))
+    out["calibration"] = {"calibrated": bool(calibrate), "n_boot": n_boot if calibrate else 0,
+                          "seed": seed, "cut_asymptotic": cut,
+                          "cut": {"prevalence": cuts[0],
+                                  **{str(t): c for t, c in zip(thresholds, cuts[1:])}}}
+
+    def limits_for(quantity, t, c):
+        lo = min(_profile_limit(*fits[(r_hi, k)], quantity, t, c, "lower") for k in ks)
+        hi = max(_profile_limit(*fits[(r_lo, k)], quantity, t, c, "upper") for k in ks)
         return lo, hi
 
-    out["prevalence_ci"] = limits_for("prevalence", None)
+    out["prevalence_ci"] = limits_for("prevalence", None, cuts[0])
     out["above"] = []
-    for t in thresholds:
+    for t, c in zip(thresholds, cuts[1:]):
         est = prev * float(gammaincc(a, a * t / mu))
-        out["above"].append({"threshold": t, "estimate": est, "ci": limits_for("above", t)})
+        out["above"].append({"threshold": t, "estimate": est, "ci": limits_for("above", t, c)})
+    if check:
+        if free is None:
+            free = [fraction_above(y, t, model, conf) for t in thresholds]
+        inside = [f["lower"] - 1e-9 <= row["estimate"] <= f["upper"] + 1e-9
+                  for f, row in zip(free, out["above"])]
+        out["model_check"] = {
+            "gof_p": gof_p, "alpha": CHECK_ALPHA, "classes": list(GOF_EDGES),
+            "inside_free_limits": inside,
+            "ok": bool(gof_p >= CHECK_ALPHA and all(inside)),
+        }
+    else:
+        out["model_check"] = None
     return out
 
 
@@ -452,13 +640,15 @@ def animals_needed(prevalence, threshold, model, conf=0.95):
 
 
 def summarise_herd(counts, variant=None, species=None, matrix="dog", thresholds=(), conf=0.95,
-                   aggregation=True, profile=None):
+                   aggregation=True, profile=None, calibrate=None, n_boot=200, seed=0):
     """All herd-level results in one record, for a built-in combination
     (variant, species, matrix) or any `profile`. `aggregation=False` skips
-    the gamma aggregation model (the slowest part)."""
+    the gamma aggregation model (the slowest part); `calibrate`, `n_boot`
+    and `seed` go to `aggregated_estimates`."""
     model = profile if profile is not None else count_model(variant, species, matrix)
     y = _counts(counts)
     x, n = int((y > 0).sum()), y.size
+    above = [fraction_above(y, t, model, conf) for t in thresholds]
     return {
         "profile": model.name, "variant": model.variant, "species": model.species,
         "matrix": model.matrix, "parameter_uncertainty": model.has_ranges,
@@ -467,8 +657,9 @@ def summarise_herd(counts, variant=None, species=None, matrix="dog", thresholds=
         "animals": n, "positive": x, "apparent_prevalence": x / n,
         "apparent_prevalence_ci": clopper_pearson(x, n, conf),
         "mean": herd_mean(y, model, conf),
-        "above": [fraction_above(y, t, model, conf) for t in thresholds],
-        "aggregation": (aggregated_estimates(y, model, thresholds, conf)
+        "above": above,
+        "aggregation": (aggregated_estimates(y, model, thresholds, conf, calibrate=calibrate,
+                                             n_boot=n_boot, seed=seed, free=above)
                         if aggregation and x > 0 else None),
         "conf": conf,
     }

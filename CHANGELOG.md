@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 (unreleased)
+
+- Herd results, aggregation model: the profile likelihood of the fraction of animals at or above a threshold is now searched over shape and prevalence, with the mean that gives the fixed fraction. Up to 1.0.1 the search was over shape and mean and started where no model gives a fraction above the estimate, so it stayed there and the upper limit ended too early; this caused the undercoverage of these intervals in small herds (0.909 to 0.959 at 30 animals in the 1.0.1 report).
+- Aggregation-model intervals can be calibrated by a parametric bootstrap from the fitted model: the chi-square cutoff of each interval is replaced by the same quantile of the likelihood-ratio statistic in the bootstrap herds (never below the chi-square cutoff). On by default below 60 animals (`calibrate`, `n_boot=200`, `seed`; CLI `--calibrate-intervals`, `--no-calibrate-intervals`, `--n-boot`, `--seed`).
+- Model check of the aggregation model (`model_check`): goodness-of-fit test of the counts in classes 0, 1, 2-3, 4-7, ... (deviance with a bootstrap p-value) and whether each estimate lies within the limits without assumptions; the CLI prints a warning when the model does not describe the herd.
+- Faster negative binomial probabilities in the aggregation model (same values as scipy.stats.nbinom).
+- Herd validation: coverage with chi-square and with calibrated cutoffs, and the size and power of the model check.
+
 ## 1.0.1
 
 - Herd results: the profile-likelihood limits of the aggregation model no longer stop with a brentq error when the profile, refitted from warm starts, gives a different value at the same point on a second evaluation. Values are now computed once per point, the boundary is evaluated twice and the larger value kept, and the estimate is taken as inside the interval.

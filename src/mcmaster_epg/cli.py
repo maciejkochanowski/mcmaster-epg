@@ -207,7 +207,9 @@ def _cmd_herd(parser, args, prof):
     if not counts:
         parser.error("give the counts or --file")
     rec = herd_mod.summarise_herd(counts, thresholds=args.threshold, conf=args.confidence,
-                                  aggregation=not args.no_aggregation, profile=prof)
+                                  aggregation=not args.no_aggregation, profile=prof,
+                                  calibrate=args.calibrate_intervals, n_boot=args.n_boot,
+                                  seed=args.seed)
     if args.json:
         json.dump(rec, sys.stdout, indent=2, default=str)
         print()
@@ -232,7 +234,18 @@ def _cmd_herd(parser, args, prof):
             print("    the counts do not fit the count model of this method")
     agg = rec["aggregation"]
     if agg is not None:
-        print("Gamma aggregation model (negative binomial between animals):")
+        cal = agg["calibration"]
+        how = (f"; intervals calibrated by a parametric bootstrap, {cal['n_boot']} herds"
+               if cal["calibrated"] else "")
+        print(f"Gamma aggregation model (negative binomial between animals{how}):")
+        chk = agg["model_check"]
+        if chk is not None and not chk["ok"]:
+            if chk["gof_p"] < chk["alpha"]:
+                print(f"  WARNING: the model does not fit the counts (goodness of fit "
+                      f"p = {chk['gof_p']:.3f}); rely on the limits without assumptions")
+            if not all(chk["inside_free_limits"]):
+                print("  WARNING: an estimate lies outside the limits without assumptions; "
+                      "the model does not describe this herd")
         plo, phi = agg["prevalence_ci"]
         print(f"  infected {agg['prevalence']:.1%} ({plo:.1%} to {phi:.1%}); "
               f"mean EPG of infected {agg['mean_infected_epg']:.0f}, shape {agg['shape']:.2f}")
@@ -352,6 +365,16 @@ def main(argv=None):
     p.add_argument("--confidence", type=float, default=0.95, choices=(0.90, 0.95))
     p.add_argument("--no-aggregation", action="store_true",
                    help="skip the gamma aggregation model")
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--calibrate-intervals", dest="calibrate_intervals", action="store_const",
+                   const=True, default=None,
+                   help="calibrate the aggregation-model intervals by a parametric bootstrap "
+                        f"(default: only below {herd_mod.CALIBRATE_BELOW} animals)")
+    g.add_argument("--no-calibrate-intervals", dest="calibrate_intervals", action="store_const",
+                   const=False, help="chi-square cutoffs for the aggregation-model intervals")
+    p.add_argument("--n-boot", type=int, default=200,
+                   help="bootstrap herds for the calibration and the model check (default 200)")
+    p.add_argument("--seed", type=int, default=0, help="seed of the bootstrap (default 0)")
     p.add_argument("--json", action="store_true", help="print the full result as JSON")
 
     p = sub.add_parser("survey", help="animals to examine to find a positive")

@@ -284,3 +284,72 @@ def test_aggregation_interval_is_inside_the_assumption_free_limits_on_average():
     agg = aggregated_estimates(y, model, (50,))["above"][0]
     assert free["lower"] <= agg["estimate"] <= free["upper"]
     assert agg["ci"][1] - agg["ci"][0] < free["upper"] - free["lower"]
+
+
+def test_above_profile_is_valid_beyond_the_estimate():
+    # 30 pigs from the validation (true fraction >= 50 EPG 0.309): up to 1.0.1
+    # the profile search started where no model gives a fraction that high,
+    # stayed there and ended the interval at 0.252
+    model = count_model("whole_chamber", "ascaris_suum", "pig")
+    y = [0] * 20 + [1, 1, 1, 1, 2, 2, 4, 23, 46, 59]
+    res = aggregated_estimates(y, model, (50,), calibrate=False, check=False)
+    lo, hi = res["above"][0]["ci"]
+    assert lo < res["above"][0]["estimate"] < 0.309 < hi
+    from mcmaster_epg.herd import _Aggregated
+    agg = _Aggregated(y, model, model.recovery, model.k)
+    prev, a, mu, ll = agg.fit()
+    drops = []
+    for v in (0.3, 0.5, 0.8):
+        starts = [(math.log(a), math.log(mu))] * 2
+        drops.append(ll - agg.profile(v, "above", 50, starts))
+    # a valid model at every value: finite drops that grow with the distance
+    assert -1e-6 <= drops[0] < drops[1] < drops[2] < 100
+
+
+def test_calibration_is_repeatable_and_never_narrower():
+    model = count_model("whole_chamber", "toxocara_canis", "dog")
+    y = [0] * 20 + [1, 1, 2, 2, 3, 4, 5, 7, 9, 12]
+    plain = aggregated_estimates(y, model, (50,), calibrate=False, check=False)
+    assert plain["calibration"]["calibrated"] is False and plain["model_check"] is None
+    cal = aggregated_estimates(y, model, (50,), n_boot=40, seed=3)     # 30 animals: on by default
+    again = aggregated_estimates(y, model, (50,), n_boot=40, seed=3)
+    assert cal["calibration"]["calibrated"] and cal["calibration"]["n_boot"] == 40
+    assert cal["above"][0]["ci"] == again["above"][0]["ci"]
+    assert cal["model_check"]["gof_p"] == again["model_check"]["gof_p"]
+    c0 = cal["calibration"]["cut_asymptotic"]
+    assert min(cal["calibration"]["cut"].values()) >= c0
+    lo0, hi0 = plain["above"][0]["ci"]
+    lo1, hi1 = cal["above"][0]["ci"]
+    assert lo1 <= lo0 + 1e-9 and hi1 >= hi0 - 1e-9
+
+
+def test_calibration_default_depends_on_herd_size():
+    from mcmaster_epg.herd import CALIBRATE_BELOW
+    model = count_model("whole_chamber", "toxocara_canis", "dog")
+    y = [0] * (CALIBRATE_BELOW - 5) + [1, 3, 6, 9, 14]
+    res = aggregated_estimates(y, model, (), n_boot=20)
+    assert res["calibration"]["calibrated"] is False and res["model_check"]["gof_p"] is not None
+
+
+def test_model_check_rejects_a_bimodal_herd_and_accepts_a_gamma_herd():
+    model = count_model("whole_chamber", "ascaris_suum", "pig")
+    y = [0] * 30 + [1] * 15 + [2] * 5 + [60, 70, 80, 75, 90, 66, 72, 85, 61, 95]
+    chk = aggregated_estimates(y, model, (50,), n_boot=100, calibrate=False)["model_check"]
+    assert chk["gof_p"] < 0.05 and not chk["ok"]
+    rng = np.random.default_rng(5)
+    lam = np.where(rng.random(60) < 0.5, rng.gamma(0.8, 150 / 0.8, 60), 0.0)
+    y = rng.poisson(model.recovery * lam / model.factor)
+    chk = aggregated_estimates(y, model, (50,), n_boot=100, calibrate=False)["model_check"]
+    assert chk["gof_p"] >= 0.05 and chk["ok"]
+
+
+def test_cli_calibration_flags(capsys):
+    args = ["herd", "0", "0", "0", "0", "1", "3", "12", "--variant", "whole_chamber",
+            "--species", "ascaris_suum", "--matrix", "pig", "--threshold", "50"]
+    main(args + ["--no-calibrate-intervals", "--n-boot", "20"])
+    out = capsys.readouterr().out
+    assert "Gamma aggregation model (negative binomial between animals):" in out
+    main(args + ["--calibrate-intervals", "--n-boot", "20", "--seed", "1"])
+    out = capsys.readouterr().out
+    assert "calibrated by a parametric bootstrap, 20 herds" in out
+

@@ -9,11 +9,12 @@ herd taken from a fresh parametric bootstrap of the spiking design: the
 uncertainty the intervals are built to include.
 
 Parallel layout: every row of the report has its own random generator, used
-only to simulate its herds (the estimation functions draw no random
-numbers). The main process simulates the herds of each row with it, in the
-order of a serial loop, and a pool of processes estimates them in chunks of
-fixed size, put back in the original order. The report is therefore the
-same for any number of processes. Processes: SLURM_CPUS_PER_TASK, else the
+only to simulate its herds. The main process simulates the herds of each row
+with it, in the order of a serial loop, and a pool of processes estimates
+them in chunks of fixed size, put back in the original order. The only
+random numbers drawn in estimation are the bootstrap herds of the calibrated
+aggregation model, from a seed fixed by the row and the position of the herd.
+The report is therefore the same for any number of processes. Processes: SLURM_CPUS_PER_TASK, else the
 CPUs available here (at most 8), else 2.
 """
 
@@ -56,6 +57,8 @@ def scaled(base):
 N_FREE = scaled(300)      # herds per row, assumption-free limits and mean
 N_AGG = {30: scaled(200), 100: scaled(100)}   # herds per row, aggregation model (slower)
 N_PLAN = scaled(10000)    # herds per row, planning
+# bootstrap herds of the calibrated aggregation model (HERD_N_BOOT for quick runs)
+N_BOOT = int(os.environ.get("HERD_N_BOOT", 200))
 # herds per pool task (fixed, so that results do not depend on the pool):
 # about 5 s of work for the assumption-free rows, 40 s for the aggregation model
 CHUNK_FREE = 25
@@ -177,26 +180,36 @@ def estimate_free(key, h, herds):
     return out
 
 
-def estimate_agg(key, h, herds):
-    """Gamma aggregation model for some herds of one row."""
+def estimate_agg(key, h, herds, seeds):
+    """Gamma aggregation model for some herds of one row: chi-square
+    cutoffs, and bootstrap-calibrated cutoffs with the model check."""
     spec = HERDS[h][2]
     model = count_model(key[2], *key[:2])
     out = []
-    for y in herds:
-        a = aggregated_estimates(y, model, THRESHOLDS, CONF)
+    for y, seed in zip(herds, seeds):
+        a0 = aggregated_estimates(y, model, THRESHOLDS, CONF, calibrate=False, check=False)
+        a1 = aggregated_estimates(y, model, THRESHOLDS, CONF, calibrate=True, n_boot=N_BOOT,
+                                  seed=seed)
         above = []
-        for t, row in zip(THRESHOLDS, a["above"]):
-            lo, hi = row["ci"]
-            above.append((lo - 1e-9 <= truth_above(spec, t) <= hi + 1e-9, hi - lo,
-                          row["estimate"] - truth_above(spec, t)))
-        lo, hi = a["prevalence_ci"]
-        out.append((above, (lo <= truth_prevalence(spec) <= hi, hi >= 0.999)))
+        for t, r0, r1 in zip(THRESHOLDS, a0["above"], a1["above"]):
+            tr = truth_above(spec, t)
+            (lo0, hi0), (lo1, hi1) = r0["ci"], r1["ci"]
+            above.append((lo0 - 1e-9 <= tr <= hi0 + 1e-9, lo1 - 1e-9 <= tr <= hi1 + 1e-9,
+                          hi1 - lo1, r1["estimate"] - tr))
+        tp = truth_prevalence(spec)
+        (lo0, hi0), (lo1, hi1) = a0["prevalence_ci"], a1["prevalence_ci"]
+        chk = a1["model_check"]
+        out.append((above, (lo0 <= tp <= hi0, lo1 <= tp <= hi1, hi1 >= 0.999),
+                    (chk["gof_p"] < chk["alpha"], not all(chk["inside_free_limits"]),
+                     not chk["ok"])))
     return out
 
 
 def run_task(task):
-    kind, key, h, herds = task
-    return (estimate_agg if kind == "agg" else estimate_free)(key, h, herds)
+    kind, key, h, herds, seeds = task
+    if kind == "agg":
+        return estimate_agg(key, h, herds, seeds)
+    return estimate_free(key, h, herds)
 
 
 def support(spec):
@@ -267,7 +280,8 @@ def main():
                 if kind == "agg":
                     herds = [y for y in herds if y.any()]   # herds without a positive: skipped
                 for j in range(0, len(herds), size):
-                    tasks.append((kind, key, h, herds[j:j + size]))
+                    seeds = [seed * 100000 + m for m in range(j, min(j + size, len(herds)))]
+                    tasks.append((kind, key, h, herds[j:j + size], seeds))
                     owners.append((kind, i))
         print(f"{len(tasks)} tasks on {n_proc} processes (SIM_SCALE {SCALE:g}), "
               f"after {time.perf_counter() - start:.0f} s", flush=True)
@@ -289,8 +303,8 @@ def main():
     agg = []
     for i, (key, h, n, _) in enumerate(rows_agg):
         items = results.get(("agg", i), [])
-        res = {t: [above[j] for above, _ in items] for j, t in enumerate(THRESHOLDS)}
-        agg.append((key, h, n, res, [p for _, p in items]))
+        res = {t: [above[j] for above, _, _ in items] for j, t in enumerate(THRESHOLDS)}
+        agg.append((key, h, n, res, [p for _, p, _ in items], [c for _, _, c in items]))
 
     lines = []
 
@@ -333,33 +347,56 @@ def main():
     w("## 2. Fraction at or above a threshold and prevalence, gamma aggregation model (`aggregated_estimates`)")
     w()
     w(f"{N_AGG[30]} herds per row with 30 animals, {N_AGG[100]} with 100 (herds without any "
-      "positive animal are skipped). Bias: mean estimate minus true fraction.")
+      "positive animal are skipped). Coverage with chi-square cutoffs (`calibrate=False`) and "
+      f"with cutoffs calibrated by a parametric bootstrap of {N_BOOT} herds (`calibrate=True`; "
+      "by default used below 60 animals). Width and bias of the calibrated intervals; bias: "
+      "mean estimate minus true fraction.")
     w()
-    w("| Combination | Herd | Threshold | Animals | True fraction | Coverage | Mean width | Bias |")
-    w("|---|---|---:|---:|---:|---:|---:|---:|")
-    worst_ok, worst_bad = 1.0, 1.0
-    prev_rows = []
-    for key, h, n, res, prev in agg:
+    w("| Combination | Herd | Threshold | Animals | True fraction | Coverage, chi-square | "
+      "Coverage, calibrated | Mean width | Bias |")
+    w("|---|---|---:|---:|---:|---:|---:|---:|---:|")
+    worst = {(True, 30): 1.0, (True, 100): 1.0, (False, 100): 1.0}
+    worst0 = dict(worst)
+    prev_rows, check_rows = [], []
+    for key, h, n, res, prev, chk in agg:
         for t in THRESHOLDS:
             v = res[t]
-            cov = np.mean([c for c, _, _ in v])
-            if HERDS[h][1]:
-                worst_ok = min(worst_ok, cov)
-            else:
-                worst_bad = min(worst_bad, cov)
+            c0 = np.mean([x[0] for x in v])
+            c1 = np.mean([x[1] for x in v])
+            worst[(HERDS[h][1], n)] = min(worst[(HERDS[h][1], n)], c1)
+            worst0[(HERDS[h][1], n)] = min(worst0[(HERDS[h][1], n)], c0)
             w(f"| {name(key)} | {HERDS[h][0]} | {t} | {n} | {truth_above(HERDS[h][2], t):.3f} | "
-              f"{cov:.3f} | {np.mean([x for _, x, _ in v]):.2f} | {np.mean([d for _, _, d in v]):+.3f} |")
-        prev_rows.append((key, h, n, np.mean([c for c, _ in prev]), np.mean([u for _, u in prev])))
+              f"{c0:.3f} | {c1:.3f} | {np.mean([x[2] for x in v]):.2f} | "
+              f"{np.mean([x[3] for x in v]):+.3f} |")
+        prev_rows.append((key, h, n, np.mean([p[0] for p in prev]), np.mean([p[1] for p in prev]),
+                          np.mean([p[2] for p in prev])))
+        check_rows.append((key, h, n, len(chk), np.mean([c[0] for c in chk]),
+                           np.mean([c[1] for c in chk]), np.mean([c[2] for c in chk])))
     w()
-    w(f"- Lowest coverage where the gamma model holds: {worst_ok:.3f}; where it does not hold: "
-      f"{worst_bad:.3f}.")
+    w(f"- Lowest coverage where the gamma model holds, 30 animals: chi-square "
+      f"{worst0[(True, 30)]:.3f}, calibrated {worst[(True, 30)]:.3f}; 100 animals: chi-square "
+      f"{worst0[(True, 100)]:.3f}, calibrated {worst[(True, 100)]:.3f}.")
+    w(f"- Where the model does not hold (100 animals): chi-square {worst0[(False, 100)]:.3f}, "
+      f"calibrated {worst[(False, 100)]:.3f}; see the model check below.")
     w()
     w("Prevalence of infection (any EPG above 0) under the same model:")
     w()
-    w("| Combination | Herd | Animals | True prevalence | Coverage | Upper limit 100% |")
-    w("|---|---|---:|---:|---:|---:|")
-    for key, h, n, cov, up in prev_rows:
-        w(f"| {name(key)} | {HERDS[h][0]} | {n} | {truth_prevalence(HERDS[h][2]):.2f} | {cov:.3f} | {up:.0%} |")
+    w("| Combination | Herd | Animals | True prevalence | Coverage, chi-square | Coverage, calibrated | Upper limit 100% |")
+    w("|---|---|---:|---:|---:|---:|---:|")
+    for key, h, n, c0, c1, up in prev_rows:
+        w(f"| {name(key)} | {HERDS[h][0]} | {n} | {truth_prevalence(HERDS[h][2]):.2f} | {c0:.3f} | "
+          f"{c1:.3f} | {up:.0%} |")
+    w()
+    w(f"Model check (`model_check`): goodness-of-fit test of the counts in classes 0, 1, 2-3, "
+      f"4-7, ..., 64+ (deviance, bootstrap p-value from the same {N_BOOT} herds, rejection at "
+      "p < 0.05), and estimates outside the limits without assumptions. Where the gamma model "
+      "holds the rejection rate is the size of the test (target 0.05); where it does not hold, "
+      "its power.")
+    w()
+    w("| Combination | Herd | Animals | Herds | Goodness of fit rejected | Estimate outside the limits | Warning (either) |")
+    w("|---|---|---:|---:|---:|---:|---:|")
+    for key, h, n, nh, g, o, any_ in check_rows:
+        w(f"| {name(key)} | {HERDS[h][0]} | {n} | {nh} | {g:.3f} | {o:.3f} | {any_:.3f} |")
     w()
 
     w("## 3. Mean EPG of the herd (`herd_mean`)")

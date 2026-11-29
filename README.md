@@ -154,9 +154,9 @@ mcmaster-epg herd 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 2 4 5 6 7 8 11 18 22
 #   infected (any eggs): at least 17.3%; McMaster counts give no upper limit
 #   true EPG >= 50: 1.6% to 67.3% of animals (95% CI; detection at 50 EPG 0.92)
 #   true EPG >= 150: 0.0% to 59.9% of animals (95% CI; detection at 150 EPG 1.00)
-# Gamma aggregation model (negative binomial between animals):
-#   infected 35.4% (17.3% to 100.0%); mean EPG of infected 160, shape 1.59
-#   true EPG >= 50: 29.3% (12.8% to 51.1%)
+# Gamma aggregation model (negative binomial between animals; intervals calibrated by a parametric bootstrap, 200 herds):
+#   infected 35.4% (17.1% to 100.0%); mean EPG of infected 160, shape 1.59
+#   true EPG >= 50: 29.3% (12.8% to 51.2%)
 #   true EPG >= 150: 15.1% (4.1% to 35.5%)
 
 mcmaster-epg survey --variant whole_chamber --species toxocara_canis --prevalence 0.1 --threshold 50
@@ -176,7 +176,11 @@ What the results mean:
   they show what the counts alone establish.
 - **The same under the gamma aggregation model**, the usual negative binomial
   model of parasite burdens. Narrower, but valid only as far as the model
-  holds (see [Validation](#validation)).
+  holds (see [Validation](#validation)). Below 60 animals its intervals are
+  calibrated by a parametric bootstrap (`--calibrate-intervals` and
+  `--no-calibrate-intervals` override this; `--n-boot`, `--seed`). A
+  goodness-of-fit test checks the model on every herd and prints a WARNING
+  when the counts do not fit it; then rely on the limits without assumptions.
 - **Prevalence of infection** (any EPG above 0) has no upper limit without
   assumptions: an animal with 1 EPG is almost always negative, so negative
   results never exclude that all animals are infected. The aggregation model
@@ -309,7 +313,17 @@ follows a gamma distribution (shape and mean free); counts then follow the
 count model of the combination (within-sample variation by Gauss-Laguerre
 quadrature). Fitted by maximum likelihood; intervals for prevalence and for
 the fraction at or above t are profile-likelihood intervals, with the
-parameter uncertainty handled as above.
+parameter uncertainty handled as above. With the fraction at or above t fixed
+at f, the profile is maximised over the shape and the prevalence (between f
+and 1), the mean following from P(EPG >= t | infected) = f / prevalence, so
+every point of the search is a valid model. Calibration: the herd is
+simulated `n_boot` times from the fitted model (recovery and k at their
+estimates), and the chi-square cutoff of each interval is replaced by the same
+quantile of the likelihood-ratio statistic at the generating value, never
+below the chi-square cutoff. Model check: deviance of the counts in classes 0,
+1, 2-3, 4-7, ..., 64 and more against the fitted model, with a p-value from
+the same bootstrap herds, and whether each estimate lies within the limits
+without assumptions.
 
 **Survey size.** Every animal at or above t is positive with probability at
 least s_1(t), taken at the least favourable end of the 95% parameter range, so
@@ -326,12 +340,13 @@ chamber.
 `python validation/run_validation.py` writes `validation/REPORT.md` and
 `validation/detection_curves.png` (needs `pip install mcmaster-epg[validation]`);
 `python validation/run_herd_validation.py` writes `validation/HERD_REPORT.md`
-(about an hour on two cores) and `python validation/run_calibration_validation.py`
+(a few hours on a laptop; `HERD_N_BOOT` sets the bootstrap herds of the
+calibration, default 200) and `python validation/run_calibration_validation.py`
 writes `validation/CALIBRATION_REPORT.md` (about five minutes); both use the
 available cores (`SLURM_CPUS_PER_TASK` on a cluster, otherwise up to 8). On a
 cluster, `sbatch validation/helios.sbatch` runs all three with every core of
 the job and `SIM_SCALE` times more simulated herds and studies (default 4
-there; a few minutes on 192 cores), and `VALIDATIONS="calibration herd"`
+there; about eight minutes for the herd script on 192 cores), and `VALIDATIONS="calibration herd"`
 selects some of them. The calibration and herd reports in `validation/` come
 from such a run with `SIM_SCALE=4`.
 `pytest` runs the tests. Main results (all 16 combinations of egg type, faeces
@@ -373,14 +388,19 @@ from a bootstrap of the spiking design):
   width remains even with unlimited animals, because a single McMaster count
   cannot place animals near the threshold on one side of it;
 - under the gamma aggregation model, when the model holds, the intervals are
-  narrower (mean width 0.18 to 0.54 with 100 animals) with bias below 0.05;
-  coverage is at least 0.97 with 100 animals but only 0.909 to 0.959 with 30
-  animals (lowest under strong aggregation, shape 0.5, and at 150 EPG in the
-  moderately infected herd); when the model does not hold
-  (a bimodal herd) the estimate is biased by up to 0.29 and coverage falls to
-  0, so compare it with the limits without assumptions;
+  narrower (mean width 0.19 to 0.58 with 100 animals) with bias below 0.05,
+  and contain the true fraction in 0.975 to 0.998 of herds with 30 animals
+  (0.978 to 0.998 with the bootstrap calibration) and 0.985 to 0.998 with
+  100 (up to 1.0.1 a search error made them too narrow with 30 animals,
+  coverage 0.909 to 0.959);
+- the model check rejects 4.0% to 6.1% of herds where the model holds (target
+  5%) and every bimodal herd (30% free, 50% at 45 EPG, 20% at 3000), where the
+  estimate is biased by up to 0.29 and the intervals miss the truth; a herd
+  with 30% of animals exactly at the threshold is not detected (rejection 4.5%
+  to 6.2%), and there the coverage at the threshold falls to 0.80 to 0.92, so
+  compare the model with the limits without assumptions;
 - prevalence of infection under the aggregation model: coverage 0.978 to
-  0.994 where the model holds, but the upper limit is 100% in 60% to 98% of
+  0.994 where the model holds, but the upper limit is 100% in 61% to 98% of
   those herds;
 - the mean EPG interval covers the truth in at least 98.3% of herds, with a
   median estimate within 10% of the truth;
@@ -405,8 +425,9 @@ in 16 of 16.
   that each spiked sample was prepared independently (not tested).
 - Herd results assume one examination per animal, independent examinations,
   no false positives, and animals whose egg loss resembles that of the spiked
-  samples. Intervals of the aggregation model are somewhat too narrow with 30
-  animals (coverage 0.909 to 0.959 for nominal 0.95).
+  samples. The aggregation model is checked by a goodness-of-fit test, which
+  detects strongly bimodal herds but not every departure from the gamma
+  distribution; the limits without assumptions need no such check.
 
 ## How to cite
 
