@@ -1,0 +1,17 @@
+{
+  "title": "mcmaster-epg: eggs per gram for the McMaster method, for samples and herds",
+  "upload_type": "software",
+  "description": "Eggs per gram (EPG) for the McMaster method, for single samples and for herds, with the egg loss and variability of the procedure taken into account: exact confidence limits, EPG corrected for egg loss, limits of detection, the fraction of animals at or above an EPG threshold with and without an aggregation model, and survey size. The procedure is described by a method profile that is built in (Kochanowski et al. 2013), entered by hand or calibrated from one's own spiked samples. Validated against the published spiking study and by simulation.",
+  "creators": [
+    {
+      "name": "Kochanowski, Maciej",
+      "affiliation": "National Veterinary Research Institute, Puławy, Poland",
+      "orcid": "0000-0002-9982-3028"
+    }
+  ],
+  "license": "MIT",
+  "keywords": ["McMaster", "faecal egg count", "eggs per gram", "limit of detection", "veterinary parasitology", "prevalence", "partial identification", "method validation"],
+  "related_identifiers": [
+    {"identifier": "10.14411/fp.2013.030", "relation": "isSupplementTo", "scheme": "doi", "resource_type": "publication-article"}
+  ]
+}

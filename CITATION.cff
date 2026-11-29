@@ -1,0 +1,50 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it and the article it accompanies."
+title: "mcmaster-epg"
+abstract: >-
+  Eggs per gram for the McMaster method, for single samples and for herds:
+  exact confidence limits, eggs per gram corrected for egg loss, limits of
+  detection, the fraction of animals above an EPG threshold with and without
+  an aggregation model, and survey size. The procedure is described by a
+  method profile that is built in (Kochanowski et al. 2013), entered by hand
+  or calibrated from one's own spiked samples. Validated against the published
+  spiking study and by simulation.
+type: software
+version: "1.0.1"
+date-released: "2026-11-29"
+license: MIT
+repository-code: "https://github.com/maciejkochanowski/mcmaster-epg"
+keywords:
+  - McMaster
+  - faecal egg count
+  - eggs per gram
+  - limit of detection
+  - veterinary parasitology
+  - prevalence
+authors:
+  - family-names: Kochanowski
+    given-names: Maciej
+    email: maciej.kochanowski@piwet.pulawy.pl
+    orcid: "https://orcid.org/0000-0002-9982-3028"
+    affiliation: "Department of Bacteriology and Bacterial Animal Diseases, National Veterinary Research Institute, 57 Partyzantów Avenue, 24-100 Puławy, Poland"
+references:
+  - type: article
+    title: "Analysis of the accuracy and precision of the McMaster method in detection of the eggs of Toxocara and Trichuris species (Nematoda) in dog faeces"
+    authors:
+      - family-names: Kochanowski
+        given-names: Maciej
+      - family-names: Dąbrowska
+        given-names: Joanna
+      - family-names: Karamon
+        given-names: Jacek
+      - family-names: Cencek
+        given-names: Tomasz
+      - family-names: Osiński
+        given-names: Zbigniew
+    journal: "Folia Parasitologica"
+    year: 2013
+    volume: 60
+    issue: 3
+    start: 264
+    end: 272
+    doi: "10.14411/fp.2013.030"
