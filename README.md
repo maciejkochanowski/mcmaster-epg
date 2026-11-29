@@ -1,5 +1,7 @@
 # mcmaster-epg
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24662026.svg)](https://doi.org/10.5281/zenodo.24662026)
+
 Eggs per gram (EPG) for the McMaster method, for single samples and for
 herds, with the egg loss and variability of the procedure taken into account.
 For a sample: exact confidence limits, EPG corrected for egg loss, and limits
@@ -408,7 +410,9 @@ in 16 of 16.
 
 ## How to cite
 
-Kochanowski M. mcmaster-epg, version 1.0.1. See `CITATION.cff`.
+Kochanowski M. mcmaster-epg, version 1.0.1. Zenodo; 2026.
+https://doi.org/10.5281/zenodo.24662027 (all versions:
+https://doi.org/10.5281/zenodo.24662026). See `CITATION.cff`.
 
 Kochanowski M, Dąbrowska J, Karamon J, Cencek T, Osiński Z. Analysis of the
 accuracy and precision of the McMaster method in detection of the eggs of
