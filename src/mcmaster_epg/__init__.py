@@ -14,6 +14,10 @@ from .report import corrected_factor, interpret, interpret_profile
 from .profile import (MethodProfile, builtin_profile, load_profile, manual_profile,
                       nominal_profile, save_profile)
 from .calibrate import calibrate, read_spiked
+from .protocol import (RecordCandidate, RecordCheck, SequentialProtocol, SequentialResult,
+                       check_record, expected_recorded_epg, protocol_detection, protocol_lod,
+                       reconstruct_record, record_likelihood, recorded_epg_bias,
+                       sequential_epg, stage_detection, stage_probabilities)
 
 __version__ = "1.0.1"
 
@@ -31,4 +35,9 @@ __all__ = [
     # method profiles
     "MethodProfile", "builtin_profile", "calibrate", "interpret_profile", "load_profile",
     "manual_profile", "nominal_profile", "read_spiked", "save_profile",
+    # sequential protocol
+    "RecordCandidate", "RecordCheck", "SequentialProtocol", "SequentialResult",
+    "check_record", "expected_recorded_epg", "protocol_detection", "protocol_lod",
+    "reconstruct_record", "record_likelihood", "recorded_epg_bias", "sequential_epg",
+    "stage_detection", "stage_probabilities",
 ]
