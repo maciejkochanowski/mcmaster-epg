@@ -20,6 +20,10 @@ The fixtures in `conftest.py`:
 - `run_tool(tool, fill={field id: value}, check=[ids])`: opens a tool, fills
   it, presses Run and returns the status line once the run is over.
 
+`test_smoke.py` checks the engine and one command; `test_results.py` the
+result card, the detection curve, the printable report and that the page only
+contacts its own origin and cdn.jsdelivr.net, with no cookies or storage.
+
 Without Playwright the browser tests are skipped; `test_bridge_runs_the_cli_natively`
 still runs. The page loads Pyodide from cdn.jsdelivr.net, so the tests need
 internet access, unless a local copy of Pyodide of the pinned version is served
