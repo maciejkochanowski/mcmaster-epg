@@ -11,7 +11,8 @@
 # VALIDATIONS chooses the scripts (default: validation, calibration, herd; also
 # fitsummary = validation/literature/check_fit_summary.py, literature =
 # validation/literature/run_literature_validation.py, herddata =
-# validation/literature/run_herd_data_validation.py), for example:
+# validation/literature/run_herd_data_validation.py, protocol =
+# validation/run_protocol_validation.py), for example:
 #   sbatch --export=ALL,VALIDATIONS="calibration herd" validation/helios.sbatch
 # SIM_SCALE (default 4 here) multiplies the numbers of simulated studies and
 # herds. Helios gives every job a whole node (192 cores) and bills it as such;
@@ -39,7 +40,8 @@ for v in $VALIDATIONS; do
         fitsummary)  scripts+=(validation/literature/check_fit_summary.py) ;;
         literature)  scripts+=(validation/literature/run_literature_validation.py) ;;
         herddata)    scripts+=(validation/literature/run_herd_data_validation.py) ;;
-        *) echo "unknown validation '$v' (choose from: validation calibration herd fitsummary literature herddata)" >&2
+        protocol)    scripts+=(validation/run_protocol_validation.py) ;;
+        *) echo "unknown validation '$v' (choose from: validation calibration herd fitsummary literature herddata protocol)" >&2
            exit 2 ;;
     esac
 done
