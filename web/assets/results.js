@@ -190,6 +190,11 @@
       markers.push({ x: rec && isNum(rec.lod95) ? rec.lod95 : num(p.lod.l95), label: "LOD95 " + p.lod.l95 });
     }
     const level = p.nominal.level;
+    const legend = [{ cls: "sw-point", text: "estimate" }, { cls: "sw-ci", text: level + " CI" }];
+    if (p.lod) {
+      legend.push({ cls: "sw-m1", text: "LOD50 " + p.lod.l50 + " EPG" },
+                  { cls: "sw-m2", text: "LOD95 " + p.lod.l95 + " EPG" });
+    }
     m.charts.push({
       title: "Estimate and " + level + " confidence interval",
       build: function (width) {
@@ -197,7 +202,7 @@
                         title: "Interval plot of the EPG with its " + level + " confidence interval" });
       },
       caption: CI_CAPTION + (markers.length ? " Dashed lines: detection limits LOD50 and LOD95." : ""),
-      legend: [{ cls: "sw-point", text: "estimate" }, { cls: "sw-ci", text: level + " CI" }]
+      legend: legend
     });
     return m;
   }
@@ -644,7 +649,8 @@
                           title: "Interval plot of the EPG from the sequential record" });
         },
         caption: CI_CAPTION + " Dashed line: the stored count × factor.",
-        legend: [{ cls: "sw-point", text: "estimate" }, { cls: "sw-ci", text: e[2] + "% CI" }]
+        legend: [{ cls: "sw-point", text: "estimate" }, { cls: "sw-ci", text: e[2] + "% CI" },
+                 { cls: "sw-m1", text: "stored count × factor " + rec[2] + " EPG" }]
       });
     } else if (mode === "lod") {
       const v = {};
@@ -743,6 +749,16 @@
   }
 
   // ------------------------------------------------------------ rendering
+  const SPECIES_RE = /(Toxocara canis|Ascaris suum|Trichuris|Toxocara|Ascaris)/;
+
+  /* Text with the binomial names of the parasites in italics (page text only, never the
+     program output). */
+  function speciesText(text) {
+    return String(text).split(SPECIES_RE).filter(function (s) { return s !== ""; }).map(function (s) {
+      return SPECIES_RE.test(s) && s.match(SPECIES_RE)[0] === s ? h("i", { text: s }) : s;
+    });
+  }
+
   function figureEl(f) {
     const parts = [h("p", { className: "fig-label", text: f.label })];
     parts.push(h("p", { className: "fig-value" }, [f.value, f.unit ? h("span", { className: "fig-unit", text: f.unit }) : null]));
@@ -770,6 +786,7 @@
   /* Fill `box` (the result card) from `m`; `width` is the width available for charts. */
   function renderCard(box, m, width) {
     box.textContent = "";
+    if (m.context) box.appendChild(h("p", { className: "card-context" }, speciesText(m.context)));
     box.appendChild(h("div", { className: "figures" }, m.figures.map(figureEl)));
     if (m.notes && m.notes.length) {
       box.appendChild(h("ul", { className: "card-notes" }, m.notes.map(function (n) {
@@ -810,7 +827,7 @@
 
   function kvTable(rows) {
     return h("table", null, [h("tbody", null, rows.map(function (r) {
-      return h("tr", null, [h("th", { scope: "row", text: r[0] }), h("td", { text: r[1] })]);
+      return h("tr", null, [h("th", { scope: "row", text: r[0] }), h("td", null, speciesText(r[1]))]);
     }))]);
   }
 
@@ -886,6 +903,7 @@
 
   window.MCMASTER_RESULTS = {
     fmt: { fixed: pyFixed, g: pyG, pct: pyPct },
+    speciesText: speciesText,
     model: model,
     renderCard: renderCard,
     redrawCharts: redrawCharts,

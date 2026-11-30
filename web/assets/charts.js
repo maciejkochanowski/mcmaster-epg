@@ -125,7 +125,9 @@
     let lastRight = -Infinity;
     for (const t of scale.ticks) {
       const x = scale.map(t, plotL, plotR);
-      svg.appendChild(el("line", { x1: x, x2: x, y1: top, y2: axisY, class: "c-grid" }));
+      for (const b of (opts && opts.bands) || [[top, axisY]]) {
+        svg.appendChild(el("line", { x1: x, x2: x, y1: b[0], y2: b[1], class: "c-grid" }));
+      }
       const label = fmtTick(t, percent);
       const w = textWidth(label, 12);
       if (x - w / 2 < lastRight + 6) continue;
@@ -146,7 +148,10 @@
      {kind: "ci", est, lo, hi, estText, loText, hiText, openHigh, openText} or a range
      {kind: "band", lo, hi, loText, hiText, open, openText}; label and sub name it.
      opts: {width, rows, markers: [{x, label}], axisLabel, scale: "linear"|"log"|"percent",
-            title}. */
+            title}. Markers are dashed reference lines (one dash pattern each); their labels
+     are also given in the legend, so a label without a free place is left out. On narrow
+     widths the name of each row sits in a band above the row, clear of grid and marker
+     lines. */
   function rowsChart(opts) {
     const W = Math.max(260, Math.round(opts.width || 600));
     const rows = opts.rows || [];
@@ -163,16 +168,9 @@
     }
     const plotL = wide ? labelW + 10 : 12;
     const plotR = W - 16;
-
-    // Marker labels on up to two lines.
-    const markerSlots = [];
-    if (markers.length) {
-      const sorted = markers.slice().sort(function (a, b) { return a.x - b.x; });
-      markers.length = 0;
-      for (const m of sorted) markers.push(m);
-    }
-    const top = markers.length ? 44 : 10;
-    const rowH = wide ? 52 : 66;
+    const top = markers.length && wide ? 44 : 10;
+    const labelBand = wide ? 0 : 22;
+    const rowH = wide ? 52 : 72;
     const axisY = top + rows.length * rowH + 4;
     const H = axisY + (opts.axisLabel ? 44 : 26);
 
@@ -195,29 +193,42 @@
     }
     const X = function (v) { return scale.map(v, plotL, plotR); };
 
-    xAxis(svg, scale, plotL, plotR, top - 4, axisY, { label: opts.axisLabel, percent: percent });
+    // On narrow widths vertical lines run through the rows only, not through the name bands.
+    const bands = rows.map(function (r, i) {
+      return [top + i * rowH + labelBand, top + (i + 1) * rowH];
+    });
+    bands.push([top + rows.length * rowH, axisY]);
+    xAxis(svg, scale, plotL, plotR, top - 4, axisY, { label: opts.axisLabel, percent: percent,
+                                                       bands: wide ? null : bands });
 
-    // markers (vertical reference lines, e.g. detection limits)
+    const markerX = markers.map(function (m) { return X(m.x); });
     const levelsRight = [-Infinity, -Infinity];
-    for (const m of markers) {
-      const x = X(m.x);
-      svg.appendChild(el("line", { x1: x, x2: x, y1: top - 6, y2: axisY, class: "c-marker" }));
-      const w = textWidth(m.label, 12);
-      const pos = placeText(x, w, plotL - 4, plotR + 8);
-      const left = pos.anchor === "start" ? pos.x : pos.anchor === "end" ? pos.x - w : pos.x - w / 2;
-      let level = left > levelsRight[0] + 6 ? 0 : (left > levelsRight[1] + 6 ? 1 : 0);
-      levelsRight[level] = left + w;
-      markerSlots.push(level);
-      svg.appendChild(el("text", { x: pos.x, y: level === 0 ? 14 : 30, "text-anchor": pos.anchor,
-                                   class: "c-marker-label" }, m.label));
-    }
+    markers.forEach(function (m, i) {
+      const x = markerX[i];
+      const cls = "c-marker c-marker-" + (i % 2 + 1);
+      if (wide) {
+        svg.appendChild(el("line", { x1: x, x2: x, y1: top - 6, y2: axisY, class: cls }));
+        const w = textWidth(m.label, 12);
+        const pos = placeText(x, w, plotL - 4, plotR + 8);
+        const left = pos.anchor === "start" ? pos.x : pos.anchor === "end" ? pos.x - w : pos.x - w / 2;
+        const level = left > levelsRight[0] + 6 ? 0 : (left > levelsRight[1] + 6 ? 1 : -1);
+        if (level >= 0) {
+          levelsRight[level] = left + w;
+          svg.appendChild(el("text", { x: pos.x, y: level === 0 ? 14 : 30, "text-anchor": pos.anchor,
+                                       class: "c-marker-label" }, m.label));
+        }
+      } else {
+        for (const b of bands) {
+          svg.appendChild(el("line", { x1: x, x2: x, y1: b[0], y2: b[1], class: cls }));
+        }
+      }
+    });
 
     let fill = null;
     rows.forEach(function (r, i) {
       const y0 = top + i * rowH;
-      const yBar = wide ? y0 + rowH / 2 + 2 : y0 + 44;
+      const yBar = wide ? y0 + rowH / 2 + 2 : y0 + 46;
       const g = el("g", { class: "c-row" });
-      // label
       if (wide) {
         if (r.label) {
           g.appendChild(el("text", { x: 0, y: r.sub ? yBar - 3 : yBar + 4, class: "c-row-label" },
@@ -228,8 +239,7 @@
                            r.sub));
         }
       } else {
-        // Narrow screens: the name alone; the legend explains ranges and intervals.
-        g.appendChild(el("text", { x: plotL, y: y0 + 15, class: r.label ? "c-row-label" : "c-end" },
+        g.appendChild(el("text", { x: 0, y: y0 + 15, class: r.label ? "c-row-label" : "c-end" },
                          r.label || r.sub || ""));
       }
 
@@ -253,7 +263,7 @@
                                         yBar + "L" + (plotR + 2) + " " + (yBar + 5) + "Z",
                                      class: "c-open" }));
         }
-        endLabels(g, xLo, xHi, yLab, r.loText, r.open ? r.openText : r.hiText, plotL, plotR);
+        endLabels(g, xLo, xHi, yLab, r.loText, r.open ? r.openText : r.hiText, plotL, plotR, markerX);
       } else {
         g.appendChild(el("line", { x1: xLo, x2: xHi, y1: yBar, y2: yBar, class: "c-ci" }));
         g.appendChild(el("line", { x1: xLo, x2: xLo, y1: yBar - 6, y2: yBar + 6, class: "c-cap" }));
@@ -270,34 +280,54 @@
                                        class: r.emph ? "c-pt-hi" : "c-pt" }));
           if (r.estText) {
             const w = textWidth(r.estText, 13);
-            const pos = placeText(xe, w, plotL - 2, plotR + 6);
+            const c = avoidX(xe, w, markerX, plotL - 2, plotR + 6);
+            const pos = placeText(c, w, plotL - 2, plotR + 6);
             g.appendChild(el("text", { x: pos.x, y: yBar - 11, "text-anchor": pos.anchor,
                                        class: "c-est" }, r.estText));
           }
         }
-        endLabels(g, xLo, xHi, yLab, r.loText, r.openHigh ? r.openText : r.hiText, plotL, plotR);
+        endLabels(g, xLo, xHi, yLab, r.loText, r.openHigh ? r.openText : r.hiText, plotL, plotR, markerX);
       }
       svg.appendChild(g);
     });
     return svg;
   }
 
-  function endLabels(g, xLo, xHi, y, loText, hiText, plotL, plotR) {
+  /* Centre for a label of width w near c that keeps clear of the vertical lines at xs. */
+  function avoidX(c, w, xs, left, right) {
+    const gap = 4;
+    const clear = function (x) {
+      return xs.every(function (o) { return Math.abs(x - o) >= w / 2 + gap; }) &&
+             x - w / 2 >= left && x + w / 2 <= right;
+    };
+    if (!xs.length || clear(c)) return c;
+    const cands = [];
+    for (const o of xs) cands.push(o + w / 2 + gap, o - w / 2 - gap);
+    cands.sort(function (a, b) { return Math.abs(a - c) - Math.abs(b - c); });
+    for (const x of cands) if (clear(x) && Math.abs(x - c) <= w + 24) return x;
+    return c;
+  }
+
+  function endLabels(g, xLo, xHi, y, loText, hiText, plotL, plotR, xs) {
     if (!loText && !hiText) return;
+    xs = xs || [];
+    const L = plotL - 2;
+    const R = plotR + 8;
     const wl = loText ? textWidth(loText, 12) : 0;
     const wh = hiText ? textWidth(hiText, 12) : 0;
-    const pl = placeText(xLo, wl, plotL - 2, plotR + 8);
-    const ph = placeText(xHi, wh, plotL - 2, plotR + 8);
-    const rightOfLo = pl.anchor === "start" ? pl.x + wl : pl.anchor === "end" ? pl.x : pl.x + wl / 2;
-    const leftOfHi = ph.anchor === "start" ? ph.x : ph.anchor === "end" ? ph.x - wh : ph.x - wh / 2;
-    if (loText && hiText && leftOfHi - rightOfLo < 8) {
+    const clamp = function (c, w) { return Math.min(Math.max(c, L + w / 2), R - w / 2); };
+    const place = function (c, w) { return clamp(avoidX(clamp(c, w), w, xs, L, R), w); };
+    const cl = loText ? place(xLo, wl) : null;
+    const ch = hiText ? place(xHi, wh) : null;
+    if (loText && hiText && (ch - wh / 2) - (cl + wl / 2) < 8) {
       const both = loText + " to " + hiText;
-      const pb = placeText((xLo + xHi) / 2, textWidth(both, 12), plotL - 2, plotR + 8);
-      g.appendChild(el("text", { x: pb.x, y: y, "text-anchor": pb.anchor, class: "c-end" }, both));
+      const wb = textWidth(both, 12);
+      g.appendChild(el("text", { x: place((xLo + xHi) / 2, wb), y: y, "text-anchor": "middle",
+                                 class: "c-end" }, both));
       return;
     }
-    if (loText) g.appendChild(el("text", { x: pl.x, y: y, "text-anchor": pl.anchor, class: "c-end" }, loText));
-    if (hiText) g.appendChild(el("text", { x: ph.x, y: y, "text-anchor": ph.anchor, class: "c-end" }, hiText));
+    if (loText) g.appendChild(el("text", { x: cl, y: y, "text-anchor": "middle", class: "c-end" }, loText));
+    if (hiText) g.appendChild(el("text", { x: ch, y: y, "text-anchor": "middle", class: "c-end" }, hiText));
   }
 
   // ---------------------------------------------------------------- detection curve

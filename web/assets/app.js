@@ -792,6 +792,7 @@
   function updateSequentialVisibility() {
     const mode = checkedValue("sequential-mode") || "record";
     const p = "sequential-";
+    $(p + "species").classList.toggle("is-none", !$(p + "species").value);
     $(p + "confidence-wrap").hidden = !(mode === "record" || mode === "lod");
     $(p + "record_stage-wrap").hidden = !(mode === "record" || mode === "check");
     $(p + "count-wrap").hidden = mode !== "record";
@@ -1418,6 +1419,21 @@
     return w > 0 ? w : 600;
   }
 
+  /* "Built-in profile of Toxocara canis in dog faeces", from the inputs of the run. */
+  function cardContext(tool) {
+    const run = state.runs[tool];
+    if (!run) return null;
+    const get = function (label) {
+      const row = run.inputs.find(function (r) { return r[0] === label; });
+      return row ? row[1] : null;
+    };
+    const parasite = get("Parasite");
+    if (!parasite || /^None/.test(parasite)) return null;
+    const faeces = get("Faeces");
+    return (tool === "sequential" ? "Built-in profiles of " : "Built-in profile of ") + parasite +
+           (faeces ? " in " + faeces + " faeces" : "") + " (Kochanowski et al. 2013)";
+  }
+
   function showCard(tool, data) {
     const m = R.model(tool, data);
     const card = $("card-" + tool);
@@ -1426,6 +1442,7 @@
       delete state.models[tool];
       return;
     }
+    m.context = cardContext(tool);
     state.models[tool] = m;
     card.hidden = false;
     card.classList.add("fresh");
