@@ -12,7 +12,7 @@
 # package appear only inside {{out:}} blocks; laboratory and validation values only
 # through {{par:}} and {{paper:}}.
 #
-# Layout: [meta], [[authors]], [abstract], [guidelines.*] (G1 to G10), [materials],
+# Layout: [meta], [[authors]], [abstract], [guidelines.*] (GL1 to GL10), [materials],
 # [safety], [before_start], [decision_guide], [[section]] with [[section.step]],
 # [expected_results], [[troubleshooting]], [[reference]], [[figure]], [[changelog]],
 # [parameters], [paper].
@@ -75,7 +75,7 @@ The McMaster method estimates the number of helminth eggs per gram of faeces (EP
 # ---------------------------------------------------------------- guidelines
 
 [guidelines.scope]
-id = "G1"
+id = "GL1"
 title = "Scope and audience"
 text = """
 This protocol is intended for veterinary parasitology laboratories, researchers and teachers who count nematode eggs in faeces by the McMaster method and need each result with a stated uncertainty. It describes (i) the preparation and reading of a sample in Raynaud's modification as used in the validation study of Kochanowski et al. {{ref:kochanowski2013}}; (ii) the choice or construction of a method profile; (iii) the analysis of single samples, replicate preparations, a sequential reading protocol and herds with mcmaster-epg {{ref:software}}; and (iv) the reporting of results.
@@ -84,10 +84,10 @@ The protocol does not cover the identification of eggs, faecal egg count reducti
 """
 
 [guidelines.principle]
-id = "G2"
+id = "GL2"
 title = "Principle"
 text = """
-**From count to EPG.** A McMaster examination counts the eggs that float in a defined part of a counting chamber filled with a suspension of faeces in a flotation solution of known dilution. The multiplication factor converts the count into EPG. With a mass m of faeces suspended in a volume V of flotation solution and a volume v read, the geometric factor is f = (m + V) / (m × v); the package assumes, as the nominal factors do, that one gram of faeces adds one millilitre to the suspension. The McMaster method (Gordon and Whitlock 1939, as cited by Kochanowski et al. {{ref:kochanowski2013}}) in Raynaud's modification {{ref:raynaud1970}} suspends {{par:faeces_g}} of faeces in {{par:flotation_ml}} of {{par:solution}} and uses the nominal factors {{par:factors}} for one grid, two grids, the whole chamber and the flotation slide, respectively.
+**From count to EPG.** A McMaster examination counts the eggs that float in a defined part of a counting chamber filled with a suspension of faeces in a flotation solution of known dilution. The multiplication factor converts the count into EPG. With a mass m of faeces suspended in a volume V of flotation solution and a volume v read, the geometric factor is f = (m + V) / (m × v); the package assumes, as the nominal factors do, that one gram of faeces adds one millilitre to the suspension. The McMaster method of Gordon and Whitlock {{ref:gordon1939}}, in Raynaud's modification {{ref:raynaud1970}} suspends {{par:faeces_g}} of faeces in {{par:flotation_ml}} of {{par:solution}} and uses the nominal factors {{par:factors}} for one grid, two grids, the whole chamber and the flotation slide, respectively.
 
 **Why the count is not the EPG.** Three sources of error separate the two. *Counting error*: eggs are discrete, so even a perfectly mixed suspension gives counts that scatter around their mean (Poisson variation). *Egg loss*: not every egg of the sample reaches the counted volume and is seen; in spiked samples the share recovered depended on the egg type and on the part of the preparation read {{ref:kochanowski2013}}. *Between-sample variation*: independently prepared portions of one sample differ more than counting error explains. The nominal product count × factor ignores the last two and carries no statement of uncertainty.
 
@@ -97,7 +97,7 @@ text = """
 """
 
 [guidelines.definitions]
-id = "G3"
+id = "GL3"
 title = "Definitions"
 text = """
 Terms are used in the following sense throughout the protocol, the package and its output.
@@ -117,7 +117,7 @@ text = "The counting slide of the reference study is the FiBL McMaster chamber: 
 
 [[guidelines.definitions.items]]
 term = "Counting variant"
-text = "The part of the preparation that is read: *one grid*, *two grids*, *whole chamber* or *flotation slide* (package values `one_grid`, `two_grids`, `whole_chamber`, `flotation_slide`; see G4 and {{figref:chamber}})."
+text = "The part of the preparation that is read: *one grid*, *two grids*, *whole chamber* or *flotation slide* (package values `one_grid`, `two_grids`, `whole_chamber`, `flotation_slide`; see {{tabref:variants}} in GL4 and {{figref:chamber}})."
 
 [[guidelines.definitions.items]]
 term = "Flotation slide"
@@ -192,7 +192,7 @@ term = "Confidence level; exact interval"
 text = "The confidence level (conf; 0.95 unless changed) is the intended coverage of an interval. An interval is *exact* when, under the count model with known parameters, its coverage is at least conf for every true EPG; it is obtained by inverting the count distribution, not by a normal approximation. For the sequential protocol the guarantee holds over all records together, not for each stage separately."
 
 [guidelines.variants]
-id = "G4"
+id = "GL4"
 title = "Counting variants"
 text = """
 The counting variants of Raynaud's modification as used by Kochanowski et al. {{ref:kochanowski2013}} and implemented in the package ({{figref:chamber}}). The variant fixes the nominal factor and selects the method profile.
@@ -202,25 +202,28 @@ columns = [
   "Part of the preparation read",
   "Volume read implied by the nominal factor",
   "Nominal factor",
-  "Published LOD, eggs/g: *T. canis* (dog) / *Trichuris* spp. (dog) / *A. suum* (dog) / *A. suum* (pig)",
+  "Published LOD (eggs/g), *T. canis*, dog",
+  "Published LOD (eggs/g), *Trichuris* spp., dog",
+  "Published LOD (eggs/g), *A. suum*, dog",
+  "Published LOD (eggs/g), *A. suum*, pig",
 ]
 rows = [
-  ["One grid (`one_grid`)", "the engraved grid of one half of the chamber", "{{par:counted_one_grid}}", "{{par:factor_one_grid}}", "{{par:published_lod_one_grid}}"],
-  ["Two grids (`two_grids`)", "the engraved grids of both halves", "{{par:counted_two_grids}}", "{{par:factor_two_grids}}", "{{par:published_lod_two_grids}}"],
-  ["Whole chamber (`whole_chamber`)", "every field of both halves, inside and outside the grids", "{{par:counted_whole_chamber}}; the chamber holds {{par:chamber_ml}}", "{{par:factor_whole_chamber}}", "{{par:published_lod_whole_chamber}}"],
-  ["Flotation slide (`flotation_slide`)", "the cover slip of the {{par:tube_ml}} flotation tube, a separate preparation", "not defined by a volume", "{{par:factor_flotation_slide}}", "{{par:published_lod_flotation_slide}}"],
+  ["One grid (`one_grid`)", "the engraved grid of one half of the chamber", "{{par:counted_one_grid}}", "{{par:factor_one_grid}}", "{{par:lod_one_grid_tc}}", "{{par:lod_one_grid_tr}}", "{{par:lod_one_grid_asd}}", "{{par:lod_one_grid_asp}}"],
+  ["Two grids (`two_grids`)", "the engraved grids of both halves", "{{par:counted_two_grids}}", "{{par:factor_two_grids}}", "{{par:lod_two_grids_tc}}", "{{par:lod_two_grids_tr}}", "{{par:lod_two_grids_asd}}", "{{par:lod_two_grids_asp}}"],
+  ["Whole chamber (`whole_chamber`)", "every field of both halves, inside and outside the grids", "{{par:counted_whole_chamber}}; the chamber holds {{par:chamber_ml}}", "{{par:factor_whole_chamber}}", "{{par:lod_whole_chamber_tc}}", "{{par:lod_whole_chamber_tr}}", "{{par:lod_whole_chamber_asd}}", "{{par:lod_whole_chamber_asp}}"],
+  ["Flotation slide (`flotation_slide`)", "the cover slip of the {{par:tube_ml}} flotation tube, a separate preparation", "not defined by a volume", "{{par:factor_flotation_slide}}", "{{par:lod_flotation_slide_tc}}", "{{par:lod_flotation_slide_tr}}", "{{par:lod_flotation_slide_asd}}", "{{par:lod_flotation_slide_asp}}"],
 ]
 notes = [
   "Whole chamber: the nominal factor {{par:factor_whole_chamber}} implies {{par:counted_whole_chamber}} read, although the chamber holds {{par:chamber_ml}} (geometric factor {{par:geometric_wc}}). The spiked samples fit the nominal factor better than the geometric one, and the package keeps the nominal factor.",
   "Flotation slide: the nominal factor {{par:factor_flotation_slide}} underestimates the EPG {{par:slide_underestimate}} in the spiked samples (effective factor {{par:slide_effective_factor}}); report the corrected EPG for this variant (step C2).",
-  "Published LOD: Table 4 of Kochanowski et al. {{ref:kochanowski2013}}, read from the grid of spiking levels ({{par:spiking_levels}}). It is not expected to equal the fitted LOD50 of the package.",
+  "Published LOD: {{papertab:4}} {{ref:kochanowski2013}}, read from the grid of spiking levels ({{par:spiking_levels}}). It is not expected to equal the fitted LOD50 of the package.",
 ]
 
 [guidelines.profiles]
-id = "G5"
+id = "GL5"
 title = "Built-in method profiles"
 text = """
-The package holds one profile for each counting variant and each of the four combinations of egg type and faeces of the reference study: *Toxocara canis*, *Trichuris* spp. and *Ascaris suum* in dog faeces, and *A. suum* in pig faeces. The profiles were fitted to the published summary tables of the spiking study (levels {{par:spiking_levels}}; dog and pig faeces free of eggs). The table below is built from the output of `mcmaster-epg profile` for every combination (examples E10a to E10p): the nominal factor, the recovery with its 95% range, the dispersion k with its 95% range ("none (Poisson)" when no overdispersion was found), and LOD50 and LOD95 with their intervals.
+The package holds one profile for each counting variant and each of the four combinations of egg type and faeces of the reference study: *Toxocara canis*, *Trichuris* spp. and *Ascaris suum* in dog faeces, and *A. suum* in pig faeces. The profiles were fitted to the published summary tables of the spiking study (levels {{par:spiking_levels}}; eggs added to dog and pig faeces free of eggs); GL8 states what this basis does not cover, in particular for *Trichuris* spp. The table below is built from the output of `mcmaster-epg profile` for every combination (examples E10a to E10p): the nominal factor, the recovery with its 95% range, the dispersion k with its 95% range ("none (Poisson)" when no overdispersion was found), and LOD50 and LOD95 with their intervals.
 """
 examples = [
   "E10a", "E10b", "E10c", "E10d", "E10e", "E10f", "E10g", "E10h",
@@ -228,11 +231,12 @@ examples = [
 ]
 notes = [
   "The built-in profiles describe one laboratory, one chamber type (FiBL), three egg types and dog and pig faeces. For any other procedure enter or calibrate a profile (Section B).",
-  "The tables of Kochanowski et al. (2013) name the species *Trichuris ovis*; the title of the paper refers to *Trichuris* species. This protocol writes *Trichuris* spp.; the command-line value is `trichuris`.",
+  "Values as printed by `mcmaster-epg profile`: recovery and k to three significant digits, LOD50 and LOD95 to one decimal. *none (Poisson)*: no overdispersion was found, so k is infinite; *inf*: the 95% range of k has no upper limit.",
+  "The tables of Kochanowski et al. (2013) name the species *Trichuris ovis*; the title of the paper refers to *Trichuris* species. This protocol writes *Trichuris* spp.; the command-line value is `trichuris`. On the origin of these eggs and its consequence for the profiles, see GL8.",
 ]
 
 [guidelines.statistics]
-id = "G6"
+id = "GL6"
 title = "Statistical basis"
 text = """
 Each procedure below is described as implemented in mcmaster-epg {{ref:software}}; the package README (section "Methods") gives the full account.
@@ -264,7 +268,7 @@ text = "LOD~p~ = f × m~p~(k) / r, with m~p~(k) the mean count at which P(count 
 
 [[guidelines.statistics.paragraphs]]
 title = "Detection curve"
-text = "POD = 1 − exp(−ln 2 × (EPG / LOD50)^slope^), fitted by binomial maximum likelihood with profile-likelihood intervals. Slope 1 is the complementary log-log model of Wilrich and Wilrich {{ref:wilrich2009}} used in ISO 16140-2; the spiked samples require a slope below 1 in most combinations. In a calibration the curve is fitted to the share of positive samples only and is reported as an independent check, with a parametric-bootstrap goodness-of-fit test."
+text = "POD = 1 − exp(−ln 2 × (EPG / LOD50)^slope^), fitted by binomial maximum likelihood with profile-likelihood intervals. Slope 1 is the complementary log-log model of Wilrich and Wilrich {{ref:wilrich2009}}; the spiked samples require a slope below 1 in most combinations. In a calibration the curve is fitted to the share of positive samples only and is reported as an independent check, with a parametric-bootstrap goodness-of-fit test."
 
 [[guidelines.statistics.paragraphs]]
 title = "Herd limits without assumptions"
@@ -287,7 +291,7 @@ title = "Sequential interval"
 text = "The records of all three stages are ordered by their EPG estimate. A true EPG belongs to the interval of an observed record with estimate x when, at that EPG, both P(estimate ≥ x) and P(estimate ≤ x) exceed (1 − conf)/2; the set is found on a grid of log(EPG), its ends are refined by root finding, and the interval is its hull. With known parameters the coverage is at least conf for every true EPG over all records. With parameter ranges half of 1 − conf goes to the parameters and the limits are taken over the corners of the ranges."
 
 [guidelines.assumptions]
-id = "G7"
+id = "GL7"
 title = "Assumptions"
 items = [
   "The method profile describes the procedure actually used: chamber, dilution, flotation solution, counting variant, host faeces and egg type.",
@@ -301,10 +305,12 @@ items = [
 ]
 
 [guidelines.limits]
-id = "G8"
+id = "GL8"
 title = "Limitations"
 items = [
   "The built-in profiles come from one laboratory, one chamber type, three egg types and dog and pig faeces, and were fitted to the published summary tables. For other procedures calibrate from your own spiked samples or enter published parameters.",
+  "All validation of the reference study used eggs added to faeces free of parasite eggs, not eggs shed by naturally infected animals {{ref:kochanowski2013}}.",
+  "*Trichuris* spp.: the *Trichuris* eggs of the reference study were eggs of *T. ovis* from females taken from the caecum of experimentally infected mice, spiked into dog faeces {{ref:kochanowski2013}}. Neither the dog whipworm *T. vulpis* nor samples from naturally infected dogs were tested. The built-in *Trichuris* spp. profiles are therefore an extrapolation, to be confirmed locally, for example by calibration with spiked samples (step B3).",
   "Detection limits above the highest spiking level ({{par:max_level}} for the built-in profiles) are extrapolations; the output marks them.",
   "The published whole-chamber factors are 1/slope of regressions with a positive intercept; as plain multipliers they overestimate, most at low counts.",
   "Without `--recovery-ci` and `--k-ci`, entered parameters are treated as known and the intervals do not include their uncertainty.",
@@ -319,14 +325,14 @@ items = [
 ]
 
 [guidelines.validation]
-id = "G9"
+id = "GL9"
 title = "Validation at a glance"
 text = """
 Main results of the validation reports of the package, as summarised in its README; each item names the report that holds the full results.
 """
 
 [[guidelines.validation.items]]
-text = "The published tables are internally consistent: the Table 4 limits of detection are reproduced from Table 3 in {{par:val_tables}} combinations of egg type, faeces and counting variant."
+text = "The published tables are internally consistent: the limits of detection in {{papertab:4}} are reproduced from the shares of positive samples in {{papertab:3}} for {{par:val_tables}} combinations of egg type, faeces and counting variant."
 source = "`validation/REPORT.md`"
 
 [[guidelines.validation.items]]
@@ -354,7 +360,7 @@ text = "The share p was estimated from the 2013 data and from published spiking 
 source = "`validation/PROTOCOL_P_REPORT.md`"
 
 [guidelines.licence]
-id = "G10"
+id = "GL10"
 title = "Licence and reuse"
 text = """
 Text and figures of this protocol: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Software mcmaster-epg: MIT licence ([LICENSE](https://github.com/maciejkochanowski/mcmaster-epg/blob/main/LICENSE)). The protocol may be copied, adapted and redistributed with attribution (step G3).
@@ -372,7 +378,7 @@ The command line, the Python library and the browser application run the same pa
 
 [[materials.lab]]
 item = "Faeces"
-spec = "Dog or pig faeces, {{par:faeces_g}} per sample. The validation study used faeces of solid consistence, free of parasite eggs as confirmed by double flotation according to Fülleborn (1921). Collection and storage of routine samples: follow your laboratory SOP; not specified by the package or the reference study."
+spec = "Dog or pig faeces, {{par:faeces_g}} per sample. The validation study used faeces of solid consistence, free of parasite eggs as confirmed by double flotation according to Fülleborn {{ref:fulleborn1921}}. Collection and storage of routine samples: follow your laboratory SOP; not specified by the package or the reference study."
 source = "Kochanowski et al. 2013, Materials and Methods; package constant `FAECES_G`"
 
 [[materials.lab]]
@@ -383,7 +389,7 @@ source = "Kochanowski et al. 2013, Materials and Methods and Discussion; package
 [[materials.lab]]
 item = "McMaster chamber"
 spec = "FiBL McMaster chamber (Research Institute of Organic Agriculture, Frick, Switzerland): two halves of {{par:half_mm}}, each with one engraved grid of {{par:grid_mm}}; whole chamber {{par:chamber_ml}}. The built-in profiles apply to this chamber."
-source = "Kochanowski et al. 2013, Materials and Methods and {{paperfig:1}}"
+source = "{{paperfig:1}} and the Materials and Methods of that paper (p. 265)"
 
 [[materials.lab]]
 item = "Flotation tube and cover slips"
@@ -535,6 +541,13 @@ anchor = "https://maciejkochanowski.github.io/mcmaster-epg/#plan"
 step = "D2"
 
 [[decision_guide.rows]]
+question = "What are the parameters of a built-in profile?"
+task = "profile"
+command = "`mcmaster-epg profile --variant V --species S [--matrix pig]`"
+anchor = "https://maciejkochanowski.github.io/mcmaster-epg/#profile"
+step = "B1"
+
+[[decision_guide.rows]]
 question = "My procedure is not the 2013 procedure."
 task = "profile, calibrate"
 command = "`mcmaster-epg profile ... --out FILE.json`; `mcmaster-epg calibrate SPIKED.csv --multiplier F`"
@@ -544,7 +557,7 @@ step = "B2, B3, B4"
 [[decision_guide.rows]]
 question = "I read the grids first, then the whole chamber, then a slide."
 task = "sequential"
-command = "`sequential_epg(stage, count, protocol)` (Python)"
+command = "`sequential_epg(stage, count, protocol)` (Python), or the Sequential reading form"
 anchor = "https://maciejkochanowski.github.io/mcmaster-epg/#sequential"
 step = "E1 to E5"
 
@@ -584,7 +597,7 @@ title = "Prepare the suspension"
 purpose = "Produce a suspension of fixed dilution, on which every multiplication factor of this protocol rests."
 action = "Weigh {{par:faeces_g}} of faeces and add {{par:flotation_ml}} of {{par:solution}}, specific gravity {{par:solution_sg}} {{ref:kochanowski2013}}. This is the ratio of faeces to flotation solution of Raynaud's modification ({{par:ratio}}). Homogenisation, mixing, sieving or filtering: follow your laboratory SOP; not specified by the package or the reference study."
 expected = "A suspension of {{par:suspension_ml}}, that is {{par:ml_per_g}} of faeces."
-note = "Every factor used later assumes this dilution. For another mass or volume give `--faeces-g` and `--flotation-ml` together with `--counted-ml`, or calibrate a profile for the procedure (step B3). The validation study used faeces of solid consistence, free of parasite eggs as confirmed by double flotation according to Fülleborn (1921). Collection, handling and storage of routine samples: follow your laboratory SOP; not specified by the package or the reference study."
+note = "Every factor used later assumes this dilution. For another mass or volume give `--faeces-g` and `--flotation-ml` together with `--counted-ml`, or calibrate a profile for the procedure (step B3). The validation study used faeces of solid consistence, free of parasite eggs as confirmed by double flotation according to Fülleborn {{ref:fulleborn1921}}. Collection, handling and storage of routine samples: follow your laboratory SOP; not specified by the package or the reference study."
 warning = "Faeces may contain infective parasite stages; wear gloves (see Safety warnings)."
 source = "Faeces mass, flotation volume and solution: Kochanowski et al. 2013, Materials and Methods (p. 265); specific gravity and ratio: Discussion (p. 271); suspension volume and volume per gram: package, `geometric_factor` docstring."
 
@@ -603,9 +616,9 @@ title = "Count the eggs in one counting variant"
 purpose = "Obtain an integer count from a defined part of the chamber; the part read fixes the factor and the method profile."
 action = "Count the eggs at {{par:magnification}} magnification in the chosen part of the chamber {{ref:kochanowski2013}}. The FiBL McMaster chamber has two halves, each of {{par:half_mm}} and each carrying one engraved grid of {{par:grid_mm}}; the rest of a half is the field outside its grid. Read one of: **one grid**, the engraved grid of one half (nominal factor {{par:factor_one_grid}}); **two grids**, the engraved grids of both halves ({{par:factor_two_grids}}); **whole chamber**, every field of both halves, inside and outside the grids ({{par:factor_whole_chamber}}). Record the variant with the count."
 expected = "One non-negative integer per reading, together with the variant read."
-note = "The variant fixes the nominal factor and the method profile (G4, {{figref:chamber}}). Counting rules for eggs on the grid lines and identification criteria: follow your laboratory SOP; not specified by the package or the reference study."
+note = "The variant fixes the nominal factor and the method profile ({{tabref:variants}}, {{figref:chamber}}). Counting rules for eggs on the grid lines and identification criteria: follow your laboratory SOP; not specified by the package or the reference study."
 figures = [2]
-source = "Magnification and chamber dimensions: Kochanowski et al. 2013, Materials and Methods and {{paperfig:1}} (p. 265); factors: Discussion (p. 270) and package `RAYNAUD_FACTORS`."
+source = "Magnification and chamber dimensions: {{paperfig:1}} and the Materials and Methods of that paper (p. 265); factors: its Discussion (p. 270) and the package constant `RAYNAUD_FACTORS`."
 
 [[section.step]]
 id = "A4"
@@ -811,8 +824,8 @@ title = "Interpret a result near the limit of detection"
 purpose = "Avoid over-reading low counts and negative results."
 action = "Compare the result with LOD50 and LOD95 of the profile and report the interval, not the point estimate alone. Report a negative reading as *no eggs seen*, together with the LOD95 of the profile: the EPG that would be detected in 95% of single examinations."
 click_path = "Browser application → One sample (`#epg`) → result card: interval plot with the LOD50 and LOD95 markers ({{figref:interval-plot}})."
-expected = "A report of the form *EPG x (95% CI a to b); LOD50 c, LOD95 d EPG*, or *no eggs seen; LOD95 d EPG*, with the profile named."
-note = "A negative count is not proof of absence: a sample at the LOD95 is still negative in one examination in twenty, and below LOD50 most examinations are negative. The published LOD of Table 4 is a different quantity (G3) and is not expected to equal the fitted LOD50."
+expected = "A report of the form *EPG E (95% CI L to U); LOD50 A, LOD95 B EPG*, or *no eggs seen; LOD95 B EPG*, with the profile named; E, L, U, A and B stand for the printed values."
+note = "A negative count is not proof of absence: a sample at the LOD95 is still negative in one examination in twenty, and below LOD50 most examinations are negative. The published LOD of {{papertab:4}} is a different quantity (see LOD50 and LOD95 under Definitions, GL3) and is not expected to equal the fitted LOD50."
 
 [[section.step]]
 id = "C5"
@@ -1274,6 +1287,16 @@ cause = "The limit lies above the highest spiking level of the profile ({{par:ma
 fix = "Treat the value as an extrapolation; for a supported value calibrate with higher spiking levels (step B3)."
 
 [[troubleshooting]]
+symptom = "Fat or debris on the surface of the suspension obscures the chamber, for example with diarrhoeal faeces of suckling piglets"
+cause = "In such faeces a fat fraction floats to the surface of the flotation solution and reduces visibility in the chamber, as the reference study notes in its Discussion {{ref:kochanowski2013}}."
+fix = "The built-in profiles were obtained with faeces of solid consistence. For other faeces follow your laboratory SOP and calibrate the procedure (step B3); the reference study mentions centrifugation with Percoll as a way to increase detection in such samples."
+
+[[troubleshooting]]
+symptom = "Few or no *Trichuris* eggs on the flotation slide"
+cause = "In the reference study the tube gave the lowest numbers of *Trichuris* eggs, which the authors relate to the high specific gravity of these eggs and the less effective flotation in the high column of solution {{ref:kochanowski2013}}."
+fix = "Read the whole chamber, which gave the best limit of detection, sensitivity and precision in the reference study; for the slide report the corrected EPG (step C2)."
+
+[[troubleshooting]]
 symptom = "Very wide intervals"
 cause = "Small counts; low recovery (flotation slide, *T. canis*); small k; uncertain profile parameters; for herds, the limits without assumptions are wide by construction."
 fix = "Read a larger volume (whole chamber), prepare replicates (step D2), calibrate with more samples near the limit of detection (step B3), and for herds compare with the gamma model where it fits."
@@ -1319,40 +1342,52 @@ why = "The software of this protocol."
 
 [[reference]]
 key = "raynaud1970"
-text = "Raynaud JP (1970), as used in Kochanowski et al. (2013); the full reference is in the reference list of that paper (Ann. Parasitol. (Paris) 45: 321–342). Not available in the package."
+text = "Raynaud JP (1970). Etude de l'efficacité d'une technique de coproscopie quantitative pour le diagnostic de routine et le controle des infestations parasitaires des bovins, ovins, equines et porcins. Ann Parasitol Hum Comp 45: 321–342. Title as given in the reference list of Kochanowski et al. (2013), which abbreviates the journal as Ann. Parasitol. (Paris)."
 why = "Origin of the modification and of the nominal factors."
 
 [[reference]]
+key = "gordon1939"
+text = "Gordon H, Whitlock H (1939). A new technique for counting nematode eggs in sheep faeces. J Sci Ind Res 12: 50–52. As given in the reference list of Kochanowski et al. (2013)."
+why = "The McMaster method."
+
+[[reference]]
+key = "fulleborn1921"
+text = "Fülleborn F (1921). Über die Wanderung von Ascaris und Nematodenlarven im Körper und intrauterine Ascarisinfektion. Arch Schiffs- u Tropenhyg 25: 146–149. As given in the reference list of Kochanowski et al. (2013)."
+why = "Double flotation used to confirm that the faeces of the reference study were free of eggs."
+
+[[reference]]
 key = "torgerson2012"
-text = "Torgerson et al. (2012)."
+text = "Torgerson PR, Paul M, Lewis FI (2012). The contribution of simple random sampling to observed variations in faecal egg counts. Vet Parasitol 188(3–4): 397–401."
 doi = "10.1016/j.vetpar.2012.03.043"
 why = "Index-of-dispersion test for replicate readings."
 
 [[reference]]
 key = "wilrich2009"
-text = "Wilrich C, Wilrich PT (2009). J AOAC Int 92: 1763–1772."
+text = "Wilrich C, Wilrich PT (2009). Estimation of the POD function and the LOD of a qualitative microbiological measurement method. J AOAC Int 92(6): 1763–1772."
+doi = "10.1093/jaoac/92.6.1763"
 why = "Complementary log-log detection model; slope 1 of the detection curve."
 
 [[reference]]
 key = "waavp2023"
-text = "WAAVP 2023 guideline, as named in the package; no further bibliographic details are given there."
+text = "Kaplan RM, et al. (2023). World Association for the Advancement of Veterinary Parasitology (W.A.A.V.P.) guideline for diagnosing anthelmintic resistance using the faecal egg count reduction test in ruminants, horses and swine. Vet Parasitol 318: 109936."
+doi = "10.1016/j.vetpar.2023.109936"
 why = "Raw count and correction factor passed to reduction tests."
 
 [[reference]]
 key = "amadesi2020"
-text = "Amadesi et al. (2020)."
+text = "Amadesi A, Bosco A, Rinaldi L, Cringoli G, Claerebout E, Maurelli MP (2020). Cattle gastrointestinal nematode egg-spiked faecal samples: high recovery rates using the Mini-FLOTAC technique. Parasit Vectors 13: 230."
 doi = "10.1186/s13071-020-04107-0"
 why = "Literature data on the share p of eggs on the grids."
 
 [[reference]]
 key = "bosco2018"
-text = "Bosco et al. (2018)."
+text = "Bosco A, Maurelli MP, Ianniello D, Morgoglione ME, Amadesi A, Coles GC, Cringoli G, Rinaldi L (2018). The recovery of added nematode eggs from horse and sheep faeces by three methods. BMC Vet Res 14: 7."
 doi = "10.1186/s12917-017-1326-7"
 why = "Literature data on the share p of eggs on the grids."
 
 [[reference]]
 key = "grandi2025"
-text = "Grandi et al. (2025)."
+text = "Grandi G, Vadlejch J, Höglund J (2025). Comparative evaluation of an AI-based counting system (OvaCyte™) and the McMaster counting method for quantification of strongyle eggs in sheep faeces. Vet Parasitol 338: 110533."
 doi = "10.1016/j.vetpar.2025.110533"
 why = "Literature study examined for p (grids only)."
 
@@ -1369,7 +1404,7 @@ alt = "Flow diagram in three lanes, bench, software and report, connecting the s
 number = 2
 slug = "chamber"
 title = "McMaster chamber and counting variants"
-caption = "Schematic, not to scale, redrawn from the description in Kochanowski et al. {{ref:kochanowski2013}} and the package. (A) The FiBL McMaster chamber has two halves; each half ({{par:half_mm}}) carries one engraved grid ({{par:grid_mm}}) and the field of that half outside the grid; the whole chamber holds {{par:chamber_ml}}. One grid is the grid of one half (nominal factor {{par:factor_one_grid}}), two grids are the grids of both halves ({{par:factor_two_grids}}), and the whole chamber is every field of both halves, inside and outside the grids ({{par:factor_whole_chamber}}). p is the share of the chamber's eggs that lie on the two grids. (B) Flotation slide: a {{par:tube_ml}} tube filled to a convex meniscus, with a cover slip on top (nominal factor {{par:factor_flotation_slide}})."
+caption = "Schematic redrawn from the description in Kochanowski et al. {{ref:kochanowski2013}} and the package; the halves and grids are drawn in their stated proportions, other details are schematic, and no depth is shown. (A) The FiBL McMaster chamber has two halves; each half ({{par:half_mm}}) carries one engraved grid ({{par:grid_mm}}) and the field of that half outside the grid; the whole chamber holds {{par:chamber_ml}}. One grid is the grid of one half (nominal factor {{par:factor_one_grid}}), two grids are the grids of both halves ({{par:factor_two_grids}}), and the whole chamber is every field of both halves, inside and outside the grids ({{par:factor_whole_chamber}}). p is the share of the chamber's eggs that lie on the two grids. (B) Flotation slide: a {{par:tube_ml}} tube filled to a convex meniscus, with a cover slip on top (nominal factor {{par:factor_flotation_slide}})."
 alt = "Schematic of a McMaster chamber with two halves, each with an engraved grid, showing the areas read as one grid, two grids and whole chamber, and a separate flotation tube with a cover slip."
 
 [[figure]]
@@ -1383,7 +1418,7 @@ alt = "Flow chart of the three reading stages, two grids, whole chamber and flot
 number = 4
 slug = "decision-tree"
 title = "Choosing a task"
-caption = "From the question to the command, the form of the browser application and the steps of this protocol (see the decision guide)."
+caption = "An index, grouped by section of this protocol, from typical questions to the command, the form of the browser application and the steps (see the decision guide)."
 alt = "Decision tree leading from typical questions to the commands epg, batch, lod, plan, profile, calibrate, sequential, herd and survey."
 
 [[figure]]
@@ -1429,10 +1464,22 @@ text = "First version, written for mcmaster-epg 1.1.0."
 [parameters]
 geometric_wc = { value = "10", source = "factors.py, comment on NOMINAL_COUNTED_ML (1.5 ml chamber: geometric factor 10); README, Whole-chamber factor" }
 slide_underestimate = { value = "about five- to nine-fold", source = "README, Flotation slide" }
-published_lod_one_grid = { value = "250 / 100 / 100 / 50", source = "data.LIMIT_OF_DETECTION['one_grid'] (Table 4 of Kochanowski et al. 2013)" }
-published_lod_two_grids = { value = "100 / 50 / 25 / 25", source = "data.LIMIT_OF_DETECTION['two_grids'] (Table 4 of Kochanowski et al. 2013)" }
-published_lod_whole_chamber = { value = "25 / 15 / 15 / 15", source = "data.LIMIT_OF_DETECTION['whole_chamber'] (Table 4 of Kochanowski et al. 2013)" }
-published_lod_flotation_slide = { value = "25 / 100 / 25 / 25", source = "data.LIMIT_OF_DETECTION['flotation_slide'] (Table 4 of Kochanowski et al. 2013)" }
+lod_one_grid_tc = { value = "250", source = "`data.LIMIT_OF_DETECTION` of the package; {{papertab:4}}", label = "Published LOD (eggs/g), one grid, *T. canis*, dog faeces" }
+lod_one_grid_tr = { value = "100", source = "`data.LIMIT_OF_DETECTION` of the package; {{papertab:4}}", label = "Published LOD (eggs/g), one grid, *Trichuris* spp., dog faeces" }
+lod_one_grid_asd = { value = "100", source = "`data.LIMIT_OF_DETECTION` of the package; {{papertab:4}}", label = "Published LOD (eggs/g), one grid, *A. suum*, dog faeces" }
+lod_one_grid_asp = { value = "50", source = "`data.LIMIT_OF_DETECTION` of the package; {{papertab:4}}", label = "Published LOD (eggs/g), one grid, *A. suum*, pig faeces" }
+lod_two_grids_tc = { value = "100", source = "`data.LIMIT_OF_DETECTION` of the package; {{papertab:4}}", label = "Published LOD (eggs/g), two grids, *T. canis*, dog faeces" }
+lod_two_grids_tr = { value = "50", source = "`data.LIMIT_OF_DETECTION` of the package; {{papertab:4}}", label = "Published LOD (eggs/g), two grids, *Trichuris* spp., dog faeces" }
+lod_two_grids_asd = { value = "25", source = "`data.LIMIT_OF_DETECTION` of the package; {{papertab:4}}", label = "Published LOD (eggs/g), two grids, *A. suum*, dog faeces" }
+lod_two_grids_asp = { value = "25", source = "`data.LIMIT_OF_DETECTION` of the package; {{papertab:4}}", label = "Published LOD (eggs/g), two grids, *A. suum*, pig faeces" }
+lod_whole_chamber_tc = { value = "25", source = "`data.LIMIT_OF_DETECTION` of the package; {{papertab:4}}", label = "Published LOD (eggs/g), whole chamber, *T. canis*, dog faeces" }
+lod_whole_chamber_tr = { value = "15", source = "`data.LIMIT_OF_DETECTION` of the package; {{papertab:4}}", label = "Published LOD (eggs/g), whole chamber, *Trichuris* spp., dog faeces" }
+lod_whole_chamber_asd = { value = "15", source = "`data.LIMIT_OF_DETECTION` of the package; {{papertab:4}}", label = "Published LOD (eggs/g), whole chamber, *A. suum*, dog faeces" }
+lod_whole_chamber_asp = { value = "15", source = "`data.LIMIT_OF_DETECTION` of the package; {{papertab:4}}", label = "Published LOD (eggs/g), whole chamber, *A. suum*, pig faeces" }
+lod_flotation_slide_tc = { value = "25", source = "`data.LIMIT_OF_DETECTION` of the package; {{papertab:4}}", label = "Published LOD (eggs/g), flotation slide, *T. canis*, dog faeces" }
+lod_flotation_slide_tr = { value = "100", source = "`data.LIMIT_OF_DETECTION` of the package; {{papertab:4}}", label = "Published LOD (eggs/g), flotation slide, *Trichuris* spp., dog faeces" }
+lod_flotation_slide_asd = { value = "25", source = "`data.LIMIT_OF_DETECTION` of the package; {{papertab:4}}", label = "Published LOD (eggs/g), flotation slide, *A. suum*, dog faeces" }
+lod_flotation_slide_asp = { value = "25", source = "`data.LIMIT_OF_DETECTION` of the package; {{papertab:4}}", label = "Published LOD (eggs/g), flotation slide, *A. suum*, pig faeces" }
 saline = { value = "0.9% NaCl", source = "Kochanowski et al. 2013, Materials and Methods (p. 265)" }
 egg_storage = { value = "4 °C", source = "Kochanowski et al. 2013, Materials and Methods (p. 265)" }
 k_tc = { value = "4.4", source = "README, Validation (dispersion found for Toxocara canis)" }
