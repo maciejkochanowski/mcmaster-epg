@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Web page on GitHub Pages (https://maciejkochanowski.github.io/mcmaster-epg/): the package runs in the browser with Pyodide, with one form per command (`epg`, `lod`, `plan`, `herd`, `survey`, `batch`, `calibrate`, `profile`) that builds the command-line arguments and shows the printed text, tables and the equivalent command, and a form for the sequential reading protocol. Nothing typed or uploaded leaves the browser. Sources in `web/`, deployment by `.github/workflows/pages.yml` from `main`; browser tests in `web/tests/`, outside the normal test run. The package itself is unchanged.
+
 ## 1.1.0 (2026-11-30)
 
 - Herd results, aggregation model: the profile likelihood of the fraction of animals at or above a threshold is now searched over shape and prevalence, with the mean that gives the fixed fraction. Up to 1.0.1 the search was over shape and mean and started where no model gives a fraction above the estimate, so it stayed there and the upper limit ended too early; this caused the undercoverage of these intervals in small herds (0.909 to 0.959 at 30 animals in the 1.0.1 report).

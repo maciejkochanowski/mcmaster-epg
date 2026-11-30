@@ -36,6 +36,14 @@ pip install mcmaster-epg
 
 Python 3.10 or later; NumPy and SciPy are installed with it.
 
+## Run in the browser
+
+No installation needed: https://maciejkochanowski.github.io/mcmaster-epg/
+
+The page runs the real `mcmaster-epg` package inside your browser (Pyodide, WebAssembly), so the results are identical to the command line and the Python library. It has one form for each command (`epg`, `lod`, `plan`, `herd`, `survey`, `batch`, `calibrate`, `profile`) with the same option names, defaults and checks as the command line, shows the text the command prints plus a table, and also covers the sequential reading protocol (library function, no command yet). Under each form the page shows the equivalent `mcmaster-epg` command, so the documentation below applies to both.
+
+Everything you enter or upload stays on your device: the page sends nothing to any server and uses no cookies, analytics or local storage. The first visit downloads the Python runtime (about 10 to 20 seconds; later visits use the browser cache), and long calculations such as `herd` with the bootstrap or `calibrate` can take up to a minute in the browser. The site is built from the `main` branch by the workflow `.github/workflows/pages.yml`; its sources are in `web/`, and `web/tests/` holds browser tests that are not part of the normal test run.
+
 ## Command line
 
 ```bash
