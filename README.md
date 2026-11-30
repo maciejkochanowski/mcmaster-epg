@@ -225,9 +225,11 @@ pig.p, pig.factors
 # (0.4087740166577692, (50.0, 15.0, 7.0))
 
 r = sequential_epg(1, 3, pig)                   # 3 eggs on the two grids
-r.epg, r.ci_low, r.ci_high, r.recorded_epg      # 149, 17.1 to 743.1 (rounded); 150 stored
+r.epg, r.ci_low, r.ci_high, r.recorded_epg      # 149, 19.9 to 637.6 (rounded); 150 stored
 r = sequential_epg("whole_chamber", 5, pig)     # grids empty, 5 eggs in the chamber
-r.epg, r.ci_low, r.ci_high, r.recorded_epg      # 101, 0.5 to 243.9; 75 stored
+r.epg, r.ci_low, r.ci_high, r.recorded_epg      # 101, 9.4 to 396.2; 75 stored
+r = sequential_epg(2, 12, pig)                  # grids empty, 12 eggs in the chamber
+r.epg, r.ci_low, r.ci_high, r.recorded_epg      # 243, 48.6 to 746.3; 180 stored
 r = sequential_epg(0, 0, pig)                   # negative at all three stages
 r.epg, r.ci_low, r.ci_high                      # 0.0, 0.0 to 70.8
 
@@ -261,10 +263,8 @@ What the functions do:
 - **`sequential_epg(stage, count, protocol, conf)`** gives the EPG estimate
   and its confidence interval from the record itself (stage 1, 2, 3 or a stage
   name; stage 0 or `"negative"` for no eggs). It uses the zeros of the earlier
-  stages, so it is not biased by the stopping rule. With known parameters
-  the interval is exact in the Clopper-Pearson sense; with the uncertainty of
-  the profiles (when they carry ranges) half of 1 - conf goes to the
-  parameters, as in the herd mean.
+  stages, so it is not biased by the stopping rule. The interval is described
+  below.
 - **`protocol_lod`** gives the EPG detected in 50% and 95% of samples by
   the whole protocol, from the count model (the grids are part of the
   chamber and do not enter). `protocol_detection`, `stage_detection` and
@@ -282,6 +282,82 @@ What the functions do:
 The stages need not be the Raynaud variants: pass other variant names or
 `MethodProfile` objects (`SequentialProtocol([grids, chamber, slide], p=0.35)`).
 
+**The interval.** The records of all three stages are put in one order, by
+their EPG estimate (the negative record has estimate 0; records with the same
+estimate, such as (1, 3) and (2, 10) of the nominal protocol, are one
+outcome). For an observed record with estimate x, a true EPG belongs to the
+interval when, at that EPG, both P(estimate >= x) and P(estimate <= x) exceed
+(1 - conf)/2. The set of such EPG values is found on a grid of log(EPG), its
+ends are refined by root finding, and the interval is its hull, so it does not
+rely on these probabilities changing monotonically with the EPG.
+
+- **Exact** means: with known parameters, the coverage is at least conf for
+  every true EPG, as a probability over all records of the protocol together,
+  whatever stage they reach.
+- It is not a guarantee for each stage separately. At a given EPG the
+  excluded records are the least likely ones, so a stage that holds only a
+  small share of the samples (less than about (1 - conf)/2) can be covered
+  much less often than conf, or not at all; stages that hold many samples are
+  covered close to conf (numbers below). The lower limit of a stage 2 record
+  rises with the count: 9.4 for (2, 5) and 48.6 for (2, 12) above.
+- With parameter ranges (the built-in profiles have them), half of 1 - conf
+  goes to the parameters, as in the herd mean: the tails use (1 - conf)/4 and
+  the limits are the lowest and highest over the corners of the parameter
+  ranges at level 1 - (1 - conf)/2. The corners are consistent: a derived p
+  is computed at each corner from that corner's grid and chamber recoveries,
+  so the mean grid count does not move with the chamber recovery; an explicit
+  p stays fixed. The coverage is at least (1 + conf)/2 when the true
+  parameters lie at a corner, and was at least conf in every case checked
+  inside the ranges (not proved). The price is width: at 95% the mean width
+  is 1.42 to 1.96 times that with known parameters for *A. suum* in pig
+  faeces, 1.51 to 2.05 for *Trichuris* and *A. suum* in dog faeces, and 2.12
+  to 3.07 for *T. canis* (2 to 800 EPG; the factor depends on the parameter
+  ranges of the profiles).
+- The construction concerns only the interval. The estimate, the stage
+  probabilities, the protocol limits of detection and the bias of the stored
+  value `count x factor` do not depend on it.
+
+Validation of the intervals (`validation/PROTOCOL_REPORT.md`; the nominal
+protocol and the four built-in combinations of egg type and faeces, true EPG
+2 to 800, conf 0.90, 0.95 and 0.975; exact values from all records with
+probability of at least 1e-13, checked against 80 000 to 200 000 simulated
+samples per setting):
+
+- with known parameters the exact coverage is at least 0.914, 0.954 and 0.977
+  at conf 0.90, 0.95 and 0.975, and the simulated coverage agrees with the
+  exact one within Monte Carlo error in all 852 compared cells (with and
+  without parameter ranges);
+- with known parameters and conditional on the stage reached, stages with at
+  least 20% of the samples are covered in at least 0.9175, 0.9553 and 0.9734
+  of them, and stages with 10% to 20% in at least 0.69, 0.83 and 0.92; rarer
+  stages can fall much lower, down to 0 for stage 1 at 2 EPG (1.7% to 4% of
+  samples) at conf 0.90;
+- with the parameter ranges, the exact coverage is at least 0.982, 0.994 and
+  0.997 when the true parameters are at their point values; when they are at
+  a corner of the ranges it is at least (1 + conf)/2 everywhere (lowest 0.969
+  at conf 0.90, bound 0.95); when they are redrawn for every sample from a new
+  bootstrap of the spiking design, as in the herd study, the simulated
+  coverage is at least 0.982, 0.994 and 0.997; stages with at least 10% of the
+  samples are then covered in at least 0.90;
+- a wrong p lowers the coverage: at 200 EPG and conf 0.95, 0.894 for
+  *T. canis* analysed with the derived p (0.32) when the true p is 0.5, and
+  0.872 for *A. suum* in pig faeces analysed with p = 0.3 when it is 0.5;
+- the stored value `count x factor` has a relative bias of +1.09 at 10 EPG
+  with nominal profiles and +0.48 at 10 and +0.32 at 25 EPG for *A. suum* in
+  pig faeces; for *T. canis* it is -0.21 at 10 to -0.58 at 800 EPG (egg loss
+  is not corrected). The plain interval of the stored value
+  (`estimate_epg(count, factor)`) then covers the true EPG of *T. canis* at
+  800 EPG in 0.2880 of samples at conf 0.95, the protocol interval in 0.9765.
+
+`python validation/run_protocol_validation.py` writes the report (default
+`SIM_SCALE=1`); on a cluster `sbatch --export=ALL,VALIDATIONS=protocol
+validation/helios.sbatch` runs it with `SIM_SCALE=4`, which is how the report
+in `validation/` was made (about 20 seconds on 192 cores). `PROTOCOL_N_BOOT`
+sets the bootstrap refits per profile (default 1000), `WORKERS` the number of
+processes and `PROTOCOL_OUT` another output file; `SIM_SCALE=0.05
+PROTOCOL_N_BOOT=60` is a quick check of about two minutes on eight cores. The
+exact columns do not depend on `SIM_SCALE`.
+
 Limits:
 
 - p is not estimated from data. The derived value follows from the
@@ -292,16 +368,21 @@ Limits:
   chamber's dispersion, not the grid profile's own k.
 - The protocol limits of detection use the count model, not a detection
   curve fitted to the protocol.
-- For an implausible record (a stage 2 or 3 count the model finds very
-  unlikely) the interval is widened until it contains the estimate; it is
-  then wider than the exact inversion.
+- The coverage of the interval holds over all records, not for each stage:
+  a record of a stage that is rare at the true EPG can be missed more often
+  than conf (see above).
+- The estimate is the maximum-likelihood EPG of the record and is biased
+  upwards at low EPG: by +0.45 at 25 EPG and +0.08 at 100 EPG for *A. suum*
+  in pig faeces, and by +0.76 and +0.31 for *T. canis* (report, section 8).
+  Near the limit of detection read the interval, not the estimate alone.
 - With parameter ranges only the levels stored in the profiles are available
   (built in: 0.90, 0.95 and 0.975 for `sequential_epg`; 0.95, 0.975 and
   0.9875 for `protocol_lod`).
 - There are no herd functions for the protocol yet; `record_likelihood` is the
   building block, and there is no command line subcommand.
-- Coverage of the intervals was checked only in a short simulation; the
-  full coverage study of the protocol has not been run yet.
+- With parameter ranges the coverage inside the ranges is not proved; it was
+  checked by simulation with parameters drawn from the bootstrap. A p that
+  differs from the true share lowers the coverage (see above).
 
 ## Python
 
@@ -456,8 +537,10 @@ available cores (`SLURM_CPUS_PER_TASK` on a cluster, otherwise up to 8). On a
 cluster, `sbatch validation/helios.sbatch` runs all three with every core of
 the job and `SIM_SCALE` times more simulated herds and studies (default 4
 there; about eight minutes for the herd script on 192 cores), and `VALIDATIONS="calibration herd"`
-selects some of them. The calibration and herd reports in `validation/` come
-from such a run with `SIM_SCALE=4`.
+selects some of them (`VALIDATIONS=protocol` runs the coverage study of the
+sequential protocol, `validation/run_protocol_validation.py`, see "Sequential
+reading protocol"). The calibration, herd and protocol reports in
+`validation/` come from such runs with `SIM_SCALE=4`.
 `pytest` runs the tests. Main results (all 16 combinations of egg type, faeces
 and counting variant in the paper):
 

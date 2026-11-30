@@ -79,7 +79,9 @@ graph TD
 ```
 
 `protocol` is the newest module (blue). It imports only `profile`; `epg` and
-`factors` reach it through the profile objects (see below).
+`factors` reach it through the profile objects (see below). Its interval
+construction was replaced in this version (estimate order, hull on a grid,
+consistent parameter corners); its public API did not change.
 
 ### Module Reference
 
@@ -96,7 +98,7 @@ graph TD
 | `calibrate.py` | Analysis | Calibration of a profile from one's own spiked samples, with a report | `calibrate`, `read_spiked` |
 | `report.py` | Analysis | One result record for one sample (nominal and corrected EPG, limits of detection) | `interpret`, `interpret_profile` |
 | `herd.py` | Analysis | Herd results from one count per animal: mean EPG, fraction at or above a threshold, aggregation model, survey size | `summarise_herd`, `fraction_above`, `animals_needed` |
-| `protocol.py` | Analysis | Sequential reading protocol (two grids, whole chamber, flotation slide): record likelihood, EPG and limits, protocol LOD, record checks | `SequentialProtocol`, `sequential_epg`, `protocol_lod`, `check_record`, `reconstruct_record` |
+| `protocol.py` | Analysis | Sequential reading protocol (two grids, whole chamber, flotation slide): record likelihood, EPG and estimate-ordered exact limits, protocol LOD, record checks | `SequentialProtocol`, `sequential_epg`, `protocol_lod`, `check_record`, `reconstruct_record` |
 | `cli.py`, `__main__.py` | Entry points | Command line (`epg`, `lod`, `plan`, `batch`, `calibrate`, `profile`, `herd`, `survey`) | `main` |
 | `__init__.py` | Entry points | Public names of the package | |
 
@@ -111,7 +113,7 @@ graph TD
     BP -->|"MethodProfile x 3"| SP["SequentialProtocol"]
     SP -->|"factors, recovery, k,<br/>ranges(level)"| FN["sequential_epg,<br/>protocol_lod,<br/>stage_probabilities"]
     SP -->|"p = (f2/f1)(rG/rC)<br/>or given"| FN
-    NBI["epg.negative_binomial_interval"] -.->|"same limits for stage 1,<br/>no ranges (tested)"| FN
+    NBI["epg.negative_binomial_interval"] -.->|"bound for stage 1 limits,<br/>no ranges (tested)"| FN
 
     style SP fill:#1e90ff,stroke:#1565c0,color:#fff
     style FN fill:#1e90ff,stroke:#1565c0,color:#fff
@@ -126,9 +128,12 @@ graph TD
 - **`factors.py`** supplies the nominal factors 50, 15 and 7: `builtin_profile`
   calls `raynaud_factor(variant)`, and the protocol takes the values from
   `profile.factor`. It does not import `factors.py` itself.
-- **`epg.py`** is not imported. Its `negative_binomial_interval` is the
-  reference for the stage 1 interval: without parameter ranges the two agree,
-  after scaling by f1/rG (checked in `tests/test_protocol.py`).
+- **`epg.py`** is not imported. Its `negative_binomial_interval`, scaled by
+  f1/rG, is the reference for the stage 1 interval: without parameter ranges
+  both protocol limits are at most the closed form and within about 1% of it
+  for g >= 3 (checked in `tests/test_protocol.py`). The plain interval
+  `estimate_epg(count, factor)` of the stored value is the comparison in the
+  coverage study (see "Validation of the protocol").
 
 ---
 
@@ -139,17 +144,44 @@ graph TD
 graph TD
     SE["sequential_epg()"] --> NR["_normalise_record"]
     SE --> LIM["_limits (cached)"]
-    LIM --> ONE["_limits_one"]
+    LIM --> PT["_point_theta"]
     LIM --> CORN["_corner_thetas"]
-    ONE --> MLE["_mle"]
-    ONE --> UP["_upper_prob"]
-    ONE --> LO["_lower_prob"]
-    UP --> Z["_z, _nb_cdf, _nb_sf"]
-    LO --> Z
+    LIM --> MLE["_mle"]
+    LIM --> HULL["_hull"]
+    LIM --> NEG["_negative_upper"]
+    HULL --> MLE
+    HULL --> THR["_thresholds"]
+    HULL --> UT["_upper_tail"]
+    HULL --> LT["_lower_tail"]
+    UT --> NB["_nb_cdf, _nb_sf, _z_sf"]
+    LT --> NB
+    UT --> LP["_log_pgf0"]
+    LT --> LP
+    NEG --> ROOT["_root"]
+    NEG --> LP
+    MLE --> ROOT
 
-    LODF["protocol_lod()"] --> ROOT["_root"]
-    LODF --> LP["_log_pgf0"]
+    LODF["protocol_lod()"] --> ROOT
+    LODF --> LP
 
+    style SE fill:#1e90ff,stroke:#1565c0,color:#fff
+    style LIM fill:#1e90ff,stroke:#1565c0,color:#fff
+    style CORN fill:#1e90ff,stroke:#1565c0,color:#fff
+    style HULL fill:#1e90ff,stroke:#1565c0,color:#fff
+    style NEG fill:#1e90ff,stroke:#1565c0,color:#fff
+    style THR fill:#1e90ff,stroke:#1565c0,color:#fff
+    style UT fill:#1e90ff,stroke:#1565c0,color:#fff
+    style LT fill:#1e90ff,stroke:#1565c0,color:#fff
+    style NB fill:#1e90ff,stroke:#1565c0,color:#fff
+```
+
+The interval chain (blue) was rewritten in this version; the helpers of the
+earlier stagewise-order inversion (`_upper_prob`, `_lower_prob`,
+`_limits_one`, `_z`, `_means`) no longer exist.
+
+```mermaid
+%%{init: {'theme': 'neutral'}}%%
+graph TD
     SPR["stage_probabilities()"] --> LZ["_log_zeros"]
     PD["protocol_detection()"] --> LZ
     ER["expected_recorded_epg()"] --> LZ
@@ -157,25 +189,33 @@ graph TD
     RL["record_likelihood()"] --> LL["_log_likelihood"]
 
     CR["check_record()"] --> CAND["_candidate"]
-    CAND --> MLE
+    CAND --> MLE2["_mle"]
     CAND --> LL
     RR["reconstruct_record()"] --> CR
 ```
 
-Entry points are the public functions in the first row of each chain.
-`_limits` is cached on `(protocol, stage, count, conf)`.
+These functions are unchanged. Entry points are the public functions at the
+top of each chain. `_limits` is cached on `(protocol, stage, count, conf)`.
 
 ### Function Reference
 
-| Function | Purpose |
-| --- | --- |
-| `SequentialProtocol` | The three stages (variant names or profiles), p (given or derived), labels, factors, parameter ranges |
-| `sequential_epg` | MLE and exact confidence interval for a record (stage, count); with ranges, Bonferroni split between sampling and parameters |
-| `protocol_lod` | LOD50 and LOD95 of the whole protocol from the count model |
-| `stage_probabilities`, `protocol_detection`, `stage_detection` | Probability of each outcome, of a positive record, and of each stage alone |
-| `expected_recorded_epg`, `recorded_epg_bias` | Mean and relative bias of the stored `count x factor` |
-| `record_likelihood` | Likelihood of a record at a given EPG (building block for herd analysis) |
-| `check_record`, `reconstruct_record` | Candidate readings behind a stored value, likelihood weights, flags |
+| Function | Purpose | Changed in this version |
+| --- | --- | --- |
+| `SequentialProtocol` | The three stages (variant names or profiles), p (given or derived), labels, factors, parameter ranges; `p_range` is informational and not used for the interval corners | docstring only |
+| `sequential_epg` | MLE and exact confidence interval for a record (stage, count); `method` is "exact, estimate order" | interval and docstring |
+| `_limits` | Cached (estimate, lower, upper): tails alpha/2 at the point set, or alpha/4 at every corner set with ranges; min/max envelope; defensive guard that the estimate lies inside | yes |
+| `_corner_thetas` | Consistent corner sets (rC, kC, rS, kS, p) at level 1 - alpha/2: up to 32 with a derived p (p computed at each corner from its rG and rC), up to 16 with an explicit p | yes |
+| `_hull` | Interval of a positive record at one parameter set: acceptance set {U > t and D > t} scanned on 1001 points of log(EPG) (window x/1000 to 1000x, doubled when needed), hull, ends refined with `brentq` | new |
+| `_thresholds` | Count thresholds per stage for "estimate >= x" and "estimate <= x" (ties within 1e-9 relative; the observed stage uses its exact count) | new |
+| `_upper_tail`, `_lower_tail` | U(lam) = P(estimate >= x) and D(lam) = P(estimate <= x) as sums of at most three closed-form tails, vectorised over lam | new |
+| `_negative_upper` | Upper limit of the negative record, root of P(C=0) P(S=0) = tail | new (same values as before) |
+| `_nb_cdf`, `_nb_sf`, `_z_sf` | Negative binomial and Poisson tails (`betainc`, `pdtr`, `pdtrc`), vectorised; `_z_sf` = P(G = 0, C > c) | vectorised / new |
+| `_mle` | Point estimate of a record at a parameter set | no |
+| `protocol_lod` | LOD50 and LOD95 of the whole protocol from the count model | no |
+| `stage_probabilities`, `protocol_detection`, `stage_detection` | Probability of each outcome, of a positive record, and of each stage alone | no |
+| `expected_recorded_epg`, `recorded_epg_bias` | Mean and relative bias of the stored `count x factor` | no |
+| `record_likelihood` | Likelihood of a record at a given EPG (building block for herd analysis) | no |
+| `check_record`, `reconstruct_record` | Candidate readings behind a stored value, likelihood weights, flags | no |
 
 ---
 
@@ -186,13 +226,65 @@ Entry points are the public functions in the first row of each chain.
 graph TD
     In["record: stage and count"] --> Norm["Validate stage, count, conf"]
     Norm --> Rng{{"Profiles with<br/>ranges?"}}
-    Rng -- no --> Pt["Point parameters"]
-    Rng -- yes --> Cor["Corner sets at<br/>level 1 - alpha/2"]
-    Pt --> Inv["Invert tail probabilities<br/>in stagewise order"]
-    Cor --> Inv
-    Inv --> Fix["Widen to contain<br/>the estimate"]
-    Fix --> Out["SequentialResult"]
+    Rng -- no --> Pt["Point set,<br/>tail alpha/2"]
+    Rng -- yes --> Cor["Consistent corners at<br/>1 - alpha/2, tail alpha/4"]
+    Pt --> Neg{{"Negative<br/>record?"}}
+    Cor --> Neg
+    Neg -- yes --> NU["Root of<br/>P(C=0)P(S=0) = tail"]
+    Neg -- no --> Ord["Estimate x and count<br/>thresholds per stage"]
+    Ord --> Grid["U, D on a log grid;<br/>hull of U > t, D > t"]
+    Grid --> Ref["Refine ends<br/>with brentq"]
+    NU --> Env["Envelope: min lower,<br/>max upper over sets"]
+    Ref --> Env
+    Env --> Out["SequentialResult"]
+
+    style Cor fill:#1e90ff,stroke:#1565c0,color:#fff
+    style Ord fill:#1e90ff,stroke:#1565c0,color:#fff
+    style Grid fill:#1e90ff,stroke:#1565c0,color:#fff
+    style Ref fill:#1e90ff,stroke:#1565c0,color:#fff
 ```
+
+Validity does not depend on the tails being monotone in lam: for an ordered
+outcome T with S(x) = P(T >= x), P(S(T) <= t) <= t, so the true EPG falls
+outside the acceptance set with probability at most 2t, and the hull only
+enlarges the set. With known parameters the coverage is therefore at least
+conf for every true EPG, over all records together (not conditional on the
+stage). The final guard `min(lo, est)`, `max(hi, est)` is defensive only.
+
+---
+
+## Validation of the protocol
+
+```mermaid
+%%{init: {'theme': 'neutral'}}%%
+graph TD
+    SB["helios.sbatch,<br/>case protocol"] --> RPV["run_protocol_validation.py"]
+    RPV --> EN["Exact enumeration<br/>(scipy.stats)"]
+    RPV --> DR["Draws in the main<br/>process, fixed seeds"]
+    RPV --> POOL["Pool: bootstraps and<br/>interval tables"]
+    POOL --> API["sequential_epg,<br/>estimate_epg"]
+    POOL --> BCM["bootstrap_count_model"]
+    EN --> REP["PROTOCOL_REPORT.md"]
+    DR --> REP
+    API --> REP
+
+    style RPV fill:#1e90ff,stroke:#1565c0,color:#fff
+    style SB fill:#1e90ff,stroke:#1565c0,color:#fff
+    style REP fill:#1e90ff,stroke:#1565c0,color:#fff
+```
+
+| File | Purpose | Depends on |
+| --- | --- | --- |
+| `validation/run_protocol_validation.py` | Coverage study of `sequential_epg`: designs K (known parameters), R (ranges, truth at the point values), C (ranges, truth at the corners, exact), B (ranges, truth from a fresh bootstrap per replicate), P (analysis p against true p), N (stored value `count x factor` with `estimate_epg`); criteria C1 to C12 in section 0 of the report | public API only: `SequentialProtocol`, `sequential_epg`, `estimate_epg`, `expected_recorded_epg`, `recorded_epg_bias`, `counts.bootstrap_count_model`, `counts.fitted_counts`, `validation_data` |
+| `validation/PROTOCOL_REPORT.md` | Report of a run with `SIM_SCALE=4` (80 000 replicates per cell in K and R, 200 000 in B, 1000 bootstrap refits per profile) | generated |
+| `validation/helios.sbatch` | Cluster job; `VALIDATIONS=protocol` selects the study | |
+
+The exact part enumerates every record with probability of at least 1e-13
+independently of the package; the simulated part draws all random numbers in
+the main process (one generator per cell), and the pool evaluates only
+deterministic functions, so the report is the same for any number of
+processes. Environment: `SIM_SCALE` (default 1), `PROTOCOL_N_BOOT` (default
+1000), `WORKERS`, `PROTOCOL_OUT`.
 
 ---
 
@@ -202,7 +294,11 @@ graph TD
   (or a variant name that resolves to one); modules differ in what they do with
   it, not in how the method is described.
 - **Exact intervals by inversion**: confidence limits are roots of tail
-  probabilities found with `brentq`, never normal approximations.
+  probabilities found with `brentq`, never normal approximations. Where the
+  outcome is not a single count (the sequential protocol), outcomes are
+  ordered by their estimate and the acceptance set is scanned on a grid
+  before the ends are refined, so that validity does not rest on monotone
+  tails.
 - **Parameter uncertainty by corners**: where profiles carry percentile ranges,
   limits are taken over the corner sets of the parameter rectangle, with half of
   1 - conf given to the parameters (herd mean, protocol).
@@ -219,4 +315,4 @@ graph TD
   use of a built-in profile.
 - The protocol has no command line subcommand and no herd analysis yet.
 - Validation scripts (`validation/`) and the test suite (`tests/`) sit outside
-  the package and are not part of this map.
+  the package; only the protocol coverage study is mapped above.
