@@ -340,9 +340,11 @@ samples per setting):
   bootstrap of the spiking design, as in the herd study, the simulated
   coverage is at least 0.982, 0.994 and 0.997; stages with at least 10% of the
   samples are then covered in at least 0.90;
-- a wrong p lowers the coverage: at 200 EPG and conf 0.95, 0.894 for
-  *T. canis* analysed with the derived p (0.32) when the true p is 0.5, and
-  0.872 for *A. suum* in pig faeces analysed with p = 0.3 when it is 0.5;
+- a wrong p lowers the coverage with known parameters: at 200 EPG and conf
+  0.95, 0.894 for *T. canis* analysed with the derived p (0.32) when the true
+  p is 0.5, and 0.872 for *A. suum* in pig faeces analysed with p = 0.3 when
+  it is 0.5 (with the parameter ranges of the built-in profiles see the study
+  of p under "Validation");
 - the stored value `count x factor` has a relative bias of +1.09 at 10 EPG
   with nominal profiles and +0.48 at 10 and +0.32 at 25 EPG for *A. suum* in
   pig faeces; for *T. canis* it is -0.21 at 10 to -0.58 at 800 EPG (egg loss
@@ -361,9 +363,11 @@ exact columns do not depend on `SIM_SCALE`.
 
 Limits:
 
-- p is not estimated from data. The derived value follows from the
-  recoveries of the profiles; if the grids hold a different share of the
-  chamber's eggs in your laboratory, give p explicitly.
+- The package does not estimate p from data. The derived value follows from
+  the recoveries of the profiles; if the grids hold a different share of the
+  chamber's eggs in your laboratory, give p explicitly. Estimates of p from
+  the 2013 data and the literature, with a recommended value and range for
+  each built-in combination, are summarised under "Validation".
 - The protocol has exactly three stages, in the order grids, chamber, slide.
 - The grid profile enters only through p. Counts on the grids follow the
   chamber's dispersion, not the grid profile's own k.
@@ -382,8 +386,10 @@ Limits:
 - There are no herd functions for the protocol yet; `record_likelihood` is the
   building block, and there is no command line subcommand.
 - With parameter ranges the coverage inside the ranges is not proved; it was
-  checked by simulation with parameters drawn from the bootstrap. A p that
-  differs from the true share lowers the coverage (see above).
+  checked by simulation with parameters drawn from the bootstrap, and in a
+  study of the whole chain in which the profiles are estimated from simulated
+  validation studies (see "Validation"). A p that differs from the true share
+  lowers the coverage (see above).
 
 ## Python
 
@@ -540,8 +546,9 @@ the job and `SIM_SCALE` times more simulated herds and studies (default 4
 there; about eight minutes for the herd script on 192 cores), and `VALIDATIONS="calibration herd"`
 selects some of them (`VALIDATIONS=protocol` runs the coverage study of the
 sequential protocol, `validation/run_protocol_validation.py`, see "Sequential
-reading protocol"). The calibration, herd and protocol reports in
-`validation/` come from such runs with `SIM_SCALE=4`.
+reading protocol"; `chain`, `pest` and `intervals` the three studies of its
+intervals at the end of this section). The calibration, herd and protocol
+reports in `validation/` come from such runs with `SIM_SCALE=4`.
 `pytest` runs the tests. Main results (all 16 combinations of egg type, faeces
 and counting variant in the paper):
 
@@ -605,6 +612,132 @@ published limit is read from 20 replicates on a grid of eight levels, and even
 an exactly true curve would match it in only about 9 of 16 combinations
 (simulation). The fitted curve matches it in 10 of 16 and is within one level
 in 16 of 16.
+
+Three further studies examine the intervals of the sequential reading
+protocol. They use the package without changing it (the interval of
+`sequential_epg` is the same before and after) and compute coverage exactly,
+from every record above a small probability (the chain study and the
+comparison of intervals also by Monte Carlo, as a check); shared code is in
+`validation/protocol_study_common.py`.
+
+Full chain with estimated profiles (`validation/PROTOCOL_CHAIN_REPORT.md`,
+`validation/run_protocol_chain_validation.py`; 1520 simulated spiking studies
+in the 2013 design, 240 for each built-in combination, the rest for two
+stress cases and grids read on separate fillings; each study fitted as the
+built-in profiles are, with 1000 bootstrap refits per profile; true EPG 10 to
+400, conf 0.90, 0.95 and 0.975):
+
+- all hard checks pass, among them the equality of the study's interval with
+  `sequential_epg` and the agreement of exact and simulated coverage;
+- with profiles estimated from a finite spiking study the current interval
+  is conservative: coverage 0.9934 to 0.9991 at conf 0.95 for the four
+  combinations (0.9830 to 0.9965 at 0.90, 0.9977 to 0.9998 at 0.975), never
+  below conf - 0.01 for any case, and 0.9948 or more at 0.95 when the grids
+  are read on separate fillings. At 95% its mean width is 1.44 to 1.68 times
+  that with known parameters for *A. suum* in pig faeces, 1.51 to 1.75 for
+  *Trichuris* and *A. suum* in dog faeces and 2.35 to 2.97 for *T. canis*;
+- less conservative variants were evaluated in the study only, against a
+  rule fixed before the run (coverage at least conf - 0.01, conf - 0.02 at
+  10 EPG; stages with at least 20% of the samples at least conf - 0.05; mean
+  width at most 0.90 of the current). Larger tails with narrower parameter
+  ranges than the current split of 1 - conf (mean width 0.61 to 0.70 of the
+  current at conf 0.95), the plug-in interval without parameter ranges (0.50)
+  and a Wilks interval with the current split (0.69) met the rule at all three
+  levels; a Wilks interval at the full level with ranges at level
+  1 - 2(1 - conf) did not. The rule ranks the plug-in interval first. This
+  is a finding of the study, not a change of the package; the plug-in
+  interval ignores the uncertainty of the parameters by construction.
+
+The chain report was made with the scripts as they were before the later
+changes to the likelihood-ratio functions of the shared module; the chain
+study does not use those functions, and its quick-mode report is unchanged
+with the current scripts.
+
+The share p of the chamber's eggs in the two grids
+(`validation/PROTOCOL_P_REPORT.md`, `validation/run_protocol_p_validation.py`;
+2000 bootstrap replicates per estimate):
+
+- p is estimated from the recovery ratio of the built-in profiles (the
+  derived p, with a bootstrap of the paired 2013 design), from the grid
+  positives among the chamber-positive fillings of the 2013 data (the
+  chamber refitted in each bootstrap replicate), and from the literature
+  data in `validation/literature/data/`: the share of grid eggs among the
+  chamber eggs in Amadesi et al. (2020) is 0.3156 (0.2780 to 0.3551) and
+  0.3240 (0.2859 to 0.3640), the recovery ratios of Amadesi et al. (2020) and
+  Bosco et al. (2018) 0.3072 to 0.3220; Grandi et al. (2025) read only the
+  grids and say nothing about p;
+- recommended p and range per combination (range: the bootstrap intervals of
+  both 2013 estimates together; the literature estimates lie inside every
+  range):
+
+  | Combination | Derived p | p from grid positives | Recommended p | Range |
+  | --- | --- | --- | --- | --- |
+  | *T. canis*, dog | 0.3203 | 0.4065 | 0.3634 | 0.2808 to 0.5032 |
+  | *Trichuris*, dog | 0.3451 | 0.3193 | 0.3451 | 0.2592 to 0.4059 |
+  | *A. suum*, dog | 0.4093 | 0.3774 | 0.4093 | 0.3005 to 0.4803 |
+  | *A. suum*, pig | 0.4088 | 0.3779 | 0.4088 | 0.3059 to 0.4827 |
+
+  For *T. canis* the derived p lies below the interval from the grid
+  positives (0.3324 to 0.5032), so the midpoint of the two is recommended;
+  elsewhere the derived p is. The reference implied by the nominal factors
+  (15/50) is 0.3; the geometric (volume) reference, 0.30 ml of grids in a
+  1.5 ml chamber with the eggs spread evenly, is 0.2, below every range;
+- the bootstrap intervals of p contain the true value in 0.9000 to 0.9625 of
+  simulated studies (nominal 0.95);
+- with the parameter ranges of the built-in profiles and conf 0.95, the
+  coverage of `sequential_epg` with the derived p stays at 0.9831 or more
+  over the recommended range of the true p (its ends and the values checked
+  inside it; lowest for *T. canis* at 400 EPG, 0.9855 to 0.9914 for the
+  other combinations); averaged over the bootstrap distribution of p it is
+  at least 0.9934. Far outside the range it can fall further, to 0.8464 for
+  *A. suum* in pig faeces at 400 EPG when the true p is 0.15.
+
+Comparison of interval constructions (`validation/PROTOCOL_INTERVALS_REPORT.md`,
+`validation/run_protocol_interval_comparison.py`; exact coverage at 128 true
+EPG values from 2 to 800 for the nominal protocol and the four combinations
+with known parameters, at 48 values with the built-in ranges; E is the
+estimate-ordered interval of `sequential_epg`, W the Wilks profile-likelihood
+interval, LR the likelihood-ratio ordered exact interval on a grid of log
+EPG, and Ec, Wc and Lc their versions with one constant tuned so that the
+lowest coverage is 0.95):
+
+- with known parameters E never falls below conf (lowest coverage at 0.95:
+  0.9524 to 0.9549 for the five protocols, mean 0.9803 to 0.9831); W
+  undercovers (lowest 0.8351 to 0.8479, below 0.95 at 25 to 38 of the 128
+  EPG values, and down to 0.6774 at conf 0.90); LR keeps conf (lowest 0.9501
+  to 0.9511) and is narrower, with a geometric mean width of 0.843 to 0.908
+  of that of E (W 0.710 to 0.837);
+- at the same lowest coverage of 0.95 the width relative to E is 0.967 to
+  0.987 for Ec, 0.840 to 0.908 for Lc and 1.057 to 1.101 for Wc;
+- the narrower LR interval covers the records of a single stage less well:
+  among stages with at least 20% of the samples its lowest conditional
+  coverage is 0.8309 to 0.8601, that of E 0.8824 to 0.9396;
+- with the built-in ranges (conf 0.95, limits over the corners of the ranges
+  as in the package) E covers at least 0.9908 when the parameters are at
+  their point values and at least 0.9791 at the corners (bound 0.975), LR at
+  least 0.9761 at the corners, while W falls to 0.9377 at the point values
+  and 0.9177 at a corner; tuned to a lowest coverage of 0.95 over the point
+  values and four corners, Ec is 0.654 to 0.796 of the width of E and Wc
+  0.803 to 0.895;
+- the LR grid ends at 59890.2 EPG; only for *T. canis* in dog faeces with
+  ranges do some records (58, largest probability 7.82e-06) reach it, so
+  their upper limit is censored there (a lower bound); the coverage is not
+  affected.
+
+`python validation/run_protocol_chain_validation.py`,
+`python validation/run_protocol_p_validation.py` and
+`python validation/run_protocol_interval_comparison.py` write the three
+reports (default `SIM_SCALE=1`). On a cluster
+`sbatch --export=ALL,VALIDATIONS=chain validation/helios.sbatch` runs the
+chain study in a job of its own (about 17 minutes on 192 cores) and
+`VALIDATIONS="pest intervals"` the other two together (about 80 seconds); the
+reports in `validation/` come from such runs with `SIM_SCALE=4`. Quick checks
+on eight cores: `SIM_SCALE=0.02 CHAIN_CONFS=0.95 CHAIN_N_BOOT=40` for the
+chain (about four minutes), `SIM_SCALE=0.05` for p and
+`INTERVALS_FAST=1 SIM_SCALE=0.05` for the comparison (about one and a half
+minutes each). `WORKERS` sets the number of processes (the reports do not
+depend on it) and `CHAIN_OUT`, `PEST_OUT` and `INTERVALS_OUT` other output
+files.
 
 ## Limits
 
