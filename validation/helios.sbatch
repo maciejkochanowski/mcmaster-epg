@@ -18,7 +18,8 @@
 # validation/run_protocol_interval_comparison.py), for example:
 #   sbatch --export=ALL,VALIDATIONS="calibration herd" validation/helios.sbatch
 # Each of chain, pest and intervals writes its own report; run chain in a job
-# of its own (about 30 to 60 minutes), pest and intervals together.
+# of its own (observed: 16 min 43 s on 192 cores at SIM_SCALE 4), pest and
+# intervals together (observed: 1 min 19 s).
 # SIM_SCALE (default 4 here) multiplies the numbers of simulated studies and
 # herds. Helios gives every job a whole node (192 cores) and bills it as such;
 # the calibration and herd scripts use all of them (SLURM_CPUS_PER_TASK), with
