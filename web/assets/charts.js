@@ -243,7 +243,7 @@
         if (!fill) fill = hatchPattern(svg);
         const bandH = 14;
         g.appendChild(el("rect", { x: xLo, y: yBar - bandH / 2, width: Math.max(2, xHi - xLo),
-                                   height: bandH, fill: fill, class: "c-band-fill c-band-bg" }));
+                                   height: bandH, fill: fill, class: "c-band-area" }));
         const outline = r.open
           ? "M" + (xHi + 4) + " " + (yBar - bandH / 2) + "H" + xLo + "V" + (yBar + bandH / 2) + "H" + (xHi + 4)
           : "M" + xLo + " " + (yBar - bandH / 2) + "H" + xHi + "V" + (yBar + bandH / 2) + "H" + xLo + "Z";
@@ -398,7 +398,7 @@
                                      class: "c-seg " + part.cls }));
         if (part.text && w > textWidth(part.text, 12) + 8) {
           svg.appendChild(el("text", { x: x + w / 2, y: yBar + barH / 2 + 4, "text-anchor": "middle",
-                                       class: "c-seg-label " + (part.dark ? "c-on-dark" : "c-on-light") },
+                                       class: "c-seg-label " + part.cls.replace("c-s", "c-t").replace("c-neg", "c-tn") },
                              part.text));
         }
         x += w;

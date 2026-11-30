@@ -680,8 +680,8 @@
           return C.stacked({ width: width, title: "Probability of stopping at each stage",
             rows: rows.map(function (r) {
               return { label: r.epg + " EPG", parts: [
-                { value: num(r.s[0]), text: r.s[0], cls: "c-s1", dark: true },
-                { value: num(r.s[1]), text: r.s[1], cls: "c-s2", dark: true },
+                { value: num(r.s[0]), text: r.s[0], cls: "c-s1" },
+                { value: num(r.s[1]), text: r.s[1], cls: "c-s2" },
                 { value: num(r.s[2]), text: r.s[2], cls: "c-s3" },
                 { value: num(r.s[3]), text: r.s[3], cls: "c-neg" }] };
             }) });

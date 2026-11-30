@@ -75,6 +75,9 @@
   --stage-1: #0b5d5b;
   --stage-2: #4a948b;
   --stage-3: #93c6bd;
+  --stage-1-ink: #ffffff;
+  --stage-2-ink: #16201e;
+  --stage-3-ink: #16201e;
   --error: #a1271f;
   --error-soft: #f8e4e1;
   --focus: #b4530a;
@@ -117,9 +120,12 @@
     --signal: #e2a84a;
     --signal-soft: #3a2d15;
     --signal-text: #edc078;
-    --stage-1: #5fc1b4;
-    --stage-2: #3c8d83;
-    --stage-3: #245a54;
+    --stage-1: #6fcabd;
+    --stage-2: #2a7067;
+    --stage-3: #1c3f3b;
+    --stage-1-ink: #052220;
+    --stage-2-ink: #e2e9e6;
+    --stage-3-ink: #e2e9e6;
     --error: #f29a90;
     --error-soft: #3b1e1b;
     --focus: #f3a660;
@@ -145,9 +151,12 @@
   --signal: #e2a84a;
   --signal-soft: #3a2d15;
   --signal-text: #edc078;
-  --stage-1: #5fc1b4;
-  --stage-2: #3c8d83;
-  --stage-3: #245a54;
+  --stage-1: #6fcabd;
+  --stage-2: #2a7067;
+  --stage-3: #1c3f3b;
+  --stage-1-ink: #052220;
+  --stage-2-ink: #e2e9e6;
+  --stage-3-ink: #e2e9e6;
   --error: #f29a90;
   --error-soft: #3b1e1b;
   --focus: #f3a660;
@@ -1763,6 +1772,27 @@ details > summary {
 
 .figure {
   min-width: 0;
+  max-width: 24rem;
+}
+
+/* Three figures: the main estimate on the left, the two others stacked beside it. */
+.figures:has(> .figure:nth-child(3)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1rem clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.figures:has(> .figure:nth-child(3)) > .figure:first-child {
+  grid-row: span 2;
+}
+
+@media (max-width: 30rem) {
+  .figures:has(> .figure:nth-child(3)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .figures:has(> .figure:nth-child(3)) > .figure:first-child {
+    grid-row: auto;
+  }
 }
 
 .fig-label {
@@ -1985,6 +2015,7 @@ details > summary {
 .c-end,
 .c-est,
 .c-marker-label,
+.c-row-label,
 .c-tick {
   paint-order: stroke;
   stroke: var(--surface);
@@ -2079,20 +2110,16 @@ details > summary {
 
 .c-s1 { fill: var(--stage-1); }
 .c-s2 { fill: var(--stage-2); }
-.c-s3 { fill: var(--stage-3); }
-.c-neg { fill: var(--surface-2); stroke: var(--rule-strong); stroke-width: 1; }
+.c-s3 { fill: var(--stage-3); stroke: var(--stage-2); stroke-width: 1; }
+.c-neg { fill: var(--surface-2); stroke: var(--rule-strong); stroke-width: 1; stroke-dasharray: 3 2; }
+.c-t1 { fill: var(--stage-1-ink); }
+.c-t2 { fill: var(--stage-2-ink); }
+.c-t3 { fill: var(--stage-3-ink); }
+.c-tn { fill: var(--ink); }
 
 .c-seg-label {
   font-size: 12px;
   font-weight: 600;
-}
-
-.c-on-dark {
-  fill: var(--accent-ink);
-}
-
-.c-on-light {
-  fill: var(--ink);
 }
 
 .c-bar {
@@ -2113,7 +2140,7 @@ details > summary {
 
 @media (prefers-reduced-motion: no-preference) {
   .card.fresh .c-ci,
-  .card.fresh .c-band-bg,
+  .card.fresh .c-band-area,
   .card.fresh .c-bar,
   .card.fresh .c-seg {
     animation: draw-x 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) both;
@@ -2472,6 +2499,9 @@ details > summary {
   --stage-1: #0b5d5b;
   --stage-2: #4a948b;
   --stage-3: #93c6bd;
+  --stage-1-ink: #ffffff;
+  --stage-2-ink: #16201e;
+  --stage-3-ink: #16201e;
   --error: #a1271f;
   color-scheme: light;
   margin: 1.25rem auto;
@@ -2648,6 +2678,9 @@ details > summary {
     --stage-1: #0b5d5b;
     --stage-2: #4a948b;
     --stage-3: #93c6bd;
+    --stage-1-ink: #ffffff;
+    --stage-2-ink: #16201e;
+    --stage-3-ink: #16201e;
     color-scheme: light;
   }
 
