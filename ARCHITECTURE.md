@@ -288,6 +288,104 @@ processes. Environment: `SIM_SCALE` (default 1), `PROTOCOL_N_BOOT` (default
 
 ---
 
+## Studies of the protocol intervals
+
+Three further scripts study the intervals of `sequential_epg`: the full chain
+with profiles estimated from simulated spiking studies (S1), the share p of
+the chamber's eggs in the grids (S2), and other interval constructions (S3).
+They read the package and never change it. Blue nodes are new in this
+version.
+
+```mermaid
+%%{init: {'theme': 'neutral'}}%%
+graph TD
+    SB["helios.sbatch cases<br/>chain, pest, intervals"]
+
+    subgraph Harness["validation/"]
+        CH["S1 chain study"]
+        PE["S2 p study"]
+        IV["S3 interval comparison"]
+        COM["protocol_study_common"]
+        LIT["literature helpers"]
+    end
+
+    subgraph Package["mcmaster_epg (read only)"]
+        PRO["protocol"]
+        CNT["counts"]
+        PRF["profile"]
+        VD["validation_data"]
+    end
+
+    SB --> CH
+    SB --> PE
+    SB --> IV
+    CH --> COM
+    PE --> COM
+    IV --> COM
+    PE --> LIT
+    COM --> PRO
+    COM --> CNT
+    COM --> PRF
+    COM --> VD
+    CH --> PRO
+    CH --> CNT
+    PE --> PRO
+    PE --> CNT
+    IV --> PRO
+    CH --> R1["chain report"]
+    PE --> R2["p report"]
+    IV --> R3["intervals report"]
+
+    style CH fill:#1e90ff,stroke:#1565c0,color:#fff
+    style PE fill:#1e90ff,stroke:#1565c0,color:#fff
+    style IV fill:#1e90ff,stroke:#1565c0,color:#fff
+    style COM fill:#1e90ff,stroke:#1565c0,color:#fff
+    style SB fill:#1e90ff,stroke:#1565c0,color:#fff
+    style R1 fill:#1e90ff,stroke:#1565c0,color:#fff
+    style R2 fill:#1e90ff,stroke:#1565c0,color:#fff
+    style R3 fill:#1e90ff,stroke:#1565c0,color:#fff
+```
+
+| File | Purpose | Uses from the package (read only) | New in this version |
+| --- | --- | --- | --- |
+| `validation/protocol_study_common.py` | Shared building blocks (not a script): the truths of the studies; simulation of field records and of a spiking study in the 2013 design (8 levels x 20, grids on the same fillings as the chamber or on their own); the fit of a simulated study as the built-in profiles are fitted, and its profiles with bootstrap percentile ranges; exact enumeration of the records (`scipy.stats` only, independent of the package); three interval constructions for a record: E (the package's estimate-ordered construction with the tail and rectangle levels as arguments), W (Wilks profile likelihood) and LR (likelihood-ratio ordered, on a log grid of 3500 points up to 60000 EPG, censored limits flagged); the exact coverage of an interval table; report helpers | `SequentialProtocol`; private helpers of `protocol` (`_point_theta`, `_corner_thetas`, `_mle`, `_hull`, `_negative_upper`, `_P_CAP`), so that E is the package's own construction; `counts.fit_count_model`, `K_POISSON`; `profile.MethodProfile`; `validation_data.LEVELS`, `N_REPLICATES` | yes |
+| `validation/run_protocol_chain_validation.py` | S1: per simulated study, fit the three profiles (1000 bootstrap refits each), build the protocol with the derived p, and compute exact and Monte Carlo coverage and width of the current interval (E0) and of the study-only options E2 to E5, W0 and W3 at six true EPG values; decision rule fixed before the run; criteria CH1 to CH8 | `SequentialProtocol`, `sequential_epg` (equality check CH1), `protocol` helpers, `counts.bootstrap_count_model`, `validation_data` | yes |
+| `validation/run_protocol_p_validation.py` | S2: p from the recovery ratio (paired bootstrap, the package's `p_range`, independent bootstraps), from the grid positives among the chamber-positive fillings (conditional likelihood, bootstrap with the chamber refitted) and a marginal composite for comparison; literature estimates; recommendation rule; calibration of the bootstrap intervals; exact coverage of three analyses over the true p; criteria P1 to P8 | `SequentialProtocol` (`p`, `p_range`), `protocol._point_theta`, `_corner_thetas`, `counts.bootstrap_count_model`, `fitted_counts`, `validation_data.positives`; from `validation/literature/`: `fit_summary.fit`, `fit_summary.bootstrap`, `run_literature_validation.designs` | yes |
+| `validation/run_protocol_interval_comparison.py` | S3: E, W, LR and the calibrated Ec, Wc, Lc (one constant each, by bisection) without ranges (five protocols, 128 true EPG values) and with the built-in ranges (four protocols, point and four corner truths, 48 values); coverage by stage, width, Monte Carlo check; criteria I1 to I9 | `sequential_epg` (equality check I1), `protocol._point_theta`, `_corner_thetas`, `_mle` | yes |
+| `validation/PROTOCOL_CHAIN_REPORT.md`, `PROTOCOL_P_REPORT.md`, `PROTOCOL_INTERVALS_REPORT.md` | Reports of Helios runs with `SIM_SCALE=4` (jobs 27075966 and 27082954), copied unchanged | generated | yes |
+| `validation/helios.sbatch` | Cases `chain`, `pest`, `intervals` (chain in a job of its own) | | cases added |
+
+The harness depends on private helpers of `protocol.py`. Their use is checked,
+not assumed: CH1 (S1) and I1 (S3) require the harness interval E at the
+package's settings to equal `sequential_epg` within 1e-9 (relative) for the
+standard records, with and without ranges. A change of those helpers needs
+the studies to be run again. Every random number comes from a
+`SeedSequence` with a fixed root (2029, 2030, 2031), BLAS runs one thread per
+process, and the pools return tasks in order (`imap`), so a report does not
+depend on the number of processes. Environment: `SIM_SCALE`, `WORKERS`,
+`CHAIN_CONFS`, `CHAIN_N_BOOT`, `CHAIN_OUT` (S1), `PEST_OUT` (S2),
+`INTERVALS_FAST`, `INTERVALS_OUT` (S3).
+
+### Data flow of one study in S1
+
+```mermaid
+%%{init: {'theme': 'neutral'}}%%
+graph TD
+    T["True parameters<br/>(rC, kC, rS, kS, p)"] --> V["Simulate spiking study<br/>8 levels x 20"]
+    V --> F["Fit grids, chamber,<br/>slide (ln-moments)"]
+    F --> B["Bootstrap refits,<br/>percentile ranges"]
+    B --> DP{{"Derived p<br/>below 1?"}}
+    DP -- no --> FL["Count as failed study"]
+    DP -- yes --> PR["SequentialProtocol<br/>with these profiles"]
+    PR --> EN["Enumerate records<br/>at each true EPG"]
+    EN --> OP["Interval tables for<br/>E0, E2-E5, W0, W3"]
+    OP --> CV["Exact coverage, width;<br/>Monte Carlo check"]
+    FL --> AG["Aggregate in task order"]
+    CV --> AG
+```
+
+---
+
 ## Architectural Patterns
 
 - **Profile-centred design**: every calculation takes a `MethodProfile`
@@ -315,4 +413,5 @@ processes. Environment: `SIM_SCALE` (default 1), `PROTOCOL_N_BOOT` (default
   use of a built-in profile.
 - The protocol has no command line subcommand and no herd analysis yet.
 - Validation scripts (`validation/`) and the test suite (`tests/`) sit outside
-  the package; only the protocol coverage study is mapped above.
+  the package; only the protocol coverage study and the three studies of the
+  protocol intervals are mapped above.
