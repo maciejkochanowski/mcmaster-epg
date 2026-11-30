@@ -665,8 +665,7 @@ Poisson counts):
   (standard deviation 0.0149 to 0.0202 for the four combinations), while
   with known parameters a wrong p gives a coverage of 0.872 to 0.894 at
   200 EPG in the examples under "Sequential reading protocol", and the
-  lowest mean coverage
-  of E5 is 0.9539 at conf 0.95 (*T. canis*, 400 EPG).
+  lowest mean coverage of E5 is 0.9539 at conf 0.95 (*T. canis*, 400 EPG).
 
 The chain report was made with the scripts as they were before the later
 changes to the likelihood-ratio functions of the shared module; the chain
