@@ -487,7 +487,8 @@ def interval_W(protocol, stage, count, cut, level=None):
 
 
 # ---------------------------------------------------------------- interval LR
-LR_LO, LR_HI = 0.05, 6000.0
+#: ends of the grid of the likelihood-ratio intervals (the same in every mode)
+LR_LO, LR_HI = 0.05, 60000.0
 LR_EPS = 1e-12
 LR_TOL = 1e-12
 
@@ -549,17 +550,20 @@ def lr_entry(theta, targets, grid):
 
 
 def lr_from_entry(entry, grid, mass, allow_absent=False):
-    """(lower, upper) arrays of the targets for the mass: the hull of the
-    accepted grid points extended to the neighbouring grid points. With
-    i_first and i_last the smallest and largest grid index at which a target
-    is accepted, lower = 0 if i_first = 0 else grid[i_first - 1], and
+    """(lower, upper, censored) arrays of the targets for the mass: the hull
+    of the accepted grid points extended to the neighbouring grid points.
+    With i_first and i_last the smallest and largest grid index at which a
+    target is accepted, lower = 0 if i_first = 0 else grid[i_first - 1], and
     upper = grid[min(i_last + 1, n - 1)]; so for a true lam between two grid
-    points every record accepted at either of them covers lam. A target that
-    is enumerated (probability >= 1e-12) at some grid value but accepted at
+    points every record accepted at either of them covers lam. `censored` is
+    True when a target is accepted at the last grid point (its acceptance
+    region reaches or passes the grid end; its upper limit is the last grid
+    point and enters every table like any other limit). A target that is
+    enumerated (probability >= 1e-12) at some grid value but accepted at
     none raises ValueError. A target enumerated at no grid value raises too,
     unless `allow_absent`: then its acceptance set at this parameter set is
-    empty and its limits are nan (used for the corners of a rectangle, whose
-    targets come from other parameter sets)."""
+    empty, its limits are nan and it is not censored (used for the corners
+    of a rectangle, whose targets come from other parameter sets)."""
     acc = entry < mass - LR_TOL
     any_acc = acc.any(axis=0)
     present = np.isfinite(entry).any(axis=0)
@@ -575,7 +579,8 @@ def lr_from_entry(entry, grid, mass, allow_absent=False):
     upper = grid[np.minimum(last + 1, n - 1)].astype(float)
     lower = np.where(any_acc, lower, np.nan)
     upper = np.where(any_acc, upper, np.nan)
-    return lower, upper
+    censored = any_acc & (last == n - 1)
+    return lower, upper, censored
 
 
 def lr_intervals(theta, mass, records, step):
@@ -584,7 +589,7 @@ def lr_intervals(theta, mass, records, step):
     limits extended to the neighbouring grid points (`lr_from_entry`)."""
     targets = sorted(set(records))
     grid = lr_grid(step)
-    lower, upper = lr_from_entry(lr_entry(theta, targets, grid), grid, mass)
+    lower, upper, _ = lr_from_entry(lr_entry(theta, targets, grid), grid, mass)
     return {r: (float(a), float(b)) for r, a, b in zip(targets, lower, upper)}
 
 

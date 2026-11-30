@@ -156,9 +156,79 @@ def lr_corner_task(pid, j, targets):
     prot = ranged_protocol(pid)
     theta = P._corner_thetas(prot, LEVEL_R)[j]
     grid = cm.lr_grid(LR_STEP)
-    lo, hi = cm.lr_from_entry(cm.lr_entry(theta, targets, grid), grid,
-                              nominal_param("LR", True, CONF), allow_absent=True)
-    return lo, hi
+    lo, hi, cens = cm.lr_from_entry(cm.lr_entry(theta, targets, grid), grid,
+                                    nominal_param("LR", True, CONF), allow_absent=True)
+    return lo, hi, cens
+
+
+def lr_targets_known(pid):
+    """Targets of the LR intervals without ranges: the records of the truth over
+    LAM_EVAL and the standard records (sorted)."""
+    return sorted(cm.record_set(theta_known(pid), LAM_EVAL, EPS) | set(cm.STANDARD))
+
+
+def lr_targets_ranged(pid):
+    """Targets of the LR intervals with ranges: the records of the point and the
+    four corner truths over LAM_EVAL_R and the standard records (sorted)."""
+    recs = set(cm.STANDARD)
+    for theta in truths_ranged(pid):
+        recs |= cm.record_set(theta, LAM_EVAL_R, EPS)
+    return sorted(recs)
+
+
+def lr_known_tables(entry, grid, targets):
+    """LR tables without ranges: {conf: ({(stage, count): (lo, hi)}, set of
+    censored records)}."""
+    out = {}
+    for conf in CONFS:
+        lo, hi, cens = cm.lr_from_entry(entry, grid, conf)
+        out[conf] = ({r: (a, b) for r, a, b in zip(targets, lo, hi)},
+                     {r for r, c in zip(targets, cens) if c})
+    return out
+
+
+def lr_envelope(pid, corner_results, targets):
+    """Envelope over the corners of the LR intervals with ranges (per-corner
+    extended limits; minimum of the lower and maximum of the upper limits over
+    the corners where the record is accepted), guarded by the point estimate.
+    Returns the table {(stage, count): (est, lo, hi)} and the counts: empty
+    (corner, record) pairs, guard activations, censored (corner, record) pairs,
+    corners with a censored record, and the set of censored envelope records
+    (censored at one corner at least)."""
+    prot = ranged_protocol(pid)
+    point = P._point_theta(prot)
+    lo_all = np.array([r[0] for r in corner_results])
+    hi_all = np.array([r[1] for r in corner_results])
+    cens_all = np.array([r[2] for r in corner_results], dtype=bool)
+    absent = np.isnan(lo_all)
+    if np.any(absent.all(axis=0)):
+        raise ValueError(f"{pname(pid)}: a target record is accepted at no corner")
+    los = np.nanmin(lo_all, axis=0)
+    his = np.nanmax(hi_all, axis=0)
+    tab, guard = {}, 0
+    for r, a, b in zip(targets, los, his):
+        est = P._mle(r[0], r[1], point, prot.factors)
+        guard += bool(a > est or b < est)
+        tab[r] = (est, min(float(a), est), max(float(b), est))
+    info = {"absent": int(absent.sum()), "guard": guard, "cens_pairs": int(cens_all.sum()),
+            "cens_corners": int(cens_all.any(axis=1).sum()),
+            "cens_records": {r for r, c in zip(targets, cens_all.any(axis=0)) if c}}
+    return tab, info
+
+
+def censored_mass(truths, lams, censored):
+    """Largest over the truths and lam of the probability of the censored
+    records (sum of their probabilities at that truth and lam)."""
+    best = 0.0
+    if not censored:
+        return best
+    for theta in truths:
+        for lam in lams:
+            st, ct, pr, _ = cm.enumerate_records(theta, lam, EPS)
+            mass = sum(q for s_, c_, q in zip(st.tolist(), ct.tolist(), pr.tolist())
+                       if (s_, c_) in censored)
+            best = max(best, mass)
+    return best
 
 
 def i1_task(pid, ranged):
@@ -260,17 +330,14 @@ def main():
             mc[(pid, lam)] = cm.draw_field(rng, theta_known(pid), lam, N_MC)
     rec_k, rec_kw, rec_r = {}, {}, {}
     for pid in PIDS:
-        recs = cm.record_set(theta_known(pid), LAM_EVAL, EPS) | set(cm.STANDARD)
-        rec_k[pid] = sorted(recs)
+        rec_k[pid] = lr_targets_known(pid)
+        recs = set(rec_k[pid])
         for lam in LAM_MC:
             st, ct = mc[(pid, lam)]
             recs |= set(zip(st.tolist(), ct.tolist()))
         rec_kw[pid] = sorted(recs)
     for pid in RANGED:
-        recs = set(cm.STANDARD)
-        for theta in truths_ranged(pid):
-            recs |= cm.record_set(theta, LAM_EVAL_R, EPS)
-        rec_r[pid] = sorted(recs)
+        rec_r[pid] = lr_targets_ranged(pid)
     grid = cm.lr_grid(LR_STEP)
     n_corner = {pid: len(P._corner_thetas(ranged_protocol(pid), LEVEL_R)) for pid in RANGED}
     print(f"records: {sum(len(v) for v in rec_kw.values())} without ranges, "
@@ -316,31 +383,17 @@ def main():
         entry = {pid: np.vstack(parts) for pid, parts in entry.items()}
 
         # LR tables
-        lr_tab = {}
+        lr_tab, lr_cens_k = {}, {}
         for pid in PIDS:
-            for conf in CONFS:
-                lo, hi = cm.lr_from_entry(entry[pid], grid, conf)
-                lr_tab[(pid, conf)] = {r: (a, b) for r, a, b in zip(rec_k[pid], lo, hi)}
-        lr_guard = 0
-        lr_absent = 0
-        lr_tab_r = {}
+            for conf, (tab, cens) in lr_known_tables(entry[pid], grid, rec_k[pid]).items():
+                lr_tab[(pid, conf)] = tab
+                lr_cens_k[(pid, conf)] = cens
+        lr_tab_r, lr_info = {}, {}
         for pid in RANGED:
-            prot = ranged_protocol(pid)
-            point = P._point_theta(prot)
-            lo_all = np.array([lr_corner[(pid, j)][0] for j in range(n_corner[pid])])
-            hi_all = np.array([lr_corner[(pid, j)][1] for j in range(n_corner[pid])])
-            absent = np.isnan(lo_all)
-            lr_absent += int(absent.sum())
-            if np.any(absent.all(axis=0)):
-                raise ValueError(f"{pname(pid)}: a target record is accepted at no corner")
-            los = np.nanmin(lo_all, axis=0)
-            his = np.nanmax(hi_all, axis=0)
-            tab = {}
-            for r, a, b in zip(rec_r[pid], los, his):
-                est = P._mle(r[0], r[1], point, prot.factors)
-                lr_guard += bool(a > est or b < est)
-                tab[r] = (est, min(float(a), est), max(float(b), est))
-            lr_tab_r[pid] = tab
+            lr_tab_r[pid], lr_info[pid] = lr_envelope(
+                pid, [lr_corner[(pid, j)] for j in range(n_corner[pid])], rec_r[pid])
+        lr_guard = sum(v["guard"] for v in lr_info.values())
+        lr_absent = sum(v["absent"] for v in lr_info.values())
 
         # -------------------------------------------------------- nominal-level evaluation
         res = {}
@@ -388,7 +441,7 @@ def main():
             wdiag.extend(wd)
             for c, param in requests:
                 if c["name"] == "Lc":
-                    lo, hi = cm.lr_from_entry(entry[c["pid"]], grid, param)
+                    lo, hi, _ = cm.lr_from_entry(entry[c["pid"]], grid, param)
                     tab = {r: (a, b) for r, a, b in zip(rec_k[c["pid"]], lo, hi)}
                 else:
                     tab = tabs[(c["name"][0], c["ranged"], c["pid"], param)]
@@ -734,7 +787,7 @@ def main():
     w(f"- LR: at every grid value lam the records with probability >= {EPS:g} are ordered by "
       "R = P_lam(r) / P_est(r) (est(r) the MLE of the record; ties by stage, then count) and the "
       "shortest prefix whose cumulative probability reaches the mass is accepted. Grid: "
-      f"exp(arange(log 0.05, log 6000, {LR_STEP:g})), {grid.size} points. The LR limits are points of "
+      f"exp(arange(log {cm.LR_LO:g}, log {cm.LR_HI:g}, {LR_STEP:g})), {grid.size} points. The LR limits are points of "
       f"this log grid with step {LR_STEP:g}: the hull of the accepted grid points extended by one grid "
       "point on each side (lower limit 0 when the record is accepted at the first grid point), so that "
       "every record accepted at one of the two grid points around a true lam covers it; the LR intervals "
@@ -744,7 +797,27 @@ def main():
       "five truths are the targets at every corner, and a record whose "
       f"probability is below {EPS:g} at every grid value under a corner's parameters is never accepted "
       "there and contributes no limits from that corner (an enumerated record that is never accepted "
-      f"would be an error); such (corner, record) pairs: {lr_absent}.")
+      f"would be an error); such (corner, record) pairs: {lr_absent} ("
+      + ", ".join(f"{pname(pid)} {lr_info[pid]['absent']}" for pid in RANGED) + ").")
+    w(f"- Censored LR limits (information): a record accepted at the last grid point ({grid[-1]:.6g}) "
+      "has an acceptance region reaching or passing the grid end; its upper limit is the last grid "
+      "point, it enters the envelope, the guard, the coverage (not affected: every evaluated lam is far "
+      "below the grid end) and the width (a lower bound for such a record) like any other limit. "
+      "Without ranges, censored records at conf 0.90 / 0.95 / 0.975 and the largest censored "
+      "probability over the evaluation grid: "
+      + "; ".join(f"{pname(pid)} " + " / ".join(str(len(lr_cens_k[(pid, conf)])) for conf in CONFS)
+                  + ", mass " + num.sig(max(censored_mass([theta_known(pid)], LAM_EVAL,
+                                                          lr_cens_k[(pid, conf)]) for conf in CONFS), 3)
+                  for pid in PIDS) + ".")
+    if RANGED:
+        w("- Censored LR limits with ranges, per protocol: (a) censored (corner, record) pairs, (b) "
+          "censored records of the envelope (censored at one corner at least), (c) the largest censored "
+          "probability over the five truths and the evaluation grid: "
+          + "; ".join(f"{pname(pid)} (a) {lr_info[pid]['cens_pairs']} in {lr_info[pid]['cens_corners']} "
+                      f"corners, (b) {len(lr_info[pid]['cens_records'])}, (c) "
+                      + num.sig(censored_mass(truths_ranged(pid), LAM_EVAL_R,
+                                              lr_info[pid]['cens_records']), 3)
+                      for pid in RANGED) + ".")
     w("- Tuning: Ec, Wc and Lc have one constant each, found by bisection on the brackets Ec t in "
       "[1e-4, 0.25], Wc cut in [0.5, 40], Lc mass in [0.80, 0.9999] (invariant: the end on the feasible "
       "side feasible, the other not; the ends are not evaluated, only the midpoints; "
