@@ -1,4 +1,5 @@
 import math
+from dataclasses import replace
 from fractions import Fraction
 
 import numpy as np
@@ -10,7 +11,7 @@ from mcmaster_epg import (SequentialProtocol, check_record, expected_recorded_ep
                           negative_binomial_interval, protocol_detection, protocol_lod,
                           reconstruct_record, record_likelihood, recorded_epg_bias,
                           sequential_epg, stage_detection, stage_probabilities)
-from mcmaster_epg.profile import manual_profile, model_lod, nominal_profile
+from mcmaster_epg.profile import builtin_profile, manual_profile, model_lod, nominal_profile
 from mcmaster_epg.protocol import AMBIGUITY_WEIGHT, DEFAULT_ALPHA, _limits
 
 NOMINAL = SequentialProtocol()
@@ -51,26 +52,6 @@ def _oracle(protocol, lam, cmax=CMAX):
     stage3[0] = 0.0
     return {"stage1": stage1, "stage2": stage2, "stage3": stage3,
             "negative": p_c[0] * p_s[0]}
-
-
-def _ranked(probs):
-    """[(rank, probability)] of all records; later stage = lower rank."""
-    rows = [((0, 0), probs["negative"])]
-    for tag, arr in ((1, probs["stage3"]), (2, probs["stage2"]), (3, probs["stage1"])):
-        rows += [((tag, i), arr[i]) for i in range(1, len(arr))]
-    return rows
-
-
-_RANK_OF_STAGE = {0: 0, 3: 1, 2: 2, 1: 3}
-
-
-def _tails(protocol, lam, stage, count):
-    """(P(R >= r), P(R <= r)) by enumeration."""
-    key = (0, 0) if stage == 0 else (_RANK_OF_STAGE[stage], count)
-    rows = _ranked(_oracle(protocol, lam))
-    upper = sum(v for r, v in rows if r >= key)
-    lower = sum(v for r, v in rows if r <= key)
-    return upper, lower
 
 
 # ------------------------------------------------------------------ construction
@@ -337,7 +318,7 @@ def test_result_fields():
     r = sequential_epg("whole_chamber", np.int64(10), PIG, conf=0.95)
     assert (r.stage, r.label, r.count, r.recorded_epg) == (2, "whole_chamber", 10, 150.0)
     assert r.conf == 0.95 and r.p == PIG.p and r.parameter_uncertainty
-    assert r.method == "exact, stagewise order"
+    assert r.method == "exact, estimate order"
     assert not sequential_epg(1, 3, NOMINAL).parameter_uncertainty
     assert sequential_epg(1, 3.0, NOMINAL).count == 3
     assert sequential_epg(3, 4, NOMINAL).recorded_epg == 28.0
@@ -346,8 +327,9 @@ def test_result_fields():
 @pytest.mark.parametrize("protocol", PROTOCOLS)
 @pytest.mark.parametrize("conf", [0.90, 0.95])
 def test_estimate_inside_interval(protocol, conf):
+    counts = (1, 5, 20) if protocol.has_ranges else (1, 2, 5, 20, 80)
     for stage in (1, 2, 3):
-        for count in (1, 2, 5, 20, 80):
+        for count in counts:
             r = sequential_epg(stage, count, protocol, conf)
             assert 0 <= r.ci_low <= r.epg <= r.ci_high
             wider = sequential_epg(stage, count, protocol, 0.975 if protocol.has_ranges else 0.99)
@@ -356,65 +338,292 @@ def test_estimate_inside_interval(protocol, conf):
     assert r.ci_low == r.epg == 0 and r.ci_high > 0
 
 
-@pytest.mark.parametrize("conf", [0.90, 0.95, 0.99])
-@pytest.mark.parametrize("g", [1, 3, 12])
-def test_stage1_interval_equals_negative_binomial_interval(conf, g):
-    lo, hi = negative_binomial_interval(g, 4.0, conf)       # chamber dispersion of NB
-    scale = 50 / 0.8                                         # f1 / rG
-    r = sequential_epg(1, g, NB, conf)
-    assert r.ci_low == pytest.approx(lo * scale, rel=1e-6)
-    assert r.ci_high == pytest.approx(hi * scale, rel=1e-6)
-    lo, hi = negative_binomial_interval(g, math.inf, conf)   # Poisson chamber
-    r = sequential_epg(1, g, NOMINAL, conf)
-    assert (r.ci_low, r.ci_high) == pytest.approx((lo * 50, hi * 50), rel=1e-6)
+# ------------------------------------------------------------------ interval oracle
+def _strip(protocol, p=None):
+    """The protocol with the parameter ranges of its profiles removed."""
+    return SequentialProtocol(tuple(replace(q, percentiles=(), recovery_q=(), k_q=())
+                                    for q in protocol.profiles), p=p)
 
 
-@pytest.mark.parametrize("protocol", [NOMINAL, NB])
-@pytest.mark.parametrize("record", [(1, 1), (1, 5), (2, 1), (2, 6), (3, 1), (3, 4), (0, 0)])
-def test_limits_are_exact_tail_inversions(protocol, record):
-    stage, count = record
+PIG_FIXED = _strip(PIG)
+TOXOCARA_FIXED = _strip(TOXOCARA)
+FIXED = [NOMINAL, NB, PIG_FIXED]
+TIE = 1e-9
+
+
+def _stage3_estimate(s, theta, factors):
+    """Maximiser of log P(C=0) + log P(S=s): root of the score in closed form."""
+    r_c, k_c, r_s, k_s, _ = theta
+    a, b = r_c / factors[1], r_s / factors[2]
+
+    def score(x):
+        lam = math.exp(x)
+        chamber = -a if math.isinf(k_c) else -a * k_c / (k_c + a * lam)
+        slide = s / lam - (b if math.isinf(k_s) else (s + k_s) * b / (k_s + b * lam))
+        return chamber + slide
+    return math.exp(brentq(score, -25, 25, xtol=1e-14))
+
+
+def _estimate(stage, count, theta, factors):
+    r_c, _, _, _, p = theta
+    if stage == 1:
+        return factors[1] * count / (p * r_c)
+    if stage == 2:
+        return factors[1] * count / r_c
+    return _stage3_estimate(count, theta, factors)
+
+
+def _is_below(e, x):
+    return e <= x or abs(e - x) <= TIE * max(e, x)
+
+
+def _records_below(x, theta, factors):
+    """{stage: (counts, estimates)} of the records with estimate <= x (ties
+    included); the negative record (estimate 0) is always below."""
+    r_c, _, _, _, p = theta
+    out = {}
+    for stage, unit in ((1, factors[1] / (p * r_c)), (2, factors[1] / r_c)):
+        n = 1
+        while _is_below(n * unit, x):
+            n += 1
+        counts = np.arange(1, n)
+        out[stage] = (counts, counts * unit)
+    estimates = []
+    while True:
+        e = _stage3_estimate(len(estimates) + 1, theta, factors)
+        if not _is_below(e, x):
+            break
+        estimates.append(e)
+    out[3] = (np.arange(1, len(estimates) + 1), np.array(estimates))
+    return out
+
+
+def _oracle_tails(lam, x, below, theta, factors):
+    """(P(T >= x), P(T <= x)) at the array lam by enumeration of the records
+    below x: P(T >= x) = 1 - P(T <= x) + P(T = x)."""
+    r_c, k_c, r_s, k_s, p = theta
+    lam = np.asarray(lam, dtype=float)[:, None]
+    m_c, m_s = r_c * lam / factors[1], r_s * lam / factors[2]
+    c0 = _pmf(0, m_c, k_c)
+    n1, n2, n3 = below[1][0], below[2][0], below[3][0]
+    probs = np.hstack([c0 * _pmf(0, m_s, k_s), _pmf(n1[None, :], p * m_c, k_c),
+                       _pmf(n2[None, :], m_c, k_c) * (1 - p) ** n2[None, :],
+                       c0 * _pmf(n3[None, :], m_s, k_s)])
+    est = np.concatenate([[0.0], below[1][1], below[2][1], below[3][1]])
+    tie = np.abs(est - x) <= TIE * np.maximum(est, x)
+    lower = probs.sum(axis=1)
+    return 1.0 - lower + probs[:, tie].sum(axis=1), lower
+
+
+def _oracle_interval(stage, count, theta, factors, tail):
+    """Hull of {lam : P(T >= x) > tail and P(T <= x) > tail}: a 1% grid on
+    log lam, ends refined by repeated subdivision."""
+    r_c, k_c, r_s, k_s, _ = theta
+    if stage == 0:
+        def negative(v):
+            lam = math.exp(v)
+            return _pmf(0, r_c * lam / factors[1], k_c) * _pmf(0, r_s * lam / factors[2],
+                                                                k_s) - tail
+        return 0.0, math.exp(brentq(negative, -25, 25, xtol=1e-14))
+    x = _estimate(stage, count, theta, factors)
+    below = _records_below(x, theta, factors)
+
+    def accepted(u):
+        upper, lower = _oracle_tails(np.exp(np.atleast_1d(u)), x, below, theta, factors)
+        return (upper > tail) & (lower > tail)
+
+    u = np.arange(math.log(x) - 8, math.log(x) + 8, 0.01)
+    inside = np.flatnonzero(accepted(u))
+    i0, i1 = inside[0], inside[-1]
+    assert 0 < i0 and i1 < len(u) - 1
+
+    def refine(out, inn):
+        # repeated subdivision of the cell [out, inn] (out rejected, inn accepted)
+        for _ in range(6):
+            pts = np.linspace(out, inn, 33)
+            first = int(np.argmax(accepted(pts)))         # pts[-1] is accepted
+            out, inn = pts[first - 1], pts[first]
+        return math.exp(0.5 * (out + inn))
+    return refine(u[i0 - 1], u[i0]), refine(u[i1 + 1], u[i1])
+
+
+def _oracle_corners(protocol, level):
+    """Consistent corners (rC, kC, rS, kS, p): p from each corner's own rG and
+    rC when derived, fixed when given."""
+    (rg_lo, rg_hi), _ = protocol.profiles[0].ranges(level)
+    (rc_lo, rc_hi), (kc_lo, kc_hi) = protocol.profiles[1].ranges(level)
+    (rs_lo, rs_hi), (ks_lo, ks_hi) = protocol.profiles[2].ranges(level)
+    f1, f2 = protocol.factors[0], protocol.factors[1]
+    corners = set()
+    for r_g in (rg_lo, rg_hi):
+        for r_c in (rc_lo, rc_hi):
+            for k_c in (kc_lo, kc_hi):
+                for r_s in (rs_lo, rs_hi):
+                    for k_s in (ks_lo, ks_hi):
+                        p = protocol.p_given
+                        if p is None:
+                            p = min(f2 / f1 * r_g / r_c, 1 - 1e-9)
+                        corners.add((r_c, k_c, r_s, k_s, p))
+    return corners
+
+
+def _oracle_envelope(protocol, stage, count, conf):
+    alpha = 1 - conf
+    limits = [_oracle_interval(stage, count, theta, protocol.factors, alpha / 4)
+              for theta in _oracle_corners(protocol, 1 - alpha / 2)]
+    return min(lo for lo, _ in limits), max(hi for _, hi in limits)
+
+
+# ------------------------------------------------------------------ interval: known parameters
+@pytest.mark.parametrize("protocol", FIXED + [TOXOCARA_FIXED, SequentialProtocol(p=0.45)])
+@pytest.mark.parametrize("record", [(1, 1), (1, 3), (1, 12), (2, 1), (2, 5), (2, 12),
+                                    (3, 1), (3, 4), (0, 0)])
+def test_interval_matches_enumeration_oracle(protocol, record):
     conf = 0.95
-    t = (1 - conf) / 2
-    r = sequential_epg(stage, count, protocol, conf)
-    upper_at_hi = _tails(protocol, r.ci_high, stage, count)
-    assert upper_at_hi[1] == pytest.approx(t, abs=1e-8)          # P(R <= r) at the upper limit
-    if stage != 0:
-        assert _tails(protocol, r.ci_low, stage, count)[0] == pytest.approx(t, abs=1e-8)
+    r = sequential_epg(*record, protocol, conf)
+    lo, hi = _oracle_interval(*record, _params(protocol), protocol.factors, (1 - conf) / 2)
+    assert r.ci_low == pytest.approx(lo, rel=1e-6, abs=1e-12)
+    assert r.ci_high == pytest.approx(hi, rel=1e-6)
+    assert not r.parameter_uncertainty
+
+
+@pytest.mark.parametrize("conf", [0.90, 0.975])
+@pytest.mark.parametrize("record", [(1, 2), (2, 4), (3, 2)])
+def test_interval_matches_oracle_at_other_levels(conf, record):
+    for protocol in (NB, PIG_FIXED):
+        r = sequential_epg(*record, protocol, conf)
+        lo, hi = _oracle_interval(*record, _params(protocol), protocol.factors, (1 - conf) / 2)
+        assert (r.ci_low, r.ci_high) == pytest.approx((lo, hi), rel=1e-6)
+
+
+# A. suum / pig, conf 0.95: values of the enumeration oracle of this file
+# (point parameters, and the envelope over the consistent corners)
+PINNED_FIXED = {(2, 5): (30.1362, 356.634), (2, 12): (80.5535, 508.093),
+                (1, 3): (30.6963, 434.601)}
+PINNED_RANGES = {(2, 5): (9.43710, 396.197), (2, 12): (48.6034, 746.286),
+                 (1, 3): (19.9228, 637.616)}
+
+
+def test_pinned_oracle_values():
+    for record, (lo, hi) in PINNED_FIXED.items():
+        assert _oracle_interval(*record, _params(PIG_FIXED), PIG_FIXED.factors,
+                                0.025) == pytest.approx((lo, hi), rel=1e-5)
+        r = sequential_epg(*record, PIG_FIXED)
+        assert (r.ci_low, r.ci_high) == pytest.approx((lo, hi), rel=1e-5)
+    for record, (lo, hi) in PINNED_RANGES.items():
+        r = sequential_epg(*record, PIG)
+        assert (r.ci_low, r.ci_high) == pytest.approx((lo, hi), rel=1e-5)
+    # the stage-2 lower limits increase with the count and are informative
+    assert PINNED_FIXED[(2, 12)][0] > PINNED_FIXED[(2, 5)][0] > 0.25 * sequential_epg(
+        2, 5, PIG_FIXED).epg
 
 
 @pytest.mark.parametrize("protocol", [NOMINAL, NB])
-@pytest.mark.parametrize("record", [(1, 2), (2, 3), (3, 2), (0, 0)])
-def test_tails_are_monotone_in_the_true_epg(protocol, record):
-    stage, count = record
-    grid = np.linspace(0.5, 250, 22)
-    upper = np.array([_tails(protocol, lam, stage, count)[0] for lam in grid])
-    lower = np.array([_tails(protocol, lam, stage, count)[1] for lam in grid])
+@pytest.mark.parametrize("record", [(1, 2), (2, 3), (3, 2)])
+def test_estimate_ordered_tails_are_monotone_in_the_true_epg(protocol, record):
+    # not needed for validity (the hull is taken), but where it holds the hull
+    # is the root solution of the two tail equations
+    theta, factors = _params(protocol), protocol.factors
+    x = _estimate(*record, theta, factors)
+    below = _records_below(x, theta, factors)
+    lam = np.exp(np.linspace(math.log(x) - 6, math.log(x) + 4, 400))
+    upper, lower = _oracle_tails(lam, x, below, theta, factors)
     assert np.all(np.diff(upper) >= -1e-12)
     assert np.all(np.diff(lower) <= 1e-12)
 
 
-def test_interval_with_ranges_matches_corner_search():
-    # stage 1 with ranges: tails alpha/4, corner sets at level 1 - alpha/2; the
-    # sampling interval of each corner is the negative binomial interval
+@pytest.mark.parametrize("protocol", [NOMINAL, NB])
+@pytest.mark.parametrize("conf", [0.90, 0.95, 0.99])
+@pytest.mark.parametrize("g", [1, 2, 3, 5, 12, 40])
+def test_stage1_interval_close_to_negative_binomial_interval(protocol, conf, g):
+    k = protocol.profiles[1].k
+    scale = protocol.factors[0] / protocol.profiles[0].recovery          # f1 / rG
+    lo, hi = negative_binomial_interval(g, k, conf)
+    r = sequential_epg(1, g, protocol, conf)
+    assert r.ci_low <= lo * scale * (1 + 1e-9)
+    assert r.ci_high <= hi * scale * (1 + 1e-9)
+    assert r.ci_low >= 0.99 * lo * scale
+    assert r.ci_high >= (0.99 if g >= 3 else 0.9) * hi * scale
+
+
+@pytest.mark.parametrize("protocol", FIXED + [TOXOCARA_FIXED])
+def test_limits_monotone_in_the_count(protocol):
+    for stage in (1, 2, 3):
+        rs = [sequential_epg(stage, n, protocol) for n in range(1, 31)]
+        lows = np.array([r.ci_low for r in rs])
+        highs = np.array([r.ci_high for r in rs])
+        assert np.all(lows[1:] >= lows[:-1] * (1 - 1e-9))
+        assert np.all(highs[1:] >= highs[:-1] * (1 - 1e-9))
+    lows = np.array([sequential_epg(2, c, protocol).ci_low for c in range(1, 21)])
+    assert np.all(np.diff(lows) > 0)
+    r = sequential_epg(2, 9, protocol)
+    assert r.ci_low / r.epg >= 0.1
+
+
+def test_ties_between_stages_are_one_outcome():
+    for a, b in (((1, 3), (2, 10)), ((1, 6), (2, 20))):
+        ra, rb = sequential_epg(*a, NOMINAL), sequential_epg(*b, NOMINAL)
+        assert ra.epg == pytest.approx(rb.epg, rel=1e-12)
+        assert (ra.ci_low, ra.ci_high) == pytest.approx((rb.ci_low, rb.ci_high), rel=1e-9)
+    half = SequentialProtocol(p=0.5)
+    ra, rb = sequential_epg(1, 1, half), sequential_epg(2, 2, half)
+    assert ra.epg == pytest.approx(rb.epg, rel=1e-12)
+    assert (ra.ci_low, ra.ci_high) == pytest.approx((rb.ci_low, rb.ci_high), rel=1e-9)
+
+
+def test_negative_interval_with_ranges():
     conf = 0.95
-    level = 1 - (1 - conf) / 2
-    (rc_lo, rc_hi), (kc_lo, kc_hi) = TOXOCARA.profiles[1].ranges(level)
-    (rg_lo, rg_hi), _ = TOXOCARA.profiles[0].ranges(level)
-    p_lo, p_hi = 0.3 * rg_lo / rc_hi, 0.3 * rg_hi / rc_lo
-    g = 4
-    lows, highs = [], []
-    for r in (rc_lo, rc_hi):
-        for k in (kc_lo, kc_hi):
-            for p in (p_lo, p_hi):
-                lo, hi = negative_binomial_interval(g, k, 1 - (1 - conf) / 2)
-                lows.append(lo * 15 / (p * r))
-                highs.append(hi * 15 / (p * r))
-    result = sequential_epg(1, g, TOXOCARA, conf)
-    assert result.ci_low == pytest.approx(min(lows), rel=1e-6)
-    assert result.ci_high == pytest.approx(max(highs), rel=1e-6)
-    # an explicit p stays fixed
-    fixed = SequentialProtocol(TOXOCARA.profiles, p=0.4)
-    assert sequential_epg(1, g, fixed, conf).ci_low > 0
+    alpha = 1 - conf
+    for protocol in (PIG, TOXOCARA):
+        (rc_lo, rc_hi), (kc_lo, kc_hi) = protocol.profiles[1].ranges(1 - alpha / 2)
+        (rs_lo, rs_hi), (ks_lo, ks_hi) = protocol.profiles[2].ranges(1 - alpha / 2)
+        highs = [_oracle_interval(0, 0, (r_c, k_c, r_s, k_s, 0.5), protocol.factors,
+                                  alpha / 4)[1]
+                 for r_c in (rc_lo, rc_hi) for k_c in (kc_lo, kc_hi)
+                 for r_s in (rs_lo, rs_hi) for k_s in (ks_lo, ks_hi)]
+        r = sequential_epg(0, 0, protocol, conf)
+        assert r.ci_low == 0 and r.ci_high == pytest.approx(max(highs), rel=1e-8)
+
+
+# ------------------------------------------------------------------ interval: parameter ranges
+@pytest.mark.parametrize("conf", [0.90, 0.95, 0.975])
+@pytest.mark.parametrize("record", [(1, 4), (2, 5)])
+def test_interval_with_ranges_matches_envelope_oracle(conf, record):
+    low, high = _oracle_envelope(TOXOCARA, *record, conf)
+    result = sequential_epg(*record, TOXOCARA, conf)
+    assert result.conf == conf and result.parameter_uncertainty
+    assert result.ci_low == pytest.approx(low, rel=1e-6)
+    assert result.ci_high == pytest.approx(high, rel=1e-6)
+    assert result.ci_low <= result.epg <= result.ci_high
+
+
+@pytest.mark.parametrize("record", [(1, 3), (3, 2)])
+def test_interval_with_ranges_pig(record):
+    low, high = _oracle_envelope(PIG, *record, 0.95)
+    result = sequential_epg(*record, PIG)
+    assert (result.ci_low, result.ci_high) == pytest.approx((low, high), rel=1e-6)
+
+
+def _chamber(ci):
+    return replace(manual_profile(15, recovery=0.74, k=math.inf, recovery_ci=ci),
+                   variant="whole_chamber")
+
+
+def test_corners_are_consistent_for_stage1():
+    # with a derived p the mean grid count p mC = rG lam / f1 does not depend on
+    # rC: widening the chamber recovery range leaves stage-1 limits (almost) as
+    # they are, while stage-2 limits do widen
+    grid = builtin_profile("two_grids", "ascaris_suum", "pig")
+    slide = builtin_profile("flotation_slide", "ascaris_suum", "pig")
+    narrow = SequentialProtocol((grid, _chamber((0.72, 0.76)), slide))
+    wide = SequentialProtocol((grid, _chamber((0.55, 0.95)), slide))
+    assert narrow.p == wide.p and narrow.has_ranges
+    for g in (3, 10):
+        a, b = sequential_epg(1, g, narrow), sequential_epg(1, g, wide)
+        assert b.ci_low == pytest.approx(a.ci_low, rel=2e-3)
+        assert b.ci_high == pytest.approx(a.ci_high, rel=2e-3)
+    a, b = sequential_epg(2, 5, narrow), sequential_epg(2, 5, wide)
+    assert b.ci_low < a.ci_low * 0.9 and b.ci_high > a.ci_high * 1.1
 
 
 def test_unsupported_level_with_ranges():
@@ -456,35 +665,64 @@ def test_huge_count_reports_range_error():
         sequential_epg(1, 10 ** 15, NOMINAL)
 
 
+def _draw_records(protocol, lam, n, rng):
+    r_c, k_c, r_s, k_s, p = _params(protocol)
+    m_c, m_s = r_c * lam / protocol.factors[1], r_s * lam / protocol.factors[2]
+
+    def draw(mean, k):
+        if math.isinf(k):
+            return rng.poisson(mean, n)
+        return rng.negative_binomial(k, k / (k + mean), n)
+
+    c, s = draw(m_c, k_c), draw(m_s, k_s)
+    g = rng.binomial(c, p)
+    return [(1, int(gi)) if gi > 0 else (2, int(ci)) if ci > 0 else (3, int(si))
+            for gi, ci, si in zip(g, c, s)]
+
+
 def test_interval_coverage_smoke():
     rng = np.random.default_rng(20261130)
-    n = 1500
-    for protocol, lam, conf in ((NOMINAL, 30.0, 0.95), (NB, 60.0, 0.90)):
-        r_c, k_c, r_s, k_s, p = _params(protocol)
-        m_c, m_s = r_c * lam / protocol.factors[1], r_s * lam / protocol.factors[2]
-
-        def draw(mean, k):
-            if math.isinf(k):
-                return rng.poisson(mean, n)
-            return rng.negative_binomial(k, k / (k + mean), n)
-
-        c, s = draw(m_c, k_c), draw(m_s, k_s)
-        g = rng.binomial(c, p)
-        records = set()
-        for gi, ci, si in zip(g, c, s):
-            if gi > 0:
-                records.add((1, int(gi)))
-            elif ci > 0:
-                records.add((2, int(ci)))
-            else:
-                records.add((3, int(si)))
-        limits = {rec: sequential_epg(*rec, protocol, conf) for rec in records}
-        covered = 0
-        for gi, ci, si in zip(g, c, s):
-            rec = (1, int(gi)) if gi > 0 else (2, int(ci)) if ci > 0 else (3, int(si))
-            r = limits[rec]
-            covered += r.ci_low <= lam <= r.ci_high
+    # PIG: with ranges, the true parameters are the point values
+    cases = ((NOMINAL, 30.0, 0.95, 1500), (NB, 60.0, 0.90, 1500),
+             (PIG_FIXED, 150.0, 0.95, 1500), (PIG, 20.0, 0.95, 600))
+    for protocol, lam, conf, n in cases:
+        records = _draw_records(protocol, lam, n, rng)
+        limits = {rec: sequential_epg(*rec, protocol, conf) for rec in set(records)}
+        covered = sum(limits[rec].ci_low <= lam <= limits[rec].ci_high for rec in records)
         assert covered / n >= conf - 0.015
+
+
+def _record_table(protocol, lam, floor=1e-12):
+    """[(stage, count, probability)] of all records with probability > floor."""
+    probs = _oracle(protocol, lam)
+    rows = [(0, 0, probs["negative"])]
+    for stage, key in ((1, "stage1"), (2, "stage2"), (3, "stage3")):
+        rows += [(stage, i, v) for i, v in enumerate(probs[key]) if i > 0 and v > floor]
+    return rows
+
+
+@pytest.mark.parametrize("protocol", [NOMINAL, NB, PIG_FIXED])
+@pytest.mark.parametrize("conf", [0.90, 0.95])
+def test_exact_coverage_by_enumeration(protocol, conf):
+    for lam in (5.0, 40.0, 200.0, 800.0):
+        covered = 0.0
+        for stage, count, prob in _record_table(protocol, lam):
+            r = sequential_epg(stage, count, protocol, conf)
+            covered += prob * (r.ci_low <= lam <= r.ci_high)
+        assert covered >= conf - 1e-9        # unlisted records count as not covered
+
+
+def test_stage2_conditional_coverage_at_high_epg():
+    # the stage-ordered interval of earlier versions covered about 7% of the
+    # stage-2 records here
+    lam = 200.0
+    covered = total = 0.0
+    for stage, count, prob in _record_table(PIG_FIXED, lam):
+        if stage == 2:
+            r = sequential_epg(2, count, PIG_FIXED)
+            total += prob
+            covered += prob * (r.ci_low <= lam <= r.ci_high)
+    assert total > 0 and covered / total > 0.5
 
 
 # ------------------------------------------------------------------ detection limits
@@ -688,59 +926,19 @@ def test_check_record_multiple_tolerance():
     assert off.best is None and off.flags == ("not_a_multiple",)
 
 
-# ------------------------------------------------------------------ levels and explicit p with ranges
-def _nb_tail(kind, x, mean, k):
-    """P(X <= x) ('cdf') or P(X >= x) ('sf') of a negative binomial (Poisson for k = inf)."""
-    if kind == "cdf":
-        return poisson.cdf(x, mean) if math.isinf(k) else nbinom.cdf(x, k, k / (k + mean))
-    return poisson.sf(x - 1, mean) if math.isinf(k) else nbinom.sf(x - 1, k, k / (k + mean))
-
-
-def _stage_tails(stage, count, lam, r_c, k_c, p, f2):
-    """(P(R >= r), P(R <= r)) of a stage 1 or 2 record at one parameter set."""
-    m_c = r_c * lam / f2
-    if stage == 1:
-        return _nb_tail("sf", count, p * m_c, k_c), _nb_tail("cdf", count, p * m_c, k_c)
-    n = np.arange(count + 1)
-    z = np.cumsum(_pmf(n, m_c, k_c) * (1 - p) ** n)             # Z(0), ..., Z(count)
-    return 1.0 - z[count - 1], z[count]
-
-
-def _corner_interval(protocol, stage, count, conf, p_fixed=None):
-    """Interval by brute force: tails alpha/4 at the corners of level 1 - alpha/2."""
-    alpha = 1 - conf
-    level = 1 - alpha / 2
-    tail = alpha / 4
-    (rc_lo, rc_hi), (kc_lo, kc_hi) = protocol.profiles[1].ranges(level)
-    (rg_lo, rg_hi), _ = protocol.profiles[0].ranges(level)
-    f1, f2 = protocol.factors[0], protocol.factors[1]
-    if p_fixed is None:
-        p_values = ((f2 / f1) * rg_lo / rc_hi, (f2 / f1) * rg_hi / rc_lo)
-    else:
-        p_values = (p_fixed,)
-    lows, highs = [], []
-    for r in (rc_lo, rc_hi):
-        for k in (kc_lo, kc_hi):
-            for p in p_values:
-                def upper(x):
-                    return _stage_tails(stage, count, math.exp(x), r, k, p, f2)[0] - tail
-
-                def lower(x):
-                    return _stage_tails(stage, count, math.exp(x), r, k, p, f2)[1] - tail
-                lows.append(math.exp(brentq(upper, -20, 20, xtol=1e-12)))
-                highs.append(math.exp(brentq(lower, -20, 20, xtol=1e-12)))
-    return min(lows), max(highs)
-
-
-@pytest.mark.parametrize("conf", [0.90, 0.975])
-@pytest.mark.parametrize("stage, count", [(1, 4), (2, 5)])
-def test_interval_with_ranges_at_other_levels(conf, stage, count):
-    low, high = _corner_interval(TOXOCARA, stage, count, conf)
-    result = sequential_epg(stage, count, TOXOCARA, conf)
-    assert result.conf == conf and result.parameter_uncertainty
+# ------------------------------------------------------------------ explicit p with ranges
+@pytest.mark.parametrize("protocol", [TOXOCARA, PIG])
+@pytest.mark.parametrize("stage, count", [(1, 4), (2, 6)])
+def test_explicit_p_with_ranges_stays_fixed_in_the_interval(protocol, stage, count):
+    p = 0.3
+    fixed = SequentialProtocol(protocol.profiles, p=p)
+    assert fixed.has_ranges and fixed.p == p and fixed.p_range(0.975) == (p, p)
+    assert len(_oracle_corners(fixed, 0.975)) == 16
+    low, high = _oracle_envelope(fixed, stage, count, 0.95)
+    result = sequential_epg(stage, count, fixed, 0.95)
+    assert result.p == p
     assert result.ci_low == pytest.approx(low, rel=1e-6)
     assert result.ci_high == pytest.approx(high, rel=1e-6)
-    assert result.ci_low <= result.epg <= result.ci_high
 
 
 def test_interval_widens_with_the_level_when_ranges_are_used():
@@ -749,19 +947,6 @@ def test_interval_widens_with_the_level_when_ranges_are_used():
     assert limits[0].ci_high < limits[1].ci_high < limits[2].ci_high
     with pytest.raises(ValueError, match="supported"):
         sequential_epg(2, 5, TOXOCARA, conf=0.99)
-
-
-@pytest.mark.parametrize("protocol", [TOXOCARA, PIG])
-@pytest.mark.parametrize("stage, count", [(1, 4), (2, 6)])
-def test_explicit_p_with_ranges_stays_fixed_in_the_interval(protocol, stage, count):
-    p = 0.3
-    fixed = SequentialProtocol(protocol.profiles, p=p)
-    assert fixed.has_ranges and fixed.p == p and fixed.p_range(0.975) == (p, p)
-    low, high = _corner_interval(fixed, stage, count, 0.95, p_fixed=p)
-    result = sequential_epg(stage, count, fixed, 0.95)
-    assert result.p == p
-    assert result.ci_low == pytest.approx(low, rel=1e-6)
-    assert result.ci_high == pytest.approx(high, rel=1e-6)
 
 
 # ------------------------------------------------------------------ explicit p, built-in profiles

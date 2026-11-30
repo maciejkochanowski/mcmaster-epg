@@ -6,8 +6,10 @@ The laboratory procedure reads a sample on the two grids of the chamber
 (factor 15). If that is empty too, a flotation slide is read (factor 7). The
 record is the pair (stage, count); most laboratories keep only the product
 `count x factor`. This module gives the likelihood of such records, an
-estimate with an exact confidence interval for the true EPG of the sample,
-the detection limits of the protocol, the reconstruction of the stage from a
+estimate with an exact confidence interval for the true EPG of the sample
+(exact in the sense of the coverage statement of `sequential_epg`: over the
+whole distribution of records, not conditional on the stage), the detection
+limits of the protocol, the reconstruction of the stage from a
 bare EPG value, a consistency check of recorded values, and the probabilities
 needed for tables and for later herd analysis.
 
@@ -99,7 +101,13 @@ _XTOL = 1e-12
 _P_CAP = 1.0 - 1e-9
 _MULTIPLE_TOL = 1e-9
 _NEGATIVE = "negative"
-_METHOD = "exact, stagewise order"
+_METHOD = "exact, estimate order"
+_TOO_LARGE = "count too large for the search range"
+#: relative tolerance under which two estimates are the same outcome (a tie)
+_TIE_TOL = 1e-9
+#: grid scan of the acceptance set: points and initial half-width on log(EPG)
+_GRID_POINTS = 1001
+_HALF_WIDTH = math.log(1000.0)
 
 
 # ---------------------------------------------------------------- profiles
@@ -223,7 +231,11 @@ class SequentialProtocol:
     def p_range(self, level: float) -> tuple[float, float]:
         """(p_lo, p_hi) at the percentile level `level`. For a derived p,
         p_lo = (f2/f1) rG_lo / rC_hi and p_hi = (f2/f1) rG_hi / rC_lo (capped
-        below 1); an explicit p, or a protocol without ranges, gives (p, p)."""
+        below 1); an explicit p, or a protocol without ranges, gives (p, p).
+
+        Informational only: the interval of `sequential_epg` no longer uses
+        these ends as independent corners; it derives p at each corner from
+        that corner's own rG and rC."""
         if self.p_given is not None or not self.has_ranges:
             return self.p, self.p
         f1, f2, _ = self.factors
@@ -299,12 +311,29 @@ def _point_theta(protocol):
 
 
 def _corner_thetas(protocol, level):
-    """Corner sets (rC, kC, rS, kS, p) of the parameter rectangle at `level`."""
+    """Consistent corner sets (rC, kC, rS, kS, p) of the parameter rectangle
+    at `level`.
+
+    With a derived p the corners are the product of the two ends of
+    (rG, rC, kC, rS, kS) and p = (f2 / f1) rG / rC (capped below 1) is computed
+    at each corner from its own rG and rC; the grid profile's k is not used.
+    With an explicit p the corners are the product of the ends of
+    (rC, kC, rS, kS) and p stays fixed. Reason: with a derived p the mean grid
+    count p mC = rG lam / f1 does not depend on rC, so independent p and rC
+    ends would cross them and inflate stage-1 limits (by up to about 1.2)."""
     (rc_lo, rc_hi), (kc_lo, kc_hi) = protocol._ends(1, level)
     (rs_lo, rs_hi), (ks_lo, ks_hi) = protocol._ends(2, level)
-    p_lo, p_hi = protocol.p_range(level)
-    corners = itertools.product((rc_lo, rc_hi), (kc_lo, kc_hi), (rs_lo, rs_hi),
-                                (ks_lo, ks_hi), (p_lo, p_hi))
+    rest = ((kc_lo, kc_hi), (rs_lo, rs_hi), (ks_lo, ks_hi))
+    if protocol.p_given is not None:
+        p = protocol.p_given
+        corners = ((r_c, k_c, r_s, k_s, p)
+                   for r_c, k_c, r_s, k_s in itertools.product((rc_lo, rc_hi), *rest))
+    else:
+        f1, f2, _ = protocol.factors
+        (rg_lo, rg_hi), _ = protocol._ends(0, level)
+        corners = ((r_c, k_c, r_s, k_s, min((f2 / f1) * r_g / r_c, _P_CAP))
+                   for r_g, r_c, k_c, r_s, k_s in itertools.product(
+                       (rg_lo, rg_hi), (rc_lo, rc_hi), *rest))
     return list(dict.fromkeys(corners))
 
 
@@ -325,63 +354,37 @@ def _log_pgf0(m, k, q):
 
 
 def _nb_cdf(c, m, k):
-    """P(X <= c) for X negative binomial (mean m, dispersion k); k may be inf."""
+    """P(X <= c) for X negative binomial (mean m, dispersion k; k may be inf),
+    c an integer, m a scalar or an array."""
+    m = np.asarray(m, dtype=float)
     if c < 0:
-        return 0.0
+        return np.zeros_like(m)
     if math.isinf(k):
-        return float(pdtr(c, m))
-    return float(betainc(k, c + 1, k / (k + m)))
+        return pdtr(c, m)
+    return betainc(k, c + 1, k / (k + m))
 
 
 def _nb_sf(c, m, k):
-    """P(X > c)."""
+    """P(X > c), same arguments as `_nb_cdf`."""
+    m = np.asarray(m, dtype=float)
     if c < 0:
-        return 1.0
+        return np.ones_like(m)
     if math.isinf(k):
-        return float(pdtrc(c, m))
-    return float(betainc(c + 1, k, m / (k + m)))
+        return pdtrc(c, m)
+    return betainc(c + 1, k, m / (k + m))
 
 
-def _z(c, m_c, k_c, p):
-    """Z(c) = P(G = 0, C <= c) in closed form."""
-    if c < 0:
-        return 0.0
+def _z_sf(c, m_c, k_c, p):
+    """P(G = 0, C > c) for c >= 0 in closed form (m_c scalar or array).
+
+    Given G = 0 the chamber count is Poisson(m_c (1 - p)) for infinite k_c and
+    negative binomial with success probability (k + p m) / (k + m) otherwise;
+    P(G = 0) is the factor in front."""
+    m_c = np.asarray(m_c, dtype=float)
     if math.isinf(k_c):
-        return math.exp(-p * m_c) * float(pdtr(c, m_c * (1 - p)))
-    pre = math.exp(-k_c * math.log1p(p * m_c / k_c))
-    # nbinom cdf with success probability (k + p m) / (k + m)
-    return pre * float(betainc(k_c, c + 1, (k_c + p * m_c) / (k_c + m_c)))
-
-
-def _means(lam, theta, factors):
-    r_c, _, r_s, _, _ = theta
-    return r_c * lam / factors[1], r_s * lam / factors[2]
-
-
-def _upper_prob(stage, count, lam, theta, factors):
-    """P(R >= r) at true EPG lam."""
-    r_c, k_c, r_s, k_s, p = theta
-    m_c, m_s = _means(lam, theta, factors)
-    if stage == 0:
-        return 1.0
-    if stage == 3:
-        return 1.0 - math.exp(_log_pgf0(m_c, k_c, 1.0)) * _nb_cdf(count - 1, m_s, k_s)
-    if stage == 2:
-        return 1.0 - _z(count - 1, m_c, k_c, p)
-    return _nb_sf(count - 1, p * m_c, k_c)
-
-
-def _lower_prob(stage, count, lam, theta, factors):
-    """P(R <= r) at true EPG lam."""
-    r_c, k_c, r_s, k_s, p = theta
-    m_c, m_s = _means(lam, theta, factors)
-    if stage == 0:
-        return math.exp(_log_pgf0(m_c, k_c, 1.0) + _log_pgf0(m_s, k_s, 1.0))
-    if stage == 3:
-        return math.exp(_log_pgf0(m_c, k_c, 1.0)) * _nb_cdf(count, m_s, k_s)
-    if stage == 2:
-        return _z(count, m_c, k_c, p)
-    return _nb_cdf(count, p * m_c, k_c)
+        return np.exp(-p * m_c) * pdtrc(c, m_c * (1 - p))
+    pre = np.exp(-k_c * np.log1p(p * m_c / k_c))
+    return pre * betainc(c + 1, k_c, m_c * (1 - p) / (k_c + m_c))
 
 
 def _root(f):
@@ -389,7 +392,7 @@ def _root(f):
     try:
         return math.exp(brentq(f, _LOG_LO, _LOG_HI, xtol=_XTOL))
     except ValueError:
-        raise ValueError("count too large for the search range") from None
+        raise ValueError(_TOO_LARGE) from None
 
 
 def _mle(stage, count, theta, factors):
@@ -413,14 +416,133 @@ def _mle(stage, count, theta, factors):
     return _root(score)
 
 
-def _limits_one(stage, count, theta, factors, tail):
-    """(lower, upper) limit of the interval at one parameter set."""
-    if stage == 0:
-        low = 0.0
+# ---------------------------------------------------------------- interval
+# The records are ordered by their point estimate T(R) at the parameter set
+# theta; records whose estimates agree to _TIE_TOL (relative) are one outcome.
+# With x = T(r0) of the observed record, U(lam) = P(T >= x) and
+# D(lam) = P(T <= x) (ties in both), the interval is the hull of
+# A = {lam : U(lam) > t and D(lam) > t}.
+#
+# Validity: for any random variable T with S(x) = P(T >= x), P(S(T) <= t) <= t.
+# Hence at the true lam0 the events U_R(lam0) <= t and D_R(lam0) <= t have
+# probability at most t each, lam0 is outside A(R) with probability at most 2t,
+# and the coverage is >= 1 - 2t for every lam0, whatever the shape of U and D
+# in lam. No monotonicity is assumed: the acceptance set is scanned on a grid
+# and its hull taken (the hull only enlarges it). When U and D are monotone,
+# as in every case checked, the hull is the root solution of U = t and D = t.
+# A is never empty: where U = D, U + D = 1 + P(T = x) >= 1.
+
+def _thresholds(stage, count, x, theta, factors):
+    """(g_up, g_dn, c_up, c_dn, s_up, s_dn): within each stage the records with
+    estimate >= x are the counts >= *_up and those with estimate <= x the
+    counts <= *_dn (s_dn = 0: only the negative record in stage 3).
+
+    T increases with the count inside a stage: (1, g) has T = g f2 / (p rC),
+    (2, c) T = c f2 / rC and (3, s) T >= x iff s >= s_x with
+    s_x = x (b + chamber(x) (1 + b x / kS)) (the log-likelihood is strictly
+    concave and its derivative at x is linear in s). The observed stage uses
+    its exact count; the other stages use the tie tolerance."""
+    r_c, k_c, r_s, k_s, p = theta
+    f2, f3 = factors[1], factors[2]
+    a, b = r_c / f2, r_s / f3
+    chamber = a if math.isinf(k_c) else a * k_c / (k_c + a * x)
+    q1 = x * p * a
+    q2 = x * a
+    q3 = x * (b + chamber) if math.isinf(k_s) else x * (b + chamber * (1 + b * x / k_s))
+    lo, hi = 1 - _TIE_TOL, 1 + _TIE_TOL
+    g_up, g_dn = max(1, math.ceil(q1 * lo)), math.floor(q1 * hi)
+    c_up, c_dn = max(1, math.ceil(q2 * lo)), math.floor(q2 * hi)
+    s_up, s_dn = max(1, math.ceil(q3 * lo)), max(0, math.floor(q3 * hi))
+    if stage == 1:
+        g_up = g_dn = count
+    elif stage == 2:
+        c_up = c_dn = count
     else:
-        low = _root(lambda x: _upper_prob(stage, count, math.exp(x), theta, factors) - tail)
-    high = _root(lambda x: _lower_prob(stage, count, math.exp(x), theta, factors) - tail)
+        s_up = s_dn = count
+    return g_up, g_dn, c_up, c_dn, s_up, s_dn
+
+
+def _upper_tail(lam, theta, factors, thresholds):
+    """U = P(G >= g_up) + P(G = 0, C >= c_up) + P(C = 0) P(S >= s_up) at the
+    true EPG values `lam` (array)."""
+    r_c, k_c, r_s, k_s, p = theta
+    g_up, _, c_up, _, s_up, _ = thresholds
+    m_c, m_s = r_c * lam / factors[1], r_s * lam / factors[2]
+    c0 = np.exp(_log_pgf0(m_c, k_c, 1.0))
+    return (_nb_sf(g_up - 1, p * m_c, k_c) + _z_sf(c_up - 1, m_c, k_c, p)
+            + c0 * _nb_sf(s_up - 1, m_s, k_s))
+
+
+def _lower_tail(lam, theta, factors, thresholds):
+    """D = P(C = 0) P(S <= s_dn) + P(1 <= G <= g_dn) + P(G = 0, 1 <= C <= c_dn)
+    at the true EPG values `lam` (array)."""
+    r_c, k_c, r_s, k_s, p = theta
+    _, g_dn, _, c_dn, _, s_dn = thresholds
+    m_c, m_s = r_c * lam / factors[1], r_s * lam / factors[2]
+    lg0 = _log_pgf0(m_c, k_c, p)
+    lc0 = _log_pgf0(m_c, k_c, 1.0)
+    lower = np.exp(lc0) * _nb_cdf(s_dn, m_s, k_s)
+    if g_dn >= 1:
+        lower = lower + (-np.expm1(lg0) - _nb_sf(g_dn, p * m_c, k_c))
+    if c_dn >= 1:
+        # P(G = 0) - P(C = 0) written without overflow for large means
+        lower = lower + (np.exp(lg0) * -np.expm1(lc0 - lg0) - _z_sf(c_dn, m_c, k_c, p))
+    return lower
+
+
+def _hull(stage, count, theta, factors, tail):
+    """(lower, upper) of a positive record at one parameter set: the hull of
+    the acceptance set, scanned on a log grid and refined with brentq."""
+    x = _mle(stage, count, theta, factors)
+    centre = math.log(x)
+    if centre > _LOG_HI:
+        raise ValueError(_TOO_LARGE)
+    thresholds = _thresholds(stage, count, x, theta, factors)
+
+    def accepted(u):
+        """Indices of the grid points u (log lam) with U > tail and D > tail;
+        D is evaluated only where U > tail."""
+        lam = np.exp(u)
+        ok = np.flatnonzero(_upper_tail(lam, theta, factors, thresholds) > tail)
+        return ok[_lower_tail(lam[ok], theta, factors, thresholds) > tail]
+
+    def scalar(v):
+        lam = np.array([math.exp(v)])
+        return float(min(_upper_tail(lam, theta, factors, thresholds)[0],
+                         _lower_tail(lam, theta, factors, thresholds)[0]) - tail)
+
+    width = _HALF_WIDTH
+    while True:
+        u_lo, u_hi = max(centre - width, _LOG_LO), min(centre + width, _LOG_HI)
+        u = np.linspace(u_lo, u_hi, _GRID_POINTS)
+        inside = accepted(u)
+        if inside.size:
+            i0, i1 = int(inside[0]), int(inside[-1])
+            # the window must contain the set unless it is already clipped there
+            if (i0 > 0 or u_lo == _LOG_LO) and (i1 < _GRID_POINTS - 1 or u_hi == _LOG_HI):
+                break
+        if u_lo == _LOG_LO and u_hi == _LOG_HI:
+            raise ValueError(_TOO_LARGE)
+        width *= 2
+    if i1 == _GRID_POINTS - 1:
+        raise ValueError(_TOO_LARGE)
+    # the margin min(U, D) - tail is <= 0 at the outer end of each cell and
+    # > 0 at the inner end
+    low = 0.0 if i0 == 0 else math.exp(brentq(scalar, u[i0 - 1], u[i0], xtol=_XTOL))
+    high = math.exp(brentq(scalar, u[i1], u[i1 + 1], xtol=_XTOL))
     return low, high
+
+
+def _negative_upper(theta, factors, tail):
+    """Upper limit of the negative record: P(C=0) P(S=0) = tail."""
+    r_c, k_c, r_s, k_s, _ = theta
+    f2, f3 = factors[1], factors[2]
+
+    def f(x):
+        lam = math.exp(x)
+        return math.exp(_log_pgf0(r_c * lam / f2, k_c, 1.0)
+                        + _log_pgf0(r_s * lam / f3, k_s, 1.0)) - tail
+    return _root(f)
 
 
 @lru_cache(maxsize=None)
@@ -435,7 +557,13 @@ def _limits(protocol, stage, count, conf):
     else:
         tail = alpha / 2
         thetas = [_point_theta(protocol)]
-    lows, highs = zip(*(_limits_one(stage, count, th, factors, tail) for th in thetas))
+    if stage == 0:
+        limits = [(0.0, _negative_upper(th, factors, tail)) for th in thetas]
+    else:
+        limits = [_hull(stage, count, th, factors, tail) for th in thetas]
+    lows, highs = zip(*limits)
+    # defensive only: the construction already contains the estimate in every
+    # checked case; this line can only enlarge the interval
     return est, min(min(lows), est), max(max(highs), est)
 
 
@@ -477,10 +605,9 @@ class SequentialResult:
     count x nominal factor of the stage (0 for a negative record); `epg` is
     the point estimate; `p` the point value of p that was used;
     `parameter_uncertainty` is True when profile percentile ranges entered
-    the interval. The limits satisfy ci_low <= epg <= ci_high; for implausible
-    stage 2 or 3 records the interval is widened so that it contains the point
-    estimate and can then be wider (more conservative) than the exact
-    stagewise inversion.
+    the interval. The limits satisfy ci_low <= epg <= ci_high. `method`
+    names the interval construction ("exact, estimate order", see
+    `sequential_epg`).
     """
     stage: int
     label: str
@@ -518,31 +645,51 @@ def sequential_epg(stage: StageLike, count: int, protocol: SequentialProtocol,
     Method. The point estimate is the maximum-likelihood EPG: for (1, g)
     f2*g / (p*rC) (g*f1/rG when p is derived), for (2, c) f2*c / rC, and for
     (3, s) the maximiser of the strictly concave log P(C=0) P(S=s). The records
-    are ordered neg < (3,1) < (3,2) < ... < (2,1) < ... < (1,1) < (1,2) < ...
-    (a record that stops later is lower, a larger count is higher). The
-    interval inverts the tail probabilities P(R >= r) and P(R <= r) in this
-    order: the former is non-decreasing and the latter non-increasing in the
-    true EPG, so each limit is the root of a tail probability.
+    of all stages are ordered by their point estimate (the negative record has
+    estimate 0); records whose estimates agree to 1e-9 (relative), for example
+    (1, 3) and (2, 10) of the nominal protocol, are one outcome. With x the
+    estimate of the observed record, the interval is the set of true EPG
+    values lam at which both tail probabilities P(estimate >= x) and
+    P(estimate <= x) exceed the tail level, taken as its hull (lowest to
+    highest such lam). The set is found on a grid of log(lam) and its ends are
+    refined by root finding, so the result does not rely on the tails being
+    monotone in lam.
 
-    Properties. With known parameters the interval is exact in the
-    Clopper-Pearson sense (coverage at least conf) for this order, and is
-    conservative. For stage 1 and no ranges it equals
-    `negative_binomial_interval(g, kC, conf)` multiplied by f1/rG when p is
-    derived. With ranges the sampling error and the parameter uncertainty each
-    get half of 1 - conf (Bonferroni, as in `herd_mean`): the tails are alpha/4
-    and the corner sets of the parameter rectangle at level 1 - alpha/2 are
-    searched for the smallest lower and the largest upper limit; coverage is
-    then at least conf when the true parameters lie in the percentile
-    rectangle (approximate for several parameters, as in the rest of the
-    package). The negative interval is [0, upper], the upper limit solving
-    P(C=0) P(S=0) = tail.
+    Properties.
 
-    The estimate always lies inside the interval (ci_low <= epg <= ci_high).
-    For implausible stage 2 or 3 records (the ones `check_record` flags, for
-    example many eggs in the chamber with empty grids) the exact stagewise
-    inversion can fall entirely on one side of the point estimate; the
-    interval is then widened until it contains the estimate, so it can be
-    wider than the exact inversion (conservative).
+    1. "Exact" means: with known parameters the coverage is at least `conf`
+       for every true EPG, as a probability over the distribution of the
+       record (over all stages together). It is not a guarantee conditional on
+       the stage reached: a stage that is a small share of the samples at a
+       given EPG (below about alpha/2) can be covered much less often than
+       `conf`; stages with a share of 10% or more were covered in at least
+       about 60% of cases in the checked cases (A. suum / pig, T. canis / dog
+       and the nominal protocol, conf 0.90 to 0.975, 2 to 800 EPG). The
+       intervals are conservative.
+    2. For a stage-1 record without ranges the limits are close to, and never
+       above, those of `negative_binomial_interval(g, kC, conf)` multiplied by
+       f1/rG when p is derived: both limits are at most that closed form and
+       within about 1% of it for g >= 3 (up to about 10% on the upper limit
+       for g = 1).
+    3. The lower limit of a stage-2 record increases with the count c (the
+       estimate order, not the probability mass of stage 1, governs it).
+    4. With ranges the sampling error and the parameter uncertainty each get
+       half of 1 - conf: the tails are alpha/4 and the corner sets of the
+       parameter rectangle at level 1 - alpha/2 are searched for the smallest
+       lower and the largest upper limit. The corners are consistent: with a
+       derived p, p is computed at each (rG, rC) corner; an explicit p stays
+       fixed. Coverage is at least (1 + conf)/2 when the true parameters are a
+       corner of the rectangle and was at least conf in all checked cases
+       inside it (approximate for several parameters, as elsewhere in the
+       package). The interval is then wider than with known parameters: the
+       mean width over the records at 10 to 800 EPG by a factor of about 1.5
+       to 2 for A. suum / pig and about 2.4 to 3.1 for T. canis / dog, single
+       records varying more (it depends on the parameter ranges of the
+       profiles).
+    5. The negative interval is [0, upper], the upper limit solving
+       P(C=0) P(S=0) = tail.
+
+    The estimate lies inside the interval (ci_low <= epg <= ci_high).
     """
     _check_protocol(protocol)
     conf = _check_conf(conf)
