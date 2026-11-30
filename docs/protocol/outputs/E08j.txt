@@ -1,0 +1,4 @@
+$ mcmaster-epg lod --variant whole_chamber --species ascaris_suum --matrix pig --probability 0.5
+13.5 EPG detected with probability 0.5 (95% CI 6.2 to 18.6), curve fitted to spiked samples; published LOD 15 EPG
+$ mcmaster-epg lod --variant whole_chamber --species ascaris_suum --matrix pig --probability 0.95
+37.8 EPG detected with probability 0.95 (95% CI 27.4 to 68.3), curve fitted to spiked samples; published LOD 15 EPG

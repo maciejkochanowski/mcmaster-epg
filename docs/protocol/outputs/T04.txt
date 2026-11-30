@@ -1,0 +1,3 @@
+usage: mcmaster-epg [-h]
+                    {epg,lod,plan,herd,survey,batch,calibrate,profile} ...
+mcmaster-epg: error: give --variant, --multiplier, --counted-ml or --profile

@@ -1,0 +1,2 @@
+profile written to lab.json, report to lab.md
+example lab, two grids: factor 50, recovery 0.621 (95% range 0.485 to 0.798), dispersion k 2.46 (95% range 1.27 to 4.99)

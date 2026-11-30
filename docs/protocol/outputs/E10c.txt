@@ -1,0 +1,2 @@
+toxocara_canis, dog, whole chamber (Kochanowski et al. 2013): factor 15, recovery 0.396 (95% range 0.347 to 0.443), dispersion k 4.36 (95% range 2.62 to 10.1)
+LOD50 25.1 EPG (14.2 to 37.2), LOD95 154.2 EPG (111.0 to 240.0)

@@ -1,0 +1,2 @@
+ascaris_suum, pig, whole chamber (Kochanowski et al. 2013): factor 15, recovery 0.74 (95% range 0.697 to 0.796), dispersion k none (Poisson) (95% range 31.3 to inf)
+LOD50 13.5 EPG (6.2 to 18.6), LOD95 37.8 EPG (27.4 to 68.3)

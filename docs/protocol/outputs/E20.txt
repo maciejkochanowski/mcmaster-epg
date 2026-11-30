@@ -1,0 +1,19 @@
+>>> from mcmaster_epg import (epg, epg_ci, detection_limit, replicates_for_cv,
+...                           fitted_limits, multiplier)
+>>> from mcmaster_epg.profile import manual_profile
+>>> epg(7, 15)
+105
+>>> epg_ci(7, 15)
+(42.215445772798006, 216.34013042553565)
+>>> round(detection_limit(15, probability=0.95), 1)
+44.9
+>>> replicates_for_cv(150, 15, target_cv=0.1)
+10
+>>> lim = fitted_limits("toxocara_canis", "dog", "whole_chamber")
+>>> {k: tuple(round(x, 1) for x in v) for k, v in lim.items()}
+{'lod50': (25.1, 14.2, 37.2), 'lod95': (154.2, 111.0, 240.0)}
+>>> multiplier(mass_g=2, suspension_ml=30, counted_ml=0.15)
+100.0
+>>> paper = manual_profile(50, recovery=0.6, k=6, recovery_ci=(0.5, 0.7))
+>>> print(paper.describe())
+entered parameters: factor 50, recovery 0.6 (95% range 0.5 to 0.7), dispersion k 6 (95% range 6 to 6)

@@ -1,0 +1,2 @@
+ascaris_suum, dog, flotation slide (Kochanowski et al. 2013): factor 7, recovery 0.186 (95% range 0.163 to 0.209), dispersion k 4.07 (95% range 2.46 to 8.97)
+LOD50 18.2 EPG (8.2 to 29.4), LOD95 146.6 EPG (100.9 to 249.8)

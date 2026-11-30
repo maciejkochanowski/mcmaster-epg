@@ -1,0 +1,1 @@
+42 animals: a positive is found with probability 0.95 if at least 10% of the herd has 200 EPG or more (detection at 200 EPG at least 0.69)

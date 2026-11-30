@@ -1,0 +1,2 @@
+toxocara_canis, dog, flotation slide (Kochanowski et al. 2013): factor 7, recovery 0.161 (95% range 0.135 to 0.187), dispersion k 1.72 (95% range 1.14 to 2.97)
+LOD50 32.7 EPG (17.8 to 49.4), LOD95 266.6 EPG (185.4 to 475.8)

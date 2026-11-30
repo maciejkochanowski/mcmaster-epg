@@ -1,0 +1,4 @@
+$ mcmaster-epg lod --variant one_grid --species ascaris_suum --matrix pig --probability 0.5
+50.4 EPG detected with probability 0.5 (95% CI 31.9 to 70.3), curve fitted to spiked samples; published LOD 50 EPG
+$ mcmaster-epg lod --variant one_grid --species ascaris_suum --matrix pig --probability 0.95
+319.6 EPG detected with probability 0.95 (95% CI 226.8 to 557.3) (extrapolated), curve fitted to spiked samples; published LOD 50 EPG

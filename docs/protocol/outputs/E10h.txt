@@ -1,0 +1,2 @@
+trichuris, dog, flotation slide (Kochanowski et al. 2013): factor 7, recovery 0.108 (95% range 0.0913 to 0.123), dispersion k 3.56 (95% range 1.87 to 11.1)
+LOD50 31.1 EPG (15.3 to 48.4), LOD95 303.7 EPG (198.2 to 650.3)

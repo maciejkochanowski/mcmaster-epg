@@ -1,0 +1,2 @@
+ascaris_suum, pig, flotation slide (Kochanowski et al. 2013): factor 7, recovery 0.182 (95% range 0.162 to 0.202), dispersion k 6.91 (95% range 3.74 to 29.4)
+LOD50 25.7 EPG (15.2 to 37.0), LOD95 133.8 EPG (96.2 to 205.8)

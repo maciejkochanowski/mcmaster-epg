@@ -1,0 +1,2 @@
+trichuris, dog, one grid (Kochanowski et al. 2013): factor 100, recovery 0.804 (95% range 0.696 to 0.928), dispersion k none (Poisson) (95% range 4.57 to inf)
+LOD50 58.0 EPG (37.7 to 79.7), LOD95 359.5 EPG (249.6 to 667.7)

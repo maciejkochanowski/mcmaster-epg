@@ -1,0 +1,4 @@
+EPG 90 (95% CI 33.0 to 195.9)
+Corrected EPG 276 (95% CI 80 to 1249), factor 46 (published factor)
+  interval includes between-sample dispersion k = 4.4
+LOD50 25 EPG (14 to 37), LOD95 154 EPG (111 to 240); published LOD 25 EPG

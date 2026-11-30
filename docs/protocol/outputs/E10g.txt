@@ -1,0 +1,2 @@
+trichuris, dog, whole chamber (Kochanowski et al. 2013): factor 15, recovery 0.7 (95% range 0.648 to 0.753), dispersion k 24.5 (95% range 11 to inf)
+LOD50 10.9 EPG (3.4 to 16.7), LOD95 39.0 EPG (27.2 to 73.8)

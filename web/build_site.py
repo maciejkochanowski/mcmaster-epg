@@ -3,8 +3,9 @@
 Usage: python web/build_site.py --wheel <wheel file or directory> --out <dir>
 
 The output directory is deleted and recreated. It receives index.html, the
-folders assets/ and py/, the wheel with wheel/manifest.json, the example file of
-`calibrate` and an empty .nojekyll. Standard library only.
+protocol page protocol.html (when web/ has one), the folders assets/ and py/, the
+wheel with wheel/manifest.json, the example file of `calibrate` and an empty
+.nojekyll. Standard library only.
 """
 
 import argparse
@@ -67,6 +68,8 @@ def build(wheel_arg, out):
         shutil.rmtree(out)
     out.mkdir(parents=True)
     shutil.copy2(WEB / "index.html", out / "index.html")
+    if (WEB / "protocol.html").is_file():
+        shutil.copy2(WEB / "protocol.html", out / "protocol.html")
     for folder in ("assets", "py"):
         shutil.copytree(WEB / folder, out / folder,
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))

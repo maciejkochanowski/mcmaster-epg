@@ -1,0 +1,1 @@
+7.3 EPG detected with probability 0.25 (95% CI 1.8 to 12.5), curve fitted to spiked samples; published LOD 15 EPG

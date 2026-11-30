@@ -1,0 +1,158 @@
+{
+  "profile": "ascaris_suum, pig, whole chamber (Kochanowski et al. 2013)",
+  "variant": "whole_chamber",
+  "species": "ascaris_suum",
+  "matrix": "pig",
+  "parameter_uncertainty": true,
+  "corrects_egg_loss": true,
+  "recovery": 0.739547391993586,
+  "dispersion_k": Infinity,
+  "animals": 30,
+  "positive": 10,
+  "apparent_prevalence": 0.3333333333333333,
+  "apparent_prevalence_ci": [
+    0.1728742215260392,
+    0.5281200447898806
+  ],
+  "mean": {
+    "mean_epg": 56.79149227581112,
+    "ci": [
+      18.692234765787674,
+      274.3870569765288
+    ],
+    "factor": 20.282675812789687,
+    "aggregation_k": 0.1423024052924474,
+    "conf": 0.95
+  },
+  "above": [
+    {
+      "threshold": 50.0,
+      "lower": 0.015803114532494326,
+      "upper": 0.673373031280543,
+      "identified": [
+        0.2586438122269272,
+        0.31835751346042274
+      ],
+      "consistent": true,
+      "detection_at_threshold": 0.9150045856960092,
+      "detection_range": [
+        0.8827051237245932,
+        0.9330181326865932
+      ],
+      "extrapolated": false,
+      "events": [
+        {
+          "count_at_least": 1,
+          "animals": 10
+        },
+        {
+          "count_at_least": 2,
+          "animals": 9
+        },
+        {
+          "count_at_least": 5,
+          "animals": 7
+        },
+        {
+          "count_at_least": 7,
+          "animals": 5
+        }
+      ],
+      "conf": 0.95
+    },
+    {
+      "threshold": 150.0,
+      "lower": 0.0,
+      "upper": 0.5991128945886502,
+      "identified": [
+        0.06528197851916236,
+        0.21681975922673996
+      ],
+      "consistent": true,
+      "detection_at_threshold": 0.9993859743895988,
+      "detection_range": [
+        0.9971288228233834,
+        0.9996994811268086
+      ],
+      "extrapolated": false,
+      "events": [
+        {
+          "count_at_least": 1,
+          "animals": 10
+        },
+        {
+          "count_at_least": 4,
+          "animals": 8
+        },
+        {
+          "count_at_least": 7,
+          "animals": 5
+        },
+        {
+          "count_at_least": 15,
+          "animals": 2
+        }
+      ],
+      "conf": 0.95
+    }
+  ],
+  "aggregation": {
+    "prevalence": 0.3540111433447198,
+    "shape": 1.588072203820266,
+    "mean_infected_epg": 160.4228982043861,
+    "conf": 0.95,
+    "calibration": {
+      "calibrated": true,
+      "n_boot": 200,
+      "seed": 0,
+      "cut_asymptotic": 2.5119430936574463,
+      "cut": {
+        "prevalence": 2.5721095174288524,
+        "50.0": 2.5119430936574463,
+        "150.0": 2.5119430936574463
+      }
+    },
+    "prevalence_ci": [
+      0.17131021474193917,
+      1.0
+    ],
+    "above": [
+      {
+        "threshold": 50.0,
+        "estimate": 0.29315584967561653,
+        "ci": [
+          0.12800542145071073,
+          0.5115013408702791
+        ]
+      },
+      {
+        "threshold": 150.0,
+        "estimate": 0.1510432742929206,
+        "ci": [
+          0.04084485170346288,
+          0.35512604698414774
+        ]
+      }
+    ],
+    "model_check": {
+      "gof_p": 0.6766169154228856,
+      "alpha": 0.05,
+      "classes": [
+        0,
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64
+      ],
+      "inside_free_limits": [
+        "True",
+        "True"
+      ],
+      "ok": true
+    }
+  },
+  "conf": 0.95
+}

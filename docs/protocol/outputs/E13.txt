@@ -1,0 +1,4 @@
+EPG 150 (95% CI 30.9 to 438.4)
+Corrected EPG 242 (95% CI 40 to 2218), factor 80.6 (calibrated recovery)
+  interval includes between-sample dispersion k = 2.5
+LOD50 65 EPG (50 to 86), LOD95 472 EPG (306 to 1017)

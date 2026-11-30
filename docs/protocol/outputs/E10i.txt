@@ -1,0 +1,2 @@
+ascaris_suum, dog, one grid (Kochanowski et al. 2013): factor 100, recovery 0.986 (95% range 0.822 to 1.14), dispersion k 4 (95% range 1.86 to 156)
+LOD50 61.9 EPG (35.8 to 90.4), LOD95 651.3 EPG (376.5 to 2008.5)

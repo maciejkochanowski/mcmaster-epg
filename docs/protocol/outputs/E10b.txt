@@ -1,0 +1,2 @@
+toxocara_canis, dog, two grids (Kochanowski et al. 2013): factor 50, recovery 0.423 (95% range 0.354 to 0.494), dispersion k 7.85 (95% range 2.34 to inf)
+LOD50 64.2 EPG (41.7 to 88.4), LOD95 430.7 EPG (290.4 to 865.0)

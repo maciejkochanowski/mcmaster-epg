@@ -1,0 +1,4 @@
+$ mcmaster-epg lod --variant flotation_slide --species ascaris_suum --matrix pig --probability 0.5
+25.7 EPG detected with probability 0.5 (95% CI 15.2 to 37.0), curve fitted to spiked samples; published LOD 25 EPG
+$ mcmaster-epg lod --variant flotation_slide --species ascaris_suum --matrix pig --probability 0.95
+133.8 EPG detected with probability 0.95 (95% CI 96.2 to 205.8), curve fitted to spiked samples; published LOD 25 EPG

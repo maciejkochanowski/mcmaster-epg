@@ -1,0 +1,2 @@
+ascaris_suum, dog, two grids (Kochanowski et al. 2013): factor 50, recovery 0.988 (95% range 0.852 to 1.11), dispersion k 5.01 (95% range 2.71 to 23.3)
+LOD50 17.1 EPG (5.7 to 31.3), LOD95 267.0 EPG (167.5 to 626.7)

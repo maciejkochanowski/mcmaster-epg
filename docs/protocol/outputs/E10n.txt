@@ -1,0 +1,2 @@
+ascaris_suum, pig, two grids (Kochanowski et al. 2013): factor 50, recovery 1.01 (95% range 0.882 to 1.14), dispersion k 5.84 (95% range 3.17 to 29.1)
+LOD50 18.0 EPG (6.7 to 31.7), LOD95 233.8 EPG (152.3 to 483.8)

@@ -1,0 +1,2 @@
+EPG 1000 (95% CI 714.4 to 1361.7), mean of 4 readings
+Index of dispersion 40.00 (p = 7.72e-26): readings vary more than counting error; the interval is too narrow

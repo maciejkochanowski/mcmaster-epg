@@ -1,0 +1,42 @@
+{
+  "profile": "toxocara_canis, dog, whole chamber (Kochanowski et al. 2013)",
+  "variant": "whole_chamber",
+  "species": "toxocara_canis",
+  "matrix": "dog",
+  "total_count": 6,
+  "readings": 1,
+  "positive": true,
+  "factor_nominal": 15.0,
+  "cf_total": 15.0,
+  "epg_nominal": 90.0,
+  "epg_nominal_ci": [
+    33.02841380236277,
+    195.89211033778028
+  ],
+  "conf": 0.95,
+  "factor_corrected": 46.0,
+  "correction_source": "published factor",
+  "dispersion_k": 4.364355807022221,
+  "epg_corrected": 276.0,
+  "epg_corrected_ci": [
+    79.88608403898716,
+    1248.7298316344466
+  ],
+  "quantitative_range": [
+    150,
+    300
+  ],
+  "within_quantitative_range": true,
+  "published_lod": 25,
+  "lod50": 25.112448262575686,
+  "lod50_ci": [
+    14.222337904654978,
+    37.24993786644834
+  ],
+  "lod95": 154.1815022450933,
+  "lod95_ci": [
+    110.99225350994526,
+    240.04530524958327
+  ],
+  "lod95_extrapolated": false
+}

@@ -1,0 +1,2 @@
+ascaris_suum, dog, whole chamber (Kochanowski et al. 2013): factor 15, recovery 0.724 (95% range 0.67 to 0.777), dispersion k 24.1 (95% range 10.5 to inf)
+LOD50 7.7 EPG (1.5 to 14.5), LOD95 45.0 EPG (29.8 to 84.5)

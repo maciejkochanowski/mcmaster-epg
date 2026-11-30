@@ -1,0 +1,7 @@
+sample_id,counts,variant,species,matrix
+dog-01,6,whole_chamber,toxocara_canis,dog
+dog-02,2,two_grids,trichuris,dog
+dog-03,0;1,one_grid,ascaris_suum,dog
+dog-04,4,flotation_slide,trichuris,dog
+pig-01,12,whole_chamber,ascaris_suum,pig
+pig-02,3,two_grids,,pig

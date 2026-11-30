@@ -1,0 +1,2 @@
+trichuris, dog, two grids (Kochanowski et al. 2013): factor 50, recovery 0.805 (95% range 0.718 to 0.889), dispersion k 17.8 (95% range 5.28 to inf)
+LOD50 31.3 EPG (16.2 to 48.0), LOD95 277.3 EPG (186.9 to 539.2)

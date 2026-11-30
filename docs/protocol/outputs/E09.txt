@@ -1,0 +1,1 @@
+13 replicate count(s) for CV 0.2 at 150 EPG (recovery 0.40, dispersion k 4.4, built-in)

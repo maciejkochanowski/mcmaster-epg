@@ -1,0 +1,2 @@
+ascaris_suum, pig, one grid (Kochanowski et al. 2013): factor 100, recovery 1.03 (95% range 0.881 to 1.18), dispersion k 5.52 (95% range 2.19 to inf)
+LOD50 50.4 EPG (31.9 to 70.3), LOD95 319.6 EPG (226.8 to 557.3)

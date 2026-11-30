@@ -1,0 +1,120 @@
+{
+  "species": "ascaris_suum",
+  "matrix": "pig",
+  "p": 0.4087740166577692,
+  "factors": [
+    50.0,
+    15.0,
+    7.0
+  ],
+  "rows": [
+    {
+      "epg": 2,
+      "stage_1": 0.039506,
+      "stage_2": 0.054394,
+      "stage_3": 0.045671,
+      "negative": 0.860428,
+      "protocol_detection": 0.139572,
+      "two_grids_alone": 0.039373
+    },
+    {
+      "epg": 5,
+      "stage_1": 0.095858,
+      "stage_2": 0.122623,
+      "stage_3": 0.094294,
+      "negative": 0.687225,
+      "protocol_detection": 0.312775,
+      "two_grids_alone": 0.095081
+    },
+    {
+      "epg": 10,
+      "stage_1": 0.182528,
+      "stage_2": 0.2067,
+      "stage_3": 0.137383,
+      "negative": 0.473389,
+      "protocol_detection": 0.526611,
+      "two_grids_alone": 0.179743
+    },
+    {
+      "epg": 15,
+      "stage_1": 0.260889,
+      "stage_2": 0.261781,
+      "stage_3": 0.150501,
+      "negative": 0.326829,
+      "protocol_detection": 0.673171,
+      "two_grids_alone": 0.255275
+    },
+    {
+      "epg": 25,
+      "stage_1": 0.395798,
+      "stage_2": 0.312663,
+      "stage_3": 0.134742,
+      "negative": 0.156797,
+      "protocol_detection": 0.843203,
+      "two_grids_alone": 0.383241
+    },
+    {
+      "epg": 40,
+      "stage_1": 0.553428,
+      "stage_2": 0.307412,
+      "stage_3": 0.086264,
+      "negative": 0.052897,
+      "protocol_detection": 0.947103,
+      "two_grids_alone": 0.530052
+    },
+    {
+      "epg": 60,
+      "stage_1": 0.701573,
+      "stage_2": 0.246514,
+      "stage_3": 0.039168,
+      "negative": 0.012744,
+      "protocol_detection": 0.987256,
+      "two_grids_alone": 0.666785
+    },
+    {
+      "epg": 100,
+      "stage_1": 0.866731,
+      "stage_2": 0.126045,
+      "stage_3": 0.006427,
+      "negative": 0.000797,
+      "protocol_detection": 0.999203,
+      "two_grids_alone": 0.822939
+    },
+    {
+      "epg": 150,
+      "stage_1": 0.951349,
+      "stage_2": 0.048037,
+      "stage_3": 0.000586,
+      "negative": 2.8e-05,
+      "protocol_detection": 0.999972,
+      "two_grids_alone": 0.912491
+    },
+    {
+      "epg": 200,
+      "stage_1": 0.982239,
+      "stage_2": 0.017708,
+      "stage_3": 5.1e-05,
+      "negative": 1e-06,
+      "protocol_detection": 0.999999,
+      "two_grids_alone": 0.953335
+    },
+    {
+      "epg": 400,
+      "stage_1": 0.999685,
+      "stage_2": 0.000315,
+      "stage_3": 0.0,
+      "negative": 0.0,
+      "protocol_detection": 1.0,
+      "two_grids_alone": 0.99368
+    },
+    {
+      "epg": 800,
+      "stage_1": 1.0,
+      "stage_2": 0.0,
+      "stage_3": 0.0,
+      "negative": 0.0,
+      "protocol_detection": 1.0,
+      "two_grids_alone": 0.999562
+    }
+  ]
+}

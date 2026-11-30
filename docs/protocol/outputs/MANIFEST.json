@@ -1,0 +1,1157 @@
+{
+  "tool": "docs/protocol/tools/capture_outputs.py",
+  "run_from": "repository root",
+  "environment": {
+    "PYTHONPATH": "src",
+    "PYTHONIOENCODING": "utf-8"
+  },
+  "shown_as": "mcmaster-epg = python -m mcmaster_epg",
+  "versions": {
+    "python": "3.14.2",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "mcmaster_epg": "1.1.0"
+  },
+  "examples": {
+    "E01": {
+      "file": "E01.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg epg 7 --variant whole_chamber",
+          "exit": 0,
+          "argv": [
+            "epg",
+            "7",
+            "--variant",
+            "whole_chamber"
+          ]
+        }
+      ],
+      "sha256": "56a87d63e0df87e9f7d7ea63b7113b68294ea5754df52a2e462fb5b44930d8ff"
+    },
+    "E02": {
+      "file": "E02.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg epg 6 --variant whole_chamber --species toxocara_canis",
+          "exit": 0,
+          "argv": [
+            "epg",
+            "6",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "toxocara_canis"
+          ]
+        }
+      ],
+      "sha256": "6f3143212a04ec106fe9a3f56064df1b2f4802346d7851141eacebdf90740566"
+    },
+    "E03": {
+      "file": "E03.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg epg 0 0 0 40 --variant one_grid",
+          "exit": 0,
+          "argv": [
+            "epg",
+            "0",
+            "0",
+            "0",
+            "40",
+            "--variant",
+            "one_grid"
+          ]
+        }
+      ],
+      "sha256": "9413462b39dfb4eb7e746f5a96d3e46014cfda5c884b73a736f8f7c052f1d346"
+    },
+    "E04": {
+      "file": "E04.json",
+      "commands": [
+        {
+          "display": "mcmaster-epg epg 6 --variant whole_chamber --species toxocara_canis --json",
+          "exit": 0,
+          "argv": [
+            "epg",
+            "6",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "toxocara_canis",
+            "--json"
+          ]
+        }
+      ],
+      "sha256": "7c15c377ad9b1221e721d402d6902d9d005da3a923cda87fdd907503cd82b51f"
+    },
+    "E05": {
+      "file": "E05.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg epg 7 --counted-ml 1.0 --faeces-g 2 --flotation-ml 28",
+          "exit": 0,
+          "argv": [
+            "epg",
+            "7",
+            "--counted-ml",
+            "1.0",
+            "--faeces-g",
+            "2",
+            "--flotation-ml",
+            "28"
+          ]
+        }
+      ],
+      "sha256": "56a87d63e0df87e9f7d7ea63b7113b68294ea5754df52a2e462fb5b44930d8ff"
+    },
+    "E06": {
+      "file": "E06.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg lod --variant one_grid --probability 0.95",
+          "exit": 0,
+          "argv": [
+            "lod",
+            "--variant",
+            "one_grid",
+            "--probability",
+            "0.95"
+          ]
+        }
+      ],
+      "sha256": "81ef12a6fd52bd54f113ac8bbf3b14f3a4a1c494c5374fb1e281c36ff7a89a44"
+    },
+    "E07": {
+      "file": "E07.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg lod --variant whole_chamber --species toxocara_canis",
+          "exit": 0,
+          "argv": [
+            "lod",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "toxocara_canis"
+          ]
+        }
+      ],
+      "sha256": "3b4eee0822ee1637eee4ca1191d592af7045467b05a6027988e9026ec2115597"
+    },
+    "E08a": {
+      "file": "E08a.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg lod --variant whole_chamber --species ascaris_suum --matrix pig --probability 0.05",
+          "exit": 0,
+          "argv": [
+            "lod",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig",
+            "--probability",
+            "0.05"
+          ]
+        }
+      ],
+      "sha256": "921e2b6f093728a09550ec30ba28fe5e245444ef76ca3609d4ae014e7b6713ba"
+    },
+    "E08b": {
+      "file": "E08b.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg lod --variant whole_chamber --species ascaris_suum --matrix pig --probability 0.1",
+          "exit": 0,
+          "argv": [
+            "lod",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig",
+            "--probability",
+            "0.1"
+          ]
+        }
+      ],
+      "sha256": "5817ca49720ca95481b73494292338f192324a5d16a266e8b608140d95f9e3aa"
+    },
+    "E08c": {
+      "file": "E08c.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg lod --variant whole_chamber --species ascaris_suum --matrix pig --probability 0.25",
+          "exit": 0,
+          "argv": [
+            "lod",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig",
+            "--probability",
+            "0.25"
+          ]
+        }
+      ],
+      "sha256": "f554870d1be019cf988f5f30f2bdd7faa2ae4e05c252b630b594ba7bd7f126e4"
+    },
+    "E08d": {
+      "file": "E08d.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg lod --variant whole_chamber --species ascaris_suum --matrix pig --probability 0.5",
+          "exit": 0,
+          "argv": [
+            "lod",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig",
+            "--probability",
+            "0.5"
+          ]
+        }
+      ],
+      "sha256": "98205365258117dc0bc6cec18570cec9d7474a3343df4c00407005b1c326cda5"
+    },
+    "E08e": {
+      "file": "E08e.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg lod --variant whole_chamber --species ascaris_suum --matrix pig --probability 0.75",
+          "exit": 0,
+          "argv": [
+            "lod",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig",
+            "--probability",
+            "0.75"
+          ]
+        }
+      ],
+      "sha256": "ac4cd149d21ba64c1410433abfdacae5eefd3d232ca3d37b6c99ed933fbc1d0c"
+    },
+    "E08f": {
+      "file": "E08f.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg lod --variant whole_chamber --species ascaris_suum --matrix pig --probability 0.9",
+          "exit": 0,
+          "argv": [
+            "lod",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig",
+            "--probability",
+            "0.9"
+          ]
+        }
+      ],
+      "sha256": "e362822e00c28d480f75a6d0af5987f6c1a7657db983ab0b2d62e0473a088416"
+    },
+    "E08g": {
+      "file": "E08g.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg lod --variant whole_chamber --species ascaris_suum --matrix pig --probability 0.95",
+          "exit": 0,
+          "argv": [
+            "lod",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig",
+            "--probability",
+            "0.95"
+          ]
+        }
+      ],
+      "sha256": "0f989bcc5d5de3312b54f499e06fe128b6f972623be7b214843dbedc1d5a8aa2"
+    },
+    "E08h": {
+      "file": "E08h.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg lod --variant one_grid --species ascaris_suum --matrix pig --probability 0.5",
+          "exit": 0,
+          "argv": [
+            "lod",
+            "--variant",
+            "one_grid",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig",
+            "--probability",
+            "0.5"
+          ]
+        },
+        {
+          "display": "mcmaster-epg lod --variant one_grid --species ascaris_suum --matrix pig --probability 0.95",
+          "exit": 0,
+          "argv": [
+            "lod",
+            "--variant",
+            "one_grid",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig",
+            "--probability",
+            "0.95"
+          ]
+        }
+      ],
+      "sha256": "8fc1b1630bb9865668f49b9b30051bdc2e07a16c480e05bbc1499b3c376986d4"
+    },
+    "E08i": {
+      "file": "E08i.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg lod --variant two_grids --species ascaris_suum --matrix pig --probability 0.5",
+          "exit": 0,
+          "argv": [
+            "lod",
+            "--variant",
+            "two_grids",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig",
+            "--probability",
+            "0.5"
+          ]
+        },
+        {
+          "display": "mcmaster-epg lod --variant two_grids --species ascaris_suum --matrix pig --probability 0.95",
+          "exit": 0,
+          "argv": [
+            "lod",
+            "--variant",
+            "two_grids",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig",
+            "--probability",
+            "0.95"
+          ]
+        }
+      ],
+      "sha256": "49714c407cb5b53f3a422acaa46f7073f3263dccecc69d7a50727c66d7d5db09"
+    },
+    "E08j": {
+      "file": "E08j.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg lod --variant whole_chamber --species ascaris_suum --matrix pig --probability 0.5",
+          "exit": 0,
+          "argv": [
+            "lod",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig",
+            "--probability",
+            "0.5"
+          ]
+        },
+        {
+          "display": "mcmaster-epg lod --variant whole_chamber --species ascaris_suum --matrix pig --probability 0.95",
+          "exit": 0,
+          "argv": [
+            "lod",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig",
+            "--probability",
+            "0.95"
+          ]
+        }
+      ],
+      "sha256": "f33a74867aebc1108e05615e4391f3310d46459fa5d82dd4b0939495d5337053"
+    },
+    "E08k": {
+      "file": "E08k.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg lod --variant flotation_slide --species ascaris_suum --matrix pig --probability 0.5",
+          "exit": 0,
+          "argv": [
+            "lod",
+            "--variant",
+            "flotation_slide",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig",
+            "--probability",
+            "0.5"
+          ]
+        },
+        {
+          "display": "mcmaster-epg lod --variant flotation_slide --species ascaris_suum --matrix pig --probability 0.95",
+          "exit": 0,
+          "argv": [
+            "lod",
+            "--variant",
+            "flotation_slide",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig",
+            "--probability",
+            "0.95"
+          ]
+        }
+      ],
+      "sha256": "bea9f3376c1672587a01455a6843a01eaf07190f7bc2b8eff71df7b3038b8ca4"
+    },
+    "E09": {
+      "file": "E09.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg plan 150 --variant whole_chamber --cv 0.2 --species toxocara_canis",
+          "exit": 0,
+          "argv": [
+            "plan",
+            "150",
+            "--variant",
+            "whole_chamber",
+            "--cv",
+            "0.2",
+            "--species",
+            "toxocara_canis"
+          ]
+        }
+      ],
+      "sha256": "4da5201c68defc36f455a5a5664a69d2b8be20af6dcb8b9f066245272203111a"
+    },
+    "E10a": {
+      "file": "E10a.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg profile --variant one_grid --species toxocara_canis --matrix dog",
+          "exit": 0,
+          "argv": [
+            "profile",
+            "--variant",
+            "one_grid",
+            "--species",
+            "toxocara_canis",
+            "--matrix",
+            "dog"
+          ]
+        }
+      ],
+      "sha256": "369d8d29ae54696103f840dc6d6714693b63f1b1355da30ce431232d7425b51b"
+    },
+    "E10b": {
+      "file": "E10b.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg profile --variant two_grids --species toxocara_canis --matrix dog",
+          "exit": 0,
+          "argv": [
+            "profile",
+            "--variant",
+            "two_grids",
+            "--species",
+            "toxocara_canis",
+            "--matrix",
+            "dog"
+          ]
+        }
+      ],
+      "sha256": "02eeaa50e3ac2150bebbeb9c2546fff99ebe6b46bb03e3b269c39e2cfb586bf3"
+    },
+    "E10c": {
+      "file": "E10c.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg profile --variant whole_chamber --species toxocara_canis --matrix dog",
+          "exit": 0,
+          "argv": [
+            "profile",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "toxocara_canis",
+            "--matrix",
+            "dog"
+          ]
+        }
+      ],
+      "sha256": "02068f07ec3cab829969c3c455f882b81edb86f2436ed84ffd95ec3756e0b65f"
+    },
+    "E10d": {
+      "file": "E10d.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg profile --variant flotation_slide --species toxocara_canis --matrix dog",
+          "exit": 0,
+          "argv": [
+            "profile",
+            "--variant",
+            "flotation_slide",
+            "--species",
+            "toxocara_canis",
+            "--matrix",
+            "dog"
+          ]
+        }
+      ],
+      "sha256": "8d63cba600e46ee8b6b84141739d98189edf58fe7da692df71ae08984144226f"
+    },
+    "E10e": {
+      "file": "E10e.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg profile --variant one_grid --species trichuris --matrix dog",
+          "exit": 0,
+          "argv": [
+            "profile",
+            "--variant",
+            "one_grid",
+            "--species",
+            "trichuris",
+            "--matrix",
+            "dog"
+          ]
+        }
+      ],
+      "sha256": "2e06a598c711c15e72a24e384bc59ea5c3fe1cc72d0bfedd2659a105c490dcdf"
+    },
+    "E10f": {
+      "file": "E10f.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg profile --variant two_grids --species trichuris --matrix dog",
+          "exit": 0,
+          "argv": [
+            "profile",
+            "--variant",
+            "two_grids",
+            "--species",
+            "trichuris",
+            "--matrix",
+            "dog"
+          ]
+        }
+      ],
+      "sha256": "e9c7918cea198baba53c874c1a4427c8a5ba84280dd9e7ef29459735ea1d66aa"
+    },
+    "E10g": {
+      "file": "E10g.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg profile --variant whole_chamber --species trichuris --matrix dog",
+          "exit": 0,
+          "argv": [
+            "profile",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "trichuris",
+            "--matrix",
+            "dog"
+          ]
+        }
+      ],
+      "sha256": "43a41d015eacad1048dfaf4b6e0f59a5bd39ee1b8a34be042a45d3113c10088b"
+    },
+    "E10h": {
+      "file": "E10h.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg profile --variant flotation_slide --species trichuris --matrix dog",
+          "exit": 0,
+          "argv": [
+            "profile",
+            "--variant",
+            "flotation_slide",
+            "--species",
+            "trichuris",
+            "--matrix",
+            "dog"
+          ]
+        }
+      ],
+      "sha256": "d51f9b07c166a6db428248fb16f4c378f58399dd9888e5e10fc972ec28bfe2b2"
+    },
+    "E10i": {
+      "file": "E10i.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg profile --variant one_grid --species ascaris_suum --matrix dog",
+          "exit": 0,
+          "argv": [
+            "profile",
+            "--variant",
+            "one_grid",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "dog"
+          ]
+        }
+      ],
+      "sha256": "6f252d514c62217864eba51e55e45c0a459edc5d48ca268e168603f34936c2a7"
+    },
+    "E10j": {
+      "file": "E10j.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg profile --variant two_grids --species ascaris_suum --matrix dog",
+          "exit": 0,
+          "argv": [
+            "profile",
+            "--variant",
+            "two_grids",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "dog"
+          ]
+        }
+      ],
+      "sha256": "11b08730a88b6561d76ee005e4baebd8abffbf660c45ec6dc86e44971fd45832"
+    },
+    "E10k": {
+      "file": "E10k.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg profile --variant whole_chamber --species ascaris_suum --matrix dog",
+          "exit": 0,
+          "argv": [
+            "profile",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "dog"
+          ]
+        }
+      ],
+      "sha256": "48f95c02a5a17328e8115b7b0566301c01b69e7bc7c976ed82103390156971e6"
+    },
+    "E10l": {
+      "file": "E10l.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg profile --variant flotation_slide --species ascaris_suum --matrix dog",
+          "exit": 0,
+          "argv": [
+            "profile",
+            "--variant",
+            "flotation_slide",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "dog"
+          ]
+        }
+      ],
+      "sha256": "1295517fa47205ffdb3b8130c2b396c197520ff5b2aae9bd8986d5fc47fadacf"
+    },
+    "E10m": {
+      "file": "E10m.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg profile --variant one_grid --species ascaris_suum --matrix pig",
+          "exit": 0,
+          "argv": [
+            "profile",
+            "--variant",
+            "one_grid",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig"
+          ]
+        }
+      ],
+      "sha256": "306e79b63926f2b7d979e8caf3ccc9edbd3903ed9df49e9cec29cc15abaeeed9"
+    },
+    "E10n": {
+      "file": "E10n.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg profile --variant two_grids --species ascaris_suum --matrix pig",
+          "exit": 0,
+          "argv": [
+            "profile",
+            "--variant",
+            "two_grids",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig"
+          ]
+        }
+      ],
+      "sha256": "4f14d7452208eaa65451298a54588a16df713e1738bf2cc37b6ca34cae562cdf"
+    },
+    "E10o": {
+      "file": "E10o.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg profile --variant whole_chamber --species ascaris_suum --matrix pig",
+          "exit": 0,
+          "argv": [
+            "profile",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig"
+          ]
+        }
+      ],
+      "sha256": "7a98042ab012a3a7addb3063a4fe64fe29e96c2e24b6e511d2ef8e6e580bdde0"
+    },
+    "E10p": {
+      "file": "E10p.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg profile --variant flotation_slide --species ascaris_suum --matrix pig",
+          "exit": 0,
+          "argv": [
+            "profile",
+            "--variant",
+            "flotation_slide",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig"
+          ]
+        }
+      ],
+      "sha256": "8e503a6ad10a54d0eae9af09808f237d0912813fdbdd155aea4a1e246f583f1c"
+    },
+    "E11": {
+      "file": "E11.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg profile --multiplier 50 --recovery 0.6 --recovery-ci 0.5 0.7 --k 6 --out paper.json",
+          "exit": 0,
+          "argv": [
+            "profile",
+            "--multiplier",
+            "50",
+            "--recovery",
+            "0.6",
+            "--recovery-ci",
+            "0.5",
+            "0.7",
+            "--k",
+            "6",
+            "--out",
+            "paper.json"
+          ]
+        },
+        {
+          "display": "mcmaster-epg epg 3 --multiplier 50 --recovery 0.6 --recovery-ci 0.5 0.7 --k 6",
+          "exit": 0,
+          "argv": [
+            "epg",
+            "3",
+            "--multiplier",
+            "50",
+            "--recovery",
+            "0.6",
+            "--recovery-ci",
+            "0.5",
+            "0.7",
+            "--k",
+            "6"
+          ]
+        }
+      ],
+      "sha256": "82a75ec37ac36cd7f857538212b100a8c8553a93200eb952f0dbefcb4badd9d5"
+    },
+    "E12": {
+      "file": "E12.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg calibrate examples/spiked_example.csv --multiplier 50 --name \"example lab, two grids\" --out lab.json --report lab.md",
+          "exit": 0,
+          "argv": [
+            "calibrate",
+            "examples/spiked_example.csv",
+            "--multiplier",
+            "50",
+            "--name",
+            "example lab, two grids",
+            "--out",
+            "lab.json",
+            "--report",
+            "lab.md"
+          ]
+        }
+      ],
+      "sha256": "e7cf36df741af6086895dadaca463ba4b8597e7061dd9523e43d21f92cbe6202"
+    },
+    "E12b": {
+      "file": "E12b.md",
+      "commands": [
+        {
+          "display": "lab.md",
+          "exit": 0
+        }
+      ],
+      "sha256": "515f851e2ac22daa2f8c171d3e0947b5451d4ef416ee5766069de5ede6879ed4"
+    },
+    "E13": {
+      "file": "E13.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg epg 3 --profile lab.json",
+          "exit": 0,
+          "argv": [
+            "epg",
+            "3",
+            "--profile",
+            "lab.json"
+          ]
+        }
+      ],
+      "sha256": "c07a779b603a985dfcadf029c5a4cb4d47ced36476284ea7c20d52b1261affaf"
+    },
+    "E14": {
+      "file": "E14.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg survey --profile lab.json --prevalence 0.1 --threshold 200",
+          "exit": 0,
+          "argv": [
+            "survey",
+            "--profile",
+            "lab.json",
+            "--prevalence",
+            "0.1",
+            "--threshold",
+            "200"
+          ]
+        }
+      ],
+      "sha256": "332ab4bb6340a2a62438a7e2f2d52cf88390490b87f7126219e4160260fd56f6"
+    },
+    "E15": {
+      "file": "E15.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg herd 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 2 4 5 6 7 8 11 18 22 --variant whole_chamber --species ascaris_suum --matrix pig --threshold 50 150",
+          "exit": 0,
+          "argv": [
+            "herd",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "1",
+            "2",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "11",
+            "18",
+            "22",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig",
+            "--threshold",
+            "50",
+            "150"
+          ]
+        }
+      ],
+      "sha256": "91cb89863ebdd869ad2596593bf1864a4cc8aad86b8ee01c5289a144fa87b2e9"
+    },
+    "E15b": {
+      "file": "E15b.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg herd --file docs/protocol/data/animals_example.csv --variant whole_chamber --species ascaris_suum --matrix pig --threshold 50 150",
+          "exit": 0,
+          "argv": [
+            "herd",
+            "--file",
+            "docs/protocol/data/animals_example.csv",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig",
+            "--threshold",
+            "50",
+            "150"
+          ]
+        }
+      ],
+      "sha256": "91cb89863ebdd869ad2596593bf1864a4cc8aad86b8ee01c5289a144fa87b2e9",
+      "same_as": "E15"
+    },
+    "E16": {
+      "file": "E16.json",
+      "commands": [
+        {
+          "display": "mcmaster-epg herd 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 2 4 5 6 7 8 11 18 22 --variant whole_chamber --species ascaris_suum --matrix pig --threshold 50 150 --json",
+          "exit": 0,
+          "argv": [
+            "herd",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "1",
+            "2",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "11",
+            "18",
+            "22",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig",
+            "--threshold",
+            "50",
+            "150",
+            "--json"
+          ]
+        }
+      ],
+      "sha256": "4187d4345e5c0f69d6dcf52229db883772ba67d3772c4aa9f0cabdb637b82349"
+    },
+    "E17": {
+      "file": "E17.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg survey --variant whole_chamber --species toxocara_canis --prevalence 0.1 --threshold 50",
+          "exit": 0,
+          "argv": [
+            "survey",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "toxocara_canis",
+            "--prevalence",
+            "0.1",
+            "--threshold",
+            "50"
+          ]
+        }
+      ],
+      "sha256": "850e4ccd8a3bd2bcc5e63e9b12c611b315eb2abbf315d25fd1656f654f1db00f"
+    },
+    "E18": {
+      "file": "E18.csv",
+      "commands": [
+        {
+          "display": "mcmaster-epg batch docs/protocol/data/samples_example.csv",
+          "exit": 0,
+          "argv": [
+            "batch",
+            "docs/protocol/data/samples_example.csv"
+          ]
+        }
+      ],
+      "sha256": "4d385420385da20c58ed11051e514cc5fdc04fff529561784fa1d218149fa0c4"
+    },
+    "E19": {
+      "file": "E19.txt",
+      "commands": [
+        {
+          "display": "python docs/protocol/tools/sequential_example.py",
+          "exit": 0
+        }
+      ],
+      "sha256": "119a15b984e25cc95c9cf674830156a926662c8efd33711ff7c6aed40c1b5645"
+    },
+    "E20": {
+      "file": "E20.txt",
+      "commands": [
+        {
+          "display": "python docs/protocol/tools/api_example.py",
+          "exit": 0
+        }
+      ],
+      "sha256": "c9160cd106041851ed399f9ab2e4827737be86a76062b37ad87b04103b4798c1"
+    },
+    "E21": {
+      "file": "E21.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg herd 0 0 1 5 12 --variant whole_chamber",
+          "exit": 0,
+          "argv": [
+            "herd",
+            "0",
+            "0",
+            "1",
+            "5",
+            "12",
+            "--variant",
+            "whole_chamber"
+          ]
+        }
+      ],
+      "sha256": "35bda1bf103e023ada1003a51c659e0df4a8f7ecbe2f14fa6cf7481678ce5346"
+    },
+    "E22": {
+      "file": "E22.json",
+      "commands": [
+        {
+          "display": "python docs/protocol/tools/figure_data.py",
+          "exit": 0
+        }
+      ],
+      "sha256": "26df86266b74de702e7a3f0ae59cc62f2a5d74a4bdf06a283b3f7d0aefb15b57"
+    },
+    "T01": {
+      "file": "T01.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg epg 3",
+          "exit": 2,
+          "argv": [
+            "epg",
+            "3"
+          ],
+          "stderr": true
+        }
+      ],
+      "sha256": "984627ccadb5ff486773805f944e1f572670840d9a4df0180ce31e75cc81a745"
+    },
+    "T02": {
+      "file": "T02.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg epg 3 --variant two_grids --species toxocara_canis --recovery 0.5",
+          "exit": 2,
+          "argv": [
+            "epg",
+            "3",
+            "--variant",
+            "two_grids",
+            "--species",
+            "toxocara_canis",
+            "--recovery",
+            "0.5"
+          ],
+          "stderr": true
+        }
+      ],
+      "sha256": "2d6321fb844149db0cc079e8dc97cde0803a1fbeec60496725b060943a932f86"
+    },
+    "T03": {
+      "file": "T03.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg epg 3 --variant whole_chamber --species toxocara_canis --matrix pig",
+          "exit": 2,
+          "argv": [
+            "epg",
+            "3",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "toxocara_canis",
+            "--matrix",
+            "pig"
+          ],
+          "stderr": true
+        }
+      ],
+      "sha256": "e43d0fd08fd71d486efe013d61fc86c96d5ca65295b461cd9f7be43a12d5917f"
+    },
+    "T04": {
+      "file": "T04.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg batch docs/protocol/data/samples_example.csv --species ascaris_suum --matrix pig",
+          "exit": 2,
+          "argv": [
+            "batch",
+            "docs/protocol/data/samples_example.csv",
+            "--species",
+            "ascaris_suum",
+            "--matrix",
+            "pig"
+          ],
+          "stderr": true
+        }
+      ],
+      "sha256": "984627ccadb5ff486773805f944e1f572670840d9a4df0180ce31e75cc81a745"
+    }
+  }
+}

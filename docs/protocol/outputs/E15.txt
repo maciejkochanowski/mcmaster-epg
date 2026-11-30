@@ -1,0 +1,10 @@
+30 animals, 10 positive (33.3%, 95% CI 17.3% to 52.8%)
+Mean EPG 57 (95% CI 19 to 274), factor 20.3; aggregation between animals k 0.14
+Without assumptions about the distribution of EPG among animals:
+  infected (any eggs): at least 17.3%; McMaster counts give no upper limit
+  true EPG >= 50: 1.6% to 67.3% of animals (95% CI; detection at 50 EPG 0.92)
+  true EPG >= 150: 0.0% to 59.9% of animals (95% CI; detection at 150 EPG 1.00)
+Gamma aggregation model (negative binomial between animals; intervals calibrated by a parametric bootstrap, 200 herds):
+  infected 35.4% (17.1% to 100.0%); mean EPG of infected 160, shape 1.59
+  true EPG >= 50: 29.3% (12.8% to 51.2%)
+  true EPG >= 150: 15.1% (4.1% to 35.5%)

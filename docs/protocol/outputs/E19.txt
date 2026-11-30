@@ -1,0 +1,34 @@
+>>> from mcmaster_epg import (SequentialProtocol, sequential_epg, protocol_lod,
+...                           protocol_detection, stage_detection, stage_probabilities,
+...                           recorded_epg_bias, reconstruct_record, check_record)
+>>> pig = SequentialProtocol(species="ascaris_suum", matrix="pig")
+>>> pig.p, pig.factors
+(0.4087740166577692, (50.0, 15.0, 7.0))
+>>> r = sequential_epg(1, 3, pig)
+>>> round(r.epg), round(r.ci_low, 1), round(r.ci_high, 1), r.recorded_epg
+(149, 19.9, 637.6, 150.0)
+>>> r = sequential_epg("whole_chamber", 5, pig)
+>>> round(r.epg), round(r.ci_low, 1), round(r.ci_high, 1), r.recorded_epg
+(101, 9.4, 396.2, 75.0)
+>>> r = sequential_epg(2, 12, pig)
+>>> round(r.epg), round(r.ci_low, 1), round(r.ci_high, 1), r.recorded_epg
+(243, 48.6, 746.3, 180.0)
+>>> r = sequential_epg(0, 0, pig)
+>>> round(r.epg, 1), round(r.ci_low, 1), round(r.ci_high, 1)
+(0.0, 0.0, 70.8)
+>>> {k: round(v[0], 1) for k, v in protocol_lod(pig).items()}
+{'lod50': 9.3, 'lod95': 40.8}
+>>> round(protocol_detection(25, pig), 3), round(stage_detection(25, pig)["two_grids"], 3)
+(0.843, 0.383)
+>>> {k: round(float(v), 3) for k, v in stage_probabilities(25, pig).items()}
+{'stage_1': 0.396, 'stage_2': 0.313, 'stage_3': 0.135, 'negative': 0.157}
+>>> recorded_epg_bias([10, 25, 50, 100], pig).round(2)
+array([0.48, 0.32, 0.18, 0.07])
+>>> b = reconstruct_record(150, pig)
+>>> b.stage, b.count, round(b.weight, 3)
+(1, 3, 0.997)
+>>> check_record(1160, pig).flags
+('not_a_multiple',)
+>>> c = check_record(180, pig)
+>>> c.flags, round(c.best.p_grids_zero, 4)
+(('implausible',), 0.0018)
