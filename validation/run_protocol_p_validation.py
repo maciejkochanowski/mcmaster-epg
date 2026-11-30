@@ -60,6 +60,7 @@ sys.path.insert(0, str(HERE / "literature"))
 
 import protocol_study_common as cm  # noqa: E402
 from mcmaster_epg import SequentialProtocol  # noqa: E402
+from mcmaster_epg import factors  # noqa: E402
 from mcmaster_epg import protocol as P  # noqa: E402
 from mcmaster_epg import validation_data as vd  # noqa: E402
 from mcmaster_epg.counts import bootstrap_count_model, fitted_counts  # noqa: E402
@@ -91,6 +92,18 @@ ANALYSIS_TEXT = {"a": "(a) built-in, derived p (32 corners)",
 AMADESI = ("BE", "IT")
 AMADESI_EXPECTED = {"BE": (184, 583), "IT": (186, 574)}
 BOSCO = ("hf_he", "hf_se", "sf_he", "sf_se")
+# reference values of p, computed from the package constants
+P_REF_FACTORS = factors.NOMINAL_COUNTED_ML["two_grids"] / factors.NOMINAL_COUNTED_ML["whole_chamber"]
+P_REF_VOLUME = factors.NOMINAL_COUNTED_ML["two_grids"] / factors.CHAMBER_ML
+REF_FACTORS_LABEL = (f"nominal factors: {factors.RAYNAUD_FACTORS['whole_chamber']:g}/"
+                     f"{factors.RAYNAUD_FACTORS['two_grids']:g}")
+REF_VOLUME_LABEL = (f"geometric (volume): two grids {factors.NOMINAL_COUNTED_ML['two_grids']:.2f} ml / "
+                    f"chamber {factors.CHAMBER_ML:g} ml")
+REF_FACTORS_FORMULA = (f"NOMINAL_COUNTED_ML[\"two_grids\"] / NOMINAL_COUNTED_ML[\"whole_chamber\"] = "
+                       f"{factors.NOMINAL_COUNTED_ML['two_grids']:.2f} / "
+                       f"{factors.NOMINAL_COUNTED_ML['whole_chamber']:.1f}")
+REF_VOLUME_FORMULA = (f"NOMINAL_COUNTED_ML[\"two_grids\"] / CHAMBER_ML = "
+                      f"{factors.NOMINAL_COUNTED_ML['two_grids']:.2f} / {factors.CHAMBER_ML:g}")
 LIT_VARIANTS = tuple(sorted([f"Amadesi2020_{t}_{v}" for t in AMADESI for v in ("grid", "chamber")]
                             + [f"Bosco2018_{t}_{v}" for t in BOSCO for v in ("grid", "chamber")]))
 
@@ -370,10 +383,13 @@ def main():
                              True, None))
         lit_rows.append(("Grandi 2025", "B_mm", "none", None, None, None,
                          "grids only, no chamber reading: no information on p", False, None))
-        lit_rows.append(("Reference", "factors", "f2 / f1", 0.3, None, None,
-                         "nominal factors 15 / 50", False, None))
-        lit_rows.append(("Reference", "volume", "given", 0.2, None, None,
-                         "given by the user; derivation not in the repository", False, None))
+        lit_rows.append(("Reference", REF_FACTORS_LABEL, "package constants", P_REF_FACTORS, None, None,
+                         f"{REF_FACTORS_FORMULA} (= whole-chamber factor / two-grid factor; the factor "
+                         f"{factors.RAYNAUD_FACTORS['whole_chamber']:g} implies "
+                         f"{factors.NOMINAL_COUNTED_ML['whole_chamber']:.1f} ml counted)", False, None))
+        lit_rows.append(("Reference", REF_VOLUME_LABEL, "package constants", P_REF_VOLUME, None, None,
+                         f"{REF_VOLUME_FORMULA} (eggs spread evenly over the chamber); kept by the user as "
+                         "a reference value", False, None))
         lit_points = [r[3] for r in lit_rows if r[7]]
         lit_min, lit_max = min(lit_points), max(lit_points)
 
@@ -604,8 +620,9 @@ def main():
         agree = ("route B agrees with the derived p" if e["flag"] == "-" else
                  "the derived p lies outside the route-B interval, so the midpoint of the two routes is "
                  "recommended")
-        w(f"- {names[i]}: {agree}; recommended p {num.fix(e['p_rec'])} (factor reference 0.3, volume "
-          f"reference 0.2), range {iv(*e['range_2013'])} from the 2013 data and "
+        w(f"- {names[i]}: {agree}; recommended p {num.fix(e['p_rec'])} (references: "
+          f"{REF_FACTORS_LABEL} {P_REF_FACTORS:.4f}; {REF_VOLUME_LABEL} {P_REF_VOLUME:.4f}), range "
+          f"{iv(*e['range_2013'])} from the 2013 data and "
           f"{iv(*e['range_all'])} with the literature.")
     w()
 
@@ -718,8 +735,14 @@ def main():
       "interpolated linearly between the p_true points (constant beyond the ends).")
     w("- Limits: the pairing assumes the grids and the chamber were read on the same fillings (stated for "
       "2013, inferred for Amadesi 2020); the truth of the coverage study keeps (rC, kC, rS, kS) at their "
-      "built-in point values; the literature data come from other egg types and laboratories; the "
-      "volume-based value 0.2 is given by the user and not derived in the repository.")
+      "built-in point values; the literature data come from other egg types and laboratories.")
+    w(f"- Reference values of p, computed from the package constants in `mcmaster_epg.factors`: "
+      f"{REF_FACTORS_LABEL} = {REF_FACTORS_FORMULA} = {P_REF_FACTORS:.4f} (the same as the whole-chamber "
+      f"factor over the two-grid factor; the factor {factors.RAYNAUD_FACTORS['whole_chamber']:g} implies "
+      f"{factors.NOMINAL_COUNTED_ML['whole_chamber']:.1f} ml counted although the chamber holds "
+      f"{factors.CHAMBER_ML:g} ml); {REF_VOLUME_LABEL} = {REF_VOLUME_FORMULA} = {P_REF_VOLUME:.4f} (the "
+      "share of the chamber volume in the two grids when the eggs are spread evenly over the chamber). The "
+      f"user keeps the geometric value {P_REF_VOLUME:.1f} as a reference value.")
     w(f"- Seeds: SeedSequence([{SEED}, route, combination, replicate]) with route 1 (A1), 2 (B), 3 (B'); "
       f"calibration [{SEED}, 4, combination, route (0 A, 1 B), outer replicate], inner replicates "
       f"continue that generator; A3 seeds {SEED} + 1 + combination (grids) and {SEED} + 11 + "
