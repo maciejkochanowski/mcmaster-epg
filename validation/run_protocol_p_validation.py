@@ -388,8 +388,8 @@ def main():
                          f"{factors.RAYNAUD_FACTORS['whole_chamber']:g} implies "
                          f"{factors.NOMINAL_COUNTED_ML['whole_chamber']:.1f} ml counted)", False, None))
         lit_rows.append(("Reference", REF_VOLUME_LABEL, "package constants", P_REF_VOLUME, None, None,
-                         f"{REF_VOLUME_FORMULA} (eggs spread evenly over the chamber); kept by the user as "
-                         "a reference value", False, None))
+                         f"{REF_VOLUME_FORMULA} (eggs spread evenly over the chamber); reported for "
+                         "comparison", False, None))
         lit_points = [r[3] for r in lit_rows if r[7]]
         lit_min, lit_max = min(lit_points), max(lit_points)
 
@@ -736,13 +736,24 @@ def main():
     w("- Limits: the pairing assumes the grids and the chamber were read on the same fillings (stated for "
       "2013, inferred for Amadesi 2020); the truth of the coverage study keeps (rC, kC, rS, kS) at their "
       "built-in point values; the literature data come from other egg types and laboratories.")
+    # every estimate of p and every interval end shown in sections 1 to 3 (references excluded)
+    shown = []
+    for e in est.values():
+        shown += [e["pA"], e["pB"], e["pBp"], e["p_rec"], *e["A1"], *e["pkg_range"], *e["A3"],
+                  *e["B_boot"], *e["wilks"], *e["Bp_boot"], *e["range_2013"], *e["range_all"]]
+    for row in lit_rows:
+        if row[7]:
+            shown += [row[3], row[4], row[5]]
+    above = min(shown) > P_REF_VOLUME
     w(f"- Reference values of p, computed from the package constants in `mcmaster_epg.factors`: "
       f"{REF_FACTORS_LABEL} = {REF_FACTORS_FORMULA} = {P_REF_FACTORS:.4f} (the same as the whole-chamber "
       f"factor over the two-grid factor; the factor {factors.RAYNAUD_FACTORS['whole_chamber']:g} implies "
       f"{factors.NOMINAL_COUNTED_ML['whole_chamber']:.1f} ml counted although the chamber holds "
       f"{factors.CHAMBER_ML:g} ml); {REF_VOLUME_LABEL} = {REF_VOLUME_FORMULA} = {P_REF_VOLUME:.4f} (the "
       "share of the chamber volume in the two grids when the eggs are spread evenly over the chamber). The "
-      f"user keeps the geometric value {P_REF_VOLUME:.1f} as a reference value.")
+      "geometric value is reported for comparison; "
+      + ("every estimate of p and every interval for p in sections 1 to 3 lies above it." if above else
+         "not every estimate of p or interval for p in sections 1 to 3 lies above it."))
     w(f"- Seeds: SeedSequence([{SEED}, route, combination, replicate]) with route 1 (A1), 2 (B), 3 (B'); "
       f"calibration [{SEED}, 4, combination, route (0 A, 1 B), outer replicate], inner replicates "
       f"continue that generator; A3 seeds {SEED} + 1 + combination (grids) and {SEED} + 11 + "
