@@ -194,6 +194,115 @@ method is used (no egg loss, Poisson counts), which overestimates detection;
 the output says so. Without `--recovery-ci` and `--k-ci`, entered parameters
 are treated as known and the herd intervals do not include their uncertainty.
 
+## Sequential reading protocol
+
+Some laboratories read a sample in stages: the two grids of the chamber
+(factor 50); if they hold no eggs, the whole chamber (factor 15); if that is
+empty too, a flotation slide (factor 7). The record is a stage and a count,
+but most laboratories keep only `count x factor`. That number overstates low
+EPG: a sample with one egg on the grids is stored as 50 EPG, while a sample
+with none is read again and ends lower or negative, so the stored values lean
+towards the large factor. And the protocol detects eggs much better than the
+grids alone: at 25 EPG of *Ascaris suum* in pig faeces it finds eggs in 84%
+of samples, the two grids alone in 38%.
+
+The model, in plain words. The grids lie inside the chamber: they see a share
+p of the eggs of the same chamber filling, so a sample empty on the grids
+has a chamber count that is reduced accordingly. The flotation slide is a
+separate preparation of the sample. The chamber and the slide follow the count
+model of their method profile (recovery and dispersion k). By default p is
+derived from the profiles (p = factor ratio x recovery ratio, 0.409 for the
+built-in *A. suum* pig profiles, 0.3 for nominal ones); it can also be given
+explicitly, for example to see how much a conclusion depends on it.
+
+```python
+from mcmaster_epg import (SequentialProtocol, sequential_epg, protocol_lod,
+                          protocol_detection, stage_detection, stage_probabilities,
+                          recorded_epg_bias, check_record, reconstruct_record)
+
+pig = SequentialProtocol(species="ascaris_suum", matrix="pig")   # built-in profiles, p from them
+pig.p, pig.factors
+# (0.4087740166577692, (50.0, 15.0, 7.0))
+
+r = sequential_epg(1, 3, pig)                   # 3 eggs on the two grids
+r.epg, r.ci_low, r.ci_high, r.recorded_epg      # 149, 17.1 to 743.1 (rounded); 150 stored
+r = sequential_epg("whole_chamber", 5, pig)     # grids empty, 5 eggs in the chamber
+r.epg, r.ci_low, r.ci_high, r.recorded_epg      # 101, 0.5 to 243.9; 75 stored
+r = sequential_epg(0, 0, pig)                   # negative at all three stages
+r.epg, r.ci_low, r.ci_high                      # 0.0, 0.0 to 70.8
+
+lod = protocol_lod(pig)                         # EPG found with probability 0.5 and 0.95
+{k: round(v[0], 1) for k, v in lod.items()}
+# {'lod50': 9.3, 'lod95': 40.8}
+round(protocol_detection(25, pig), 3), round(stage_detection(25, pig)["two_grids"], 3)
+# (0.843, 0.383)                                # whole protocol, grids alone
+{k: round(float(v), 3) for k, v in stage_probabilities(25, pig).items()}
+# {'stage_1': 0.396, 'stage_2': 0.313, 'stage_3': 0.135, 'negative': 0.157}
+
+recorded_epg_bias([10, 25, 50, 100], SequentialProtocol()).round(2)   # nominal profiles
+# array([1.09, 0.61, 0.29, 0.1 ])
+recorded_epg_bias([10, 25, 50, 100], pig).round(2)    # relative bias of count x factor
+# array([0.48, 0.32, 0.18, 0.07])
+
+b = reconstruct_record(150, pig)                # 3 x 50 or 10 x 15?
+b.stage, b.count, round(b.weight, 3)
+# (1, 3, 0.997)
+check_record(1160, pig).flags                   # no multiple of 50, 15 or 7
+# ('not_a_multiple',)
+c = check_record(180, pig)                      # 12 eggs in the chamber, grids empty
+c.flags, round(c.best.p_grids_zero, 4)          # all 12 eggs outside the grids: 0.18%
+# (('implausible',), 0.0018)
+check_record(180, SequentialProtocol(species="ascaris_suum", matrix="pig", p=0.3)).flags
+# ()
+```
+
+What the functions do:
+
+- **`sequential_epg(stage, count, protocol, conf)`** gives the EPG estimate
+  and its confidence interval from the record itself (stage 1, 2, 3 or a stage
+  name; stage 0 or `"negative"` for no eggs). It uses the zeros of the earlier
+  stages, so it is not biased by the stopping rule. With known parameters
+  the interval is exact in the Clopper-Pearson sense; with the uncertainty of
+  the profiles (when they carry ranges) half of 1 - conf goes to the
+  parameters, as in the herd mean.
+- **`protocol_lod`** gives the EPG detected in 50% and 95% of samples by
+  the whole protocol, from the count model (the grids are part of the
+  chamber and do not enter). `protocol_detection`, `stage_detection` and
+  `stage_probabilities` give the underlying probabilities at any true EPG.
+- **`expected_recorded_epg`, `recorded_epg_bias`** show how far the stored
+  `count x factor` is from the truth on average. `record_likelihood` gives
+  the likelihood of a record at a given EPG, for your own analyses.
+- **`reconstruct_record`, `check_record`** recover the stage and count behind
+  a stored value and flag values that are no multiple of a factor, that
+  disagree with the stage, or that are implausible, for example many eggs in
+  the chamber while the grids were empty, which the model gives a probability
+  of (1 - p)^count. A flag means a recording error or a different method; it is
+  a screening threshold, not a test with a controlled error rate.
+
+The stages need not be the Raynaud variants: pass other variant names or
+`MethodProfile` objects (`SequentialProtocol([grids, chamber, slide], p=0.35)`).
+
+Limits:
+
+- p is not estimated from data. The derived value follows from the
+  recoveries of the profiles; if the grids hold a different share of the
+  chamber's eggs in your laboratory, give p explicitly.
+- The protocol has exactly three stages, in the order grids, chamber, slide.
+- The grid profile enters only through p. Counts on the grids follow the
+  chamber's dispersion, not the grid profile's own k.
+- The protocol limits of detection use the count model, not a detection
+  curve fitted to the protocol.
+- For an implausible record (a stage 2 or 3 count the model finds very
+  unlikely) the interval is widened until it contains the estimate; it is
+  then wider than the exact inversion.
+- With parameter ranges only the levels stored in the profiles are available
+  (built in: 0.90, 0.95 and 0.975 for `sequential_epg`; 0.95, 0.975 and
+  0.9875 for `protocol_lod`).
+- There are no herd functions for the protocol yet; `record_likelihood` is the
+  building block, and there is no command line subcommand.
+- Coverage of the intervals was checked only in a short simulation; the
+  full coverage study of the protocol has not been run yet.
+
 ## Python
 
 ```python

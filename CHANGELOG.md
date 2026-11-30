@@ -8,6 +8,7 @@
 - Faster negative binomial probabilities in the aggregation model (same values as scipy.stats.nbinom).
 - Herd validation: coverage with chi-square and with calibrated cutoffs, and the size and power of the model check.
 - Herd results, aggregation model: no longer stops with "expected a positive input" in herds with very few positive counts, where profiling the fraction above a threshold at 0 gave a zero mean (found on open pig data; regression test added).
+- Sequential reading protocol (`mcmaster_epg.protocol`): two grids (factor 50), then the whole chamber (15), then a flotation slide (7). `SequentialProtocol` holds the three stages and the share p of the chamber's eggs on the grids (from the profiles or given); `sequential_epg` gives the EPG and an exact confidence interval from the record (stage, count), `protocol_lod` the LOD50 and LOD95 of the whole protocol; `stage_probabilities`, `protocol_detection`, `stage_detection`, `expected_recorded_epg`, `recorded_epg_bias` and `record_likelihood` give the underlying probabilities and the bias of `count x factor`; `check_record` and `reconstruct_record` recover the stage and count behind a stored value and flag implausible ones. No command line subcommand and no herd functions yet.
 - External validation (`validation/literature/`): count model fitted to published spiked-sample summaries (Bosco 2018, Amadesi 2020, Grandi 2025), with a self-check of the summary-level fit, and herd analyses of open individual egg counts (pigs, lambs, horses).
 
 ## 1.0.1
