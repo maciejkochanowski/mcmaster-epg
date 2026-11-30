@@ -95,6 +95,8 @@ P_PROTOCOLS = (PROTOCOLS[4], PROTOCOLS[1])
 CORNERS = ("K1 low", "K2 high", "K3 p low", "K4 p high")
 # monotonicity set: largest count per stage
 MONO = {1: 40, 2: 40, 3: 15}
+# stages 1 and 2: strictly increasing limits up to this count, non-decreasing above
+MONO_STRICT = 20
 STANDARD = ((0, 0), (1, 1), (1, 3), (1, 10), (2, 1), (2, 3), (2, 5), (2, 9), (2, 12),
             (2, 20), (3, 1), (3, 3))
 CHUNK_RANGES = 8
@@ -543,7 +545,8 @@ def main():
         "C10": Criterion("C10", "Every record in the tables: ci_low <= epg <= ci_high, no failed lookup",
                          "count"),
         "C11": Criterion("C11", "Monotone limits, designs K and R specs: stages 1 and 2 strictly "
-                         "increasing (counts 1..40), stage 3 non-decreasing (1..15)", "count"),
+                         f"increasing for counts 1..{MONO_STRICT}, non-decreasing for counts "
+                         f"{MONO_STRICT + 1}..40; stage 3 non-decreasing (1..15)", "count"),
         "C12": Criterion("C12", "Design K: ci_low / epg of the record (2, 9) >= 0.10"),
     }
     c4_parts = [0, 0]
@@ -632,10 +635,10 @@ def main():
                     bad = False
                     for col in (1, 2):
                         x = rows[:, col]
-                        if st == 3:
-                            bad |= bool(np.any(x[1:] < x[:-1] - REL * np.abs(x[:-1])))
-                        else:
-                            bad |= bool(np.any(x[1:] <= x[:-1] + REL * np.abs(x[:-1])))
+                        # step from count j + 1 to j + 2 is x[j] -> x[j + 1]
+                        strict = np.arange(x.size - 1) + 2 <= (MONO_STRICT if st < 3 else 0)
+                        up, tol = x[1:] - x[:-1], REL * np.abs(x[:-1])
+                        bad |= bool(np.any(np.where(strict, up <= tol, up < -tol)))
                     kind = "ranges" if spec[2] else "known"
                     crit["C11"].count(bad, f"{pname[i]} ({kind}), conf {CONF_LABEL[conf]}, stage {st}")
             if not spec[2]:
@@ -926,7 +929,9 @@ def main():
       "the analytic mean of the stored value must equal the enumerated one, and the simulation "
       "must agree with both. C9: with the true p in the analysis the coverage must hold. C10: "
       "every interval contains its estimate. C11: limits increase with the count within a "
-      "stage. C12: the lower limit of (2, 9) must be at least a tenth of its estimate.")
+      f"stage (strictly for stages 1 and 2 up to count {MONO_STRICT}; above it, and for stage 3, "
+      "no decrease beyond a relative 1e-9, since limits of records of negligible probability "
+      "agree to 10 or more digits). C12: the lower limit of (2, 9) must be at least a tenth of its estimate.")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"report done after {elapsed()}", flush=True)
