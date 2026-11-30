@@ -4,7 +4,7 @@
   "use strict";
   global.MCMASTER_CONFIG = {
     PYODIDE_VERSION: "314.0.8",            // Python 3.14.2, numpy 2.4.6, scipy 1.18.0
-    FALLBACK_VERSION: "1.1.0",             // PyPI version used only when the site wheel is missing; kept equal to the version in pyproject.toml; update it whenever the package version changes
+    FALLBACK_VERSION: "1.1.1",             // PyPI version used only when the site wheel is missing; kept equal to the version in pyproject.toml; update it whenever the package version changes
     PAGES_URL: "https://maciejkochanowski.github.io/mcmaster-epg/",
     REPO_URL: "https://github.com/maciejkochanowski/mcmaster-epg",
     PYPI_URL: "https://pypi.org/project/mcmaster-epg/",

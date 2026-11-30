@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mcmaster-epg"
-version = "1.1.0"
+version = "1.1.1"
 description = "Eggs per gram for the McMaster method, for samples and herds: exact confidence limits, correction for egg loss, detection limits, herd fractions above EPG thresholds and survey size, with method profiles built in, entered by hand or calibrated from one's own spiked samples"
 readme = "README.md"
 requires-python = ">=3.10"

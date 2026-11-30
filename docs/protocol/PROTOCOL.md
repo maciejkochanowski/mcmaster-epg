@@ -1,16 +1,16 @@
 # Statistical analysis of McMaster faecal egg counts with mcmaster-epg: exact confidence limits, correction for egg loss, detection limits and herd-level estimation
 
-[Software DOI 10.5281/zenodo.24662026](https://doi.org/10.5281/zenodo.24662026) | [PyPI: mcmaster-epg 1.1.0](https://pypi.org/project/mcmaster-epg/) | Protocol version 1.0 | Licence of the text: CC BY 4.0 | [Web version](https://maciejkochanowski.github.io/mcmaster-epg/protocol.html)
+[Software DOI 10.5281/zenodo.24662026](https://doi.org/10.5281/zenodo.24662026) | [PyPI: mcmaster-epg 1.1.1](https://pypi.org/project/mcmaster-epg/) | Protocol version 1.0 | Licence of the text: CC BY 4.0 | [Web version](https://maciejkochanowski.github.io/mcmaster-epg/protocol.html)
 
 - **Maciej Kochanowski** ([ORCID 0000-0002-9982-3028](https://orcid.org/0000-0002-9982-3028)), Department of Bacteriology and Bacterial Animal Diseases, National Veterinary Research Institute, 57 Partyzantów Avenue, 24-100 Puławy, Poland; corresponding author
 - **Joanna Dąbrowska** ([ORCID 0000-0003-2249-9829](https://orcid.org/0000-0003-2249-9829)), Department of Virology and Viral Diseases of Animals, National Veterinary Research Institute, 57 Partyzantów Avenue, 24-100 Puławy, Poland
 
-Tested with Python 3.14.2, NumPy 2.3.5, SciPy 1.17.0 and mcmaster-epg 1.1.0. Protocol text and figures: CC BY 4.0. Software: MIT licence.
+Tested with Python 3.14.2, NumPy 2.3.5, SciPy 1.17.0 and mcmaster-epg 1.1.1. Protocol text and figures: CC BY 4.0. Software: MIT licence.
 
 > [!NOTE]
-> **Cite this protocol:** Kochanowski M, Dąbrowska J (2026). Statistical analysis of McMaster faecal egg counts with mcmaster-epg: exact confidence limits, correction for egg loss, detection limits and herd-level estimation. Version 1.0, for mcmaster-epg 1.1.0. protocols.io. DOI: \[to be assigned on publication\]
+> **Cite this protocol:** Kochanowski M, Dąbrowska J (2026). Statistical analysis of McMaster faecal egg counts with mcmaster-epg: exact confidence limits, correction for egg loss, detection limits and herd-level estimation. Version 1.0, for mcmaster-epg 1.1.1. protocols.io. DOI: \[to be assigned on publication\]
 >
-> **Cite the software:** Kochanowski M, Dąbrowska J. mcmaster-epg, version 1.1.0. Zenodo; 2026. https://doi.org/10.5281/zenodo.24662026 (concept DOI, resolves to the latest version)
+> **Cite the software:** Kochanowski M, Dąbrowska J. mcmaster-epg, version 1.1.1. Zenodo; 2026. https://doi.org/10.5281/zenodo.24662026 (concept DOI, resolves to the latest version)
 
 ## Contents
 
@@ -283,7 +283,7 @@ The command line, the Python library and the browser application run the same pa
 
 | Item | Specification | Link |
 |---|---|---|
-| mcmaster-epg 1.1.0 | Python package with the command `mcmaster-epg` and the Python library `mcmaster_epg`. Install with `pip install mcmaster-epg`. MIT licence; concept DOI 10.5281/zenodo.24662026. | [https://pypi.org/project/mcmaster-epg/](https://pypi.org/project/mcmaster-epg/) |
+| mcmaster-epg 1.1.1 | Python package with the command `mcmaster-epg` and the Python library `mcmaster_epg`. Install with `pip install mcmaster-epg`. MIT licence; concept DOI 10.5281/zenodo.24662026. | [https://pypi.org/project/mcmaster-epg/](https://pypi.org/project/mcmaster-epg/) |
 | Python, NumPy, SciPy | Python 3.10 or later; NumPy 1.22 or later and SciPy 1.8 or later, installed with the package. | [https://www.python.org/](https://www.python.org/) |
 | Optional extra `validation` | `pip install mcmaster-epg[validation]` (matplotlib, SciencePlots); needed only to reproduce the validation reports. | [https://github.com/maciejkochanowski/mcmaster-epg](https://github.com/maciejkochanowski/mcmaster-epg) |
 | Browser application | No installation: the same package runs in the browser (Pyodide, WebAssembly), with one form per command and a form for the sequential reading protocol. The first visit downloads the Python runtime. Run times: 10 to 20 s at the first visit; up to a minute for the herd bootstrap or calibrate. Nothing typed or uploaded leaves the device; the page uses no cookies, analytics or local storage. | [https://maciejkochanowski.github.io/mcmaster-epg/](https://maciejkochanowski.github.io/mcmaster-epg/) |
@@ -302,7 +302,7 @@ The software is a research and teaching tool. Its results are only as good as th
 1. **Define the question.** Use the decision guide below ([Table 5](#table-5), [Fig. 3](#figure-3)) to match the question to a task, a command and the steps of this protocol.
 2. **Obtain the counts and record the method.** Obtain the raw counts by P1 and record the method completely: counting variant, reading rule (one variant, or the sequential protocol) and dilution. The method profile must describe exactly this method (step A4).
 3. **Choose the route to a method profile.** Built in only if the method equals the procedure of the reference study (two-cell FiBL chamber, Raynaud's dilution and factors, a validated egg type in dog or pig faeces); otherwise entered from a publication (step B2) or calibrated from your own spiked samples (step B3).
-4. **Install or open the software.** Install with `pip install mcmaster-epg` and check the version with `python -c "import mcmaster_epg; print(mcmaster_epg.__version__)"`, which should print `1.1.0` (software in [Table 4](#table-4)). Alternatively open the browser application and wait until its buttons read *Calculate*.
+4. **Install or open the software.** Install with `pip install mcmaster-epg` and check the version with `python -c "import mcmaster_epg; print(mcmaster_epg.__version__)"`, which should print `1.1.1` (software in [Table 4](#table-4)). Alternatively open the browser application and wait until its buttons read *Calculate*.
 5. **Prepare the input table.** The record sheet of P1 (its step 16) with, in addition, the stage at which a sequential reading stopped and the replicate index (steps A1 and A2).
 6. **For herds.** Plan one count per animal from independent examinations (step F1).
 
@@ -1294,7 +1294,7 @@ Report results so that they can be recomputed, reused and cited.
 
 **Action.** Cite the laboratory protocol P1 [\[1\]](#8-references), the software [\[2\]](#8-references), the method paper [\[5\]](#8-references) and this protocol.
 
-**Software.** Kochanowski M, Dąbrowska J. mcmaster-epg, version 1.1.0. Zenodo; 2026. [https://doi.org/10.5281/zenodo.24662026](https://doi.org/10.5281/zenodo.24662026) (concept DOI; resolves to the latest version).
+**Software.** Kochanowski M, Dąbrowska J. mcmaster-epg, version 1.1.1. Zenodo; 2026. [https://doi.org/10.5281/zenodo.24662026](https://doi.org/10.5281/zenodo.24662026) (concept DOI; resolves to the latest version).
 
 **Method.** Kochanowski M, Dąbrowska J, Karamon J, Cencek T, Osiński Z. Analysis of the accuracy and precision of the McMaster method in detection of the eggs of *Toxocara* and *Trichuris* species (Nematoda) in dog faeces. Folia Parasitologica 2013; 60(3): 264–272. [https://doi.org/10.14411/fp.2013.030](https://doi.org/10.14411/fp.2013.030)
 
@@ -1408,7 +1408,7 @@ mcmaster-epg: error: give --variant, --multiplier, --counted-ml or --profile
 ## 8. References
 
 1. [Kochanowski M, Dąbrowska J. Quantitative faecal egg count by the McMaster technique (Raynaud's modification). protocols.io. DOI: \[to be inserted on publication\]](https://www.protocols.io/view/quantitative-faecal-egg-count-by-the-mcmaster-tech-ktc4cwiyx). *The laboratory protocol (P1) whose raw counts this protocol analyses.*
-2. Kochanowski M, Dąbrowska J (2026). mcmaster-epg, version 1.1.0. Zenodo (concept DOI; resolves to the latest version). [https://doi.org/10.5281/zenodo.24662026](https://doi.org/10.5281/zenodo.24662026) *The software of this protocol.*
+2. Kochanowski M, Dąbrowska J (2026). mcmaster-epg, version 1.1.1. Zenodo (concept DOI; resolves to the latest version). [https://doi.org/10.5281/zenodo.24662026](https://doi.org/10.5281/zenodo.24662026) *The software of this protocol.*
 3. Gordon H, Whitlock H (1939). A new technique for counting nematode eggs in sheep faeces. J Sci Ind Res 12: 50–52. As given in the reference list of Kochanowski et al. (2013). *The McMaster method.*
 4. Raynaud JP (1970). Etude de l'efficacité d'une technique de coproscopie quantitative pour le diagnostic de routine et le controle des infestations parasitaires des bovins, ovins, equines et porcins. Ann Parasitol Hum Comp 45: 321–342. Title as given in the reference list of Kochanowski et al. (2013), which abbreviates the journal as Ann. Parasitol. (Paris). *Origin of the modification and of the nominal factors.*
 5. Kochanowski M, Dąbrowska J, Karamon J, Cencek T, Osiński Z (2013). Analysis of the accuracy and precision of the McMaster method in detection of the eggs of *Toxocara* and *Trichuris* species (Nematoda) in dog faeces. Folia Parasitologica 60(3): 264–272. [https://doi.org/10.14411/fp.2013.030](https://doi.org/10.14411/fp.2013.030) *Laboratory procedure, spiking design and the data behind the built-in profiles.*
@@ -1426,7 +1426,7 @@ McMaster; faecal egg count; eggs per gram; limit of detection; veterinary parasi
 
 ## 10. Changelog of the protocol
 
-- **Version 1.0 (2026-11-30), for mcmaster-epg 1.1.0**: First version, written for mcmaster-epg 1.1.0.
+- **Version 1.0 (2026-11-30), for mcmaster-epg 1.1.1**: First version, written for mcmaster-epg 1.1.1.
 
 ## Appendix. Sources of the stated values
 

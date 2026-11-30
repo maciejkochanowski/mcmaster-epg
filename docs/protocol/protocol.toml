@@ -24,7 +24,7 @@
 title = "Statistical analysis of McMaster faecal egg counts with mcmaster-epg: exact confidence limits, correction for egg loss, detection limits and herd-level estimation"
 short_title = "McMaster egg count statistics with mcmaster-epg"
 version_protocol = "1.0"
-tool_version = "1.1.0"
+tool_version = "1.1.1"
 date = "2026-11-30"
 licence_content = "CC BY 4.0"
 licence_software = "MIT"
@@ -421,7 +421,7 @@ spec = "Faeces free of eggs spiked with known numbers of eggs, in the design of 
 source = "Kochanowski et al. 2013, Materials and Methods"
 
 [[materials.software]]
-item = "mcmaster-epg 1.1.0"
+item = "mcmaster-epg 1.1.1"
 spec = "Python package with the command `mcmaster-epg` and the Python library `mcmaster_epg`. Install with `pip install mcmaster-epg`. MIT licence; concept DOI 10.5281/zenodo.24662026."
 link = "https://pypi.org/project/mcmaster-epg/"
 
@@ -478,7 +478,7 @@ text = "Built in only if the method equals the procedure of the reference study 
 
 [[before_start.items]]
 title = "Install or open the software"
-text = "Install with `pip install mcmaster-epg` and check the version with `python -c \"import mcmaster_epg; print(mcmaster_epg.__version__)\"`, which should print `1.1.0` (software in {{tabref:software}}). Alternatively open the browser application and wait until its buttons read *Calculate*."
+text = "Install with `pip install mcmaster-epg` and check the version with `python -c \"import mcmaster_epg; print(mcmaster_epg.__version__)\"`, which should print `1.1.1` (software in {{tabref:software}}). Alternatively open the browser application and wait until its buttons read *Calculate*."
 
 [[before_start.items]]
 title = "Prepare the input table"
@@ -1107,7 +1107,7 @@ purpose = "Give credit and make the analysis traceable from the bench to the rep
 action = """
 Cite the laboratory protocol P1 {{ref:p1}}, the software {{ref:software}}, the method paper {{ref:kochanowski2013}} and this protocol.
 
-**Software.** Kochanowski M, Dąbrowska J. mcmaster-epg, version 1.1.0. Zenodo; 2026. [https://doi.org/10.5281/zenodo.24662026](https://doi.org/10.5281/zenodo.24662026) (concept DOI; resolves to the latest version).
+**Software.** Kochanowski M, Dąbrowska J. mcmaster-epg, version 1.1.1. Zenodo; 2026. [https://doi.org/10.5281/zenodo.24662026](https://doi.org/10.5281/zenodo.24662026) (concept DOI; resolves to the latest version).
 
 **Method.** Kochanowski M, Dąbrowska J, Karamon J, Cencek T, Osiński Z. Analysis of the accuracy and precision of the McMaster method in detection of the eggs of *Toxocara* and *Trichuris* species (Nematoda) in dog faeces. Folia Parasitologica 2013; 60(3): 264–272. [https://doi.org/10.14411/fp.2013.030](https://doi.org/10.14411/fp.2013.030)
 
@@ -1325,7 +1325,7 @@ why = "Laboratory procedure, spiking design and the data behind the built-in pro
 
 [[reference]]
 key = "software"
-text = "Kochanowski M, Dąbrowska J (2026). mcmaster-epg, version 1.1.0. Zenodo (concept DOI; resolves to the latest version)."
+text = "Kochanowski M, Dąbrowska J (2026). mcmaster-epg, version 1.1.1. Zenodo (concept DOI; resolves to the latest version)."
 doi = "10.5281/zenodo.24662026"
 why = "The software of this protocol."
 
@@ -1443,8 +1443,8 @@ alt = "Stacked shares of the three stages and of negative results against EPG, w
 [[changelog]]
 version = "1.0"
 date = "2026-11-30"
-tool_version = "1.1.0"
-text = "First version, written for mcmaster-epg 1.1.0."
+tool_version = "1.1.1"
+text = "First version, written for mcmaster-epg 1.1.1."
 
 # ---------------------------------------------------------------- registers
 # Entries added to the registers of tools/registers.py: { value, source } and

@@ -19,7 +19,7 @@ from .protocol import (RecordCandidate, RecordCheck, SequentialProtocol, Sequent
                        reconstruct_record, record_likelihood, recorded_epg_bias,
                        sequential_epg, stage_detection, stage_probabilities)
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 
 __all__ = [
     # simple calculator
