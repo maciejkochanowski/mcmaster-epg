@@ -314,6 +314,7 @@ graph TD
         CNT["counts"]
         PRF["profile"]
         VD["validation_data"]
+        FAC["factors"]
     end
 
     SB --> CH
@@ -331,6 +332,7 @@ graph TD
     CH --> CNT
     PE --> PRO
     PE --> CNT
+    PE --> FAC
     IV --> PRO
     CH --> R1["chain report"]
     PE --> R2["p report"]
@@ -350,10 +352,10 @@ graph TD
 | --- | --- | --- | --- |
 | `validation/protocol_study_common.py` | Shared building blocks (not a script): the truths of the studies; simulation of field records and of a spiking study in the 2013 design (8 levels x 20, grids on the same fillings as the chamber or on their own); the fit of a simulated study as the built-in profiles are fitted, and its profiles with bootstrap percentile ranges; exact enumeration of the records (`scipy.stats` only, independent of the package); three interval constructions for a record: E (the package's estimate-ordered construction with the tail and rectangle levels as arguments), W (Wilks profile likelihood) and LR (likelihood-ratio ordered, on a log grid of 3500 points up to 60000 EPG, censored limits flagged); the exact coverage of an interval table; report helpers | `SequentialProtocol`; private helpers of `protocol` (`_point_theta`, `_corner_thetas`, `_mle`, `_hull`, `_negative_upper`, `_P_CAP`), so that E is the package's own construction; `counts.fit_count_model`, `K_POISSON`; `profile.MethodProfile`; `validation_data.LEVELS`, `N_REPLICATES` | yes |
 | `validation/run_protocol_chain_validation.py` | S1: per simulated study, fit the three profiles (1000 bootstrap refits each), build the protocol with the derived p, and compute exact and Monte Carlo coverage and width of the current interval (E0) and of the study-only options E2 to E5, W0 and W3 at six true EPG values; decision rule fixed before the run; criteria CH1 to CH8 | `SequentialProtocol`, `sequential_epg` (equality check CH1), `protocol` helpers, `counts.bootstrap_count_model`, `validation_data` | yes |
-| `validation/run_protocol_p_validation.py` | S2: p from the recovery ratio (paired bootstrap, the package's `p_range`, independent bootstraps), from the grid positives among the chamber-positive fillings (conditional likelihood, bootstrap with the chamber refitted) and a marginal composite for comparison; literature estimates; recommendation rule; calibration of the bootstrap intervals; exact coverage of three analyses over the true p; criteria P1 to P8 | `SequentialProtocol` (`p`, `p_range`), `protocol._point_theta`, `_corner_thetas`, `counts.bootstrap_count_model`, `fitted_counts`, `validation_data.positives`; from `validation/literature/`: `fit_summary.fit`, `fit_summary.bootstrap`, `run_literature_validation.designs` | yes |
+| `validation/run_protocol_p_validation.py` | S2: p from the recovery ratio (paired bootstrap, the package's `p_range`, independent bootstraps), from the grid positives among the chamber-positive fillings (conditional likelihood, bootstrap with the chamber refitted) and a marginal composite for comparison; literature estimates; recommendation rule; calibration of the bootstrap intervals; exact coverage of three analyses over the true p; criteria P1 to P8 | `SequentialProtocol` (`p`, `p_range`), `protocol._point_theta`, `_corner_thetas`, `counts.bootstrap_count_model`, `fitted_counts`, `validation_data.positives`; `factors.NOMINAL_COUNTED_ML`, `CHAMBER_ML`, `RAYNAUD_FACTORS` (the reference values of p, 0.3 from the nominal factors and 0.2 from the volumes); from `validation/literature/`: `fit_summary.fit`, `fit_summary.bootstrap`, `run_literature_validation.designs` | yes |
 | `validation/run_protocol_interval_comparison.py` | S3: E, W, LR and the calibrated Ec, Wc, Lc (one constant each, by bisection) without ranges (five protocols, 128 true EPG values) and with the built-in ranges (four protocols, point and four corner truths, 48 values); coverage by stage, width, Monte Carlo check; criteria I1 to I9 | `sequential_epg` (equality check I1), `protocol._point_theta`, `_corner_thetas`, `_mle` | yes |
-| `validation/PROTOCOL_CHAIN_REPORT.md`, `PROTOCOL_P_REPORT.md`, `PROTOCOL_INTERVALS_REPORT.md` | Reports of Helios runs with `SIM_SCALE=4` (jobs 27075966 and 27082954), copied unchanged | generated | yes |
-| `validation/helios.sbatch` | Cases `chain`, `pest`, `intervals` (chain in a job of its own) | | cases added |
+| `validation/PROTOCOL_CHAIN_REPORT.md`, `PROTOCOL_P_REPORT.md`, `PROTOCOL_INTERVALS_REPORT.md` | Reports of Helios runs with `SIM_SCALE=4` (chain job 27075966, p job 27084371, intervals job 27082954), copied unchanged | generated | yes |
+| `validation/helios.sbatch` | Cases `chain`, `pest`, `intervals` (chain in a job of its own; observed run times in the comments) | | cases added |
 
 The harness depends on private helpers of `protocol.py`. Their use is checked,
 not assumed: CH1 (S1) and I1 (S3) require the harness interval E at the

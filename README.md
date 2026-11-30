@@ -679,9 +679,11 @@ The share p of the chamber's eggs in the two grids
 
   For *T. canis* the derived p lies below the interval from the grid
   positives (0.3324 to 0.5032), so the midpoint of the two is recommended;
-  elsewhere the derived p is. The reference implied by the nominal factors
-  (15/50) is 0.3; the geometric (volume) reference, 0.30 ml of grids in a
-  1.5 ml chamber with the eggs spread evenly, is 0.2, below every range;
+  elsewhere the derived p is. Two reference values, computed from the
+  constants in `mcmaster_epg.factors`: nominal factors 15/50, 0.3 (the
+  factor 15 implies 1.0 ml counted, the two grids 0.30 ml); geometric
+  (volume), two grids 0.30 ml in a chamber of 1.5 ml with the eggs spread
+  evenly, 0.2, below every range;
 - the bootstrap intervals of p contain the true value in 0.9000 to 0.9625 of
   simulated studies (nominal 0.95);
 - with the parameter ranges of the built-in profiles and conf 0.95, the
@@ -729,8 +731,8 @@ lowest coverage is 0.95):
 `python validation/run_protocol_interval_comparison.py` write the three
 reports (default `SIM_SCALE=1`). On a cluster
 `sbatch --export=ALL,VALIDATIONS=chain validation/helios.sbatch` runs the
-chain study in a job of its own (about 17 minutes on 192 cores) and
-`VALIDATIONS="pest intervals"` the other two together (about 80 seconds); the
+chain study in a job of its own (16 min 43 s on 192 cores) and
+`VALIDATIONS="pest intervals"` the other two together (1 min 19 s); the
 reports in `validation/` come from such runs with `SIM_SCALE=4`. Quick checks
 on eight cores: `SIM_SCALE=0.02 CHAIN_CONFS=0.95 CHAIN_N_BOOT=40` for the
 chain (about four minutes), `SIM_SCALE=0.05` for p and
