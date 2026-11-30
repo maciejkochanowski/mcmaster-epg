@@ -549,13 +549,17 @@ def lr_entry(theta, targets, grid):
 
 
 def lr_from_entry(entry, grid, mass, allow_absent=False):
-    """(lower, upper) arrays of the targets for the mass: the smallest and the
-    largest accepted grid value (lower 0 when accepted at the first grid
-    point). A target that is enumerated (probability >= 1e-12) at some grid
-    value but accepted at none raises ValueError. A target enumerated at no
-    grid value raises too, unless `allow_absent`: then its acceptance set at
-    this parameter set is empty and its limits are nan (used for the corners
-    of a rectangle, whose targets come from other parameter sets)."""
+    """(lower, upper) arrays of the targets for the mass: the hull of the
+    accepted grid points extended to the neighbouring grid points. With
+    i_first and i_last the smallest and largest grid index at which a target
+    is accepted, lower = 0 if i_first = 0 else grid[i_first - 1], and
+    upper = grid[min(i_last + 1, n - 1)]; so for a true lam between two grid
+    points every record accepted at either of them covers lam. A target that
+    is enumerated (probability >= 1e-12) at some grid value but accepted at
+    none raises ValueError. A target enumerated at no grid value raises too,
+    unless `allow_absent`: then its acceptance set at this parameter set is
+    empty and its limits are nan (used for the corners of a rectangle, whose
+    targets come from other parameter sets)."""
     acc = entry < mass - LR_TOL
     any_acc = acc.any(axis=0)
     present = np.isfinite(entry).any(axis=0)
@@ -564,10 +568,11 @@ def lr_from_entry(entry, grid, mass, allow_absent=False):
                          "accepted at no grid point")
     if not allow_absent and not np.all(any_acc):
         raise ValueError(f"{int((~any_acc).sum())} target records accepted at no grid point")
+    n = acc.shape[0]
     first = np.argmax(acc, axis=0)
-    last = acc.shape[0] - 1 - np.argmax(acc[::-1], axis=0)
-    lower = np.where(first == 0, 0.0, grid[first])
-    upper = grid[last].astype(float)
+    last = n - 1 - np.argmax(acc[::-1], axis=0)
+    lower = np.where(first == 0, 0.0, grid[np.maximum(first - 1, 0)])
+    upper = grid[np.minimum(last + 1, n - 1)].astype(float)
     lower = np.where(any_acc, lower, np.nan)
     upper = np.where(any_acc, upper, np.nan)
     return lower, upper
@@ -575,7 +580,8 @@ def lr_from_entry(entry, grid, mass, allow_absent=False):
 
 def lr_intervals(theta, mass, records, step):
     """Likelihood-ratio ordered exact intervals (Feldman-Cousins ordering) of
-    `records` at one parameter set: {(stage, count): (lower, upper)}."""
+    `records` at one parameter set: {(stage, count): (lower, upper)}, the
+    limits extended to the neighbouring grid points (`lr_from_entry`)."""
     targets = sorted(set(records))
     grid = lr_grid(step)
     lower, upper = lr_from_entry(lr_entry(theta, targets, grid), grid, mass)

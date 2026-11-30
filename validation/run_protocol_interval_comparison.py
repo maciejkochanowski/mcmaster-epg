@@ -471,8 +471,8 @@ def main():
                            "over the evaluation grid, every protocol and conf"),
         "I3": cm.Criterion("I3", "Method E with ranges at the corner truths: coverage + omitted mass "
                            ">= (1 + conf)/2 - 1e-9"),
-        "I4": cm.Criterion("I4", "Method LR without ranges, conf 0.90, 0.95, 0.975: coverage + omitted "
-                           "mass >= conf - 0.005 (grid resolution)"),
+        "I4": cm.Criterion("I4", "Method LR without ranges (extended limits), conf 0.90, 0.95, 0.975: "
+                           "exact coverage + omitted mass over the evaluation grid >= conf - 0.002"),
         "I5": cm.Criterion("I5", "Calibrated Ec, Wc, Lc (without ranges) and Ec, Wc (with ranges): "
                            "attained minimum coverage + omitted mass >= 0.95 - 1e-9; bisection "
                            "interval at exit shorter than 1e-3 of the constant range"),
@@ -499,7 +499,7 @@ def main():
             ev = res[(pid, False, "LR", conf)]
             co = ev["marg"][0] + ev["om"][0]
             for lj in range(len(LAM_EVAL)):
-                crit["I4"].margin(co[lj] - (conf - 0.005),
+                crit["I4"].margin(co[lj] - (conf - 0.002),
                                   f"{pname(pid)}, conf {cm.conf_label(conf)}, lam {LAM_EVAL[lj]:g}")
             del li
     for pid in RANGED:
@@ -624,11 +624,6 @@ def main():
             w(f"| {pname(pid)} | {m} | {num.sig(const, 6)} | {num.fix(marg.min())} | {num.fix(marg.mean())} | "
               f"{' | '.join(widths_at(ev, LAM_EVAL))} | {num.fix(ratio, 3)} |")
     w()
-    for c in cals:
-        if not c["moved"]:
-            w(f"- {c['name']}, {pname(c['pid'])}{', ranges' if c['ranged'] else ''}: every midpoint was "
-              "infeasible; the constant is the end of the bracket.")
-    w()
 
     w("## 4. Known parameters: levels 0.90 and 0.975")
     for conf in (0.90, 0.975):
@@ -738,11 +733,15 @@ def main():
       f"(guard activations: W {w_guard}, LR {lr_guard}).")
     w(f"- LR: at every grid value lam the records with probability >= {EPS:g} are ordered by "
       "R = P_lam(r) / P_est(r) (est(r) the MLE of the record; ties by stage, then count) and the "
-      "shortest prefix whose cumulative probability reaches the mass is accepted; the interval of a "
-      "record is the smallest to the largest accepted grid value (0 when accepted at the first). Grid: "
-      f"exp(arange(log 0.05, log 6000, {LR_STEP:g})), {grid.size} points; the intervals are exact at the "
-      "grid points only, between them the coverage can be slightly lower (criterion I4 allows 0.005). "
-      "With ranges the records of all five truths are the targets at every corner; a record whose "
+      "shortest prefix whose cumulative probability reaches the mass is accepted. Grid: "
+      f"exp(arange(log 0.05, log 6000, {LR_STEP:g})), {grid.size} points. The LR limits are points of "
+      f"this log grid with step {LR_STEP:g}: the hull of the accepted grid points extended by one grid "
+      "point on each side (lower limit 0 when the record is accepted at the first grid point), so that "
+      "every record accepted at one of the two grid points around a true lam covers it; the LR intervals "
+      "are therefore slightly conservative between grid points, and about 0.4 % wider than the plain "
+      "hull at step 0.004 (about 2.5 % at step 0.02). "
+      "With ranges the extension is applied at each corner before the envelope; the records of all "
+      "five truths are the targets at every corner, and a record whose "
       f"probability is below {EPS:g} at every grid value under a corner's parameters is never accepted "
       "there and contributes no limits from that corner (an enumerated record that is never accepted "
       f"would be an error); such (corner, record) pairs: {lr_absent}.")
@@ -752,6 +751,11 @@ def main():
       f"{N_ITER} iterations; the constant is the last feasible end); \"equal worst-case coverage\" means that each calibrated "
       "method just reaches a minimum exact coverage of 0.95 over the evaluation grid (with ranges also "
       "over the point and the four corner truths), so their widths are compared at the same worst case.")
+    for c in cals:
+        if not c["moved"]:
+            state = "feasible" if c["ev"]["feasible"] else "not feasible (check I5 fails)"
+            w(f"- {c['name']}, {pname(c['pid'])}{', ranges' if c['ranged'] else ''}: the feasible end of "
+              f"the bracket never moved; evaluated at exit: {state}.")
     w(f"- Evaluation grid without ranges: {len(LAM_EVAL)} values (geomspace(2, 800, {N_EVAL}) rounded to 6 "
       f"decimals, with the report lam); with ranges {len(LAM_EVAL_R)} values (geomspace(2, 800, 41) with "
       "the report lam).")
