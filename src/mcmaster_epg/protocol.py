@@ -63,13 +63,20 @@ from functools import lru_cache
 import itertools
 import math
 import numbers
+from collections.abc import Sequence
 
 import numpy as np
+from numpy.typing import ArrayLike
 from scipy.optimize import brentq
 from scipy.special import betainc, pdtr, pdtrc
 from scipy.stats import nbinom, poisson
 
 from .profile import MethodProfile, builtin_profile
+
+#: a stage designation: 1, 2, 3, 0, a label or "negative"
+StageLike = int | str
+#: float for scalar input, 1-D array for array input
+FloatOrArray = float | np.ndarray
 
 __all__ = [
     "AMBIGUITY_WEIGHT", "DEFAULT_ALPHA", "DEFAULT_STAGES", "RecordCandidate", "RecordCheck",
@@ -145,8 +152,9 @@ class SequentialProtocol:
     `has_ranges`.
     """
 
-    def __init__(self, stages=DEFAULT_STAGES, p: float | None = None, *,
-                 species: str | None = None, matrix: str = "dog"):
+    def __init__(self, stages: Sequence[str | MethodProfile] = DEFAULT_STAGES,
+                 p: float | None = None, *,
+                 species: str | None = None, matrix: str = "dog") -> None:
         if isinstance(stages, (str, bytes)):
             raise TypeError("stages must be a sequence of three variant names or profiles")
         try:
@@ -194,16 +202,16 @@ class SequentialProtocol:
     def _key(self):
         return self.profiles, self.p_given
 
-    def __eq__(self, other):
+    def __eq__(self, other: object) -> bool:
         if not isinstance(other, SequentialProtocol):
             return NotImplemented
         return self._key() == other._key()
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         return hash((tuple((q.factor, q.recovery, q.k, q.percentiles, q.recovery_q, q.k_q)
                            for q in self.profiles), self.p_given))
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"SequentialProtocol(stages={self.labels!r}, p={self.p_given!r})"
 
     # ------------------------------------------------------------ properties
@@ -212,7 +220,7 @@ class SequentialProtocol:
         """True when at least one profile carries parameter percentiles."""
         return any(q.has_ranges for q in self.profiles)
 
-    def p_range(self, level: float) -> tuple:
+    def p_range(self, level: float) -> tuple[float, float]:
         """(p_lo, p_hi) at the percentile level `level`. For a derived p,
         p_lo = (f2/f1) rG_lo / rC_hi and p_hi = (f2/f1) rG_hi / rC_lo (capped
         below 1); an explicit p, or a protocol without ranges, gives (p, p)."""
@@ -241,7 +249,7 @@ class SequentialProtocol:
                 for prof in self.profiles if prof.has_ranges]
         return sorted(set.intersection(*sets)) if sets else []
 
-    def stage_number(self, stage, allow_unknown: bool = False):
+    def stage_number(self, stage: StageLike | None, allow_unknown: bool = False) -> int | None:
         """Stage designation as a number: 0 (negative), 1, 2 or 3.
 
         Accepts the integers 1, 2, 3 (numpy integers allowed, bool rejected),
@@ -469,7 +477,10 @@ class SequentialResult:
     count x nominal factor of the stage (0 for a negative record); `epg` is
     the point estimate; `p` the point value of p that was used;
     `parameter_uncertainty` is True when profile percentile ranges entered
-    the interval.
+    the interval. The limits satisfy ci_low <= epg <= ci_high; for implausible
+    stage 2 or 3 records the interval is widened so that it contains the point
+    estimate and can then be wider (more conservative) than the exact
+    stagewise inversion.
     """
     stage: int
     label: str
@@ -484,7 +495,7 @@ class SequentialResult:
     method: str = _METHOD
 
 
-def sequential_epg(stage, count, protocol: SequentialProtocol,
+def sequential_epg(stage: StageLike, count: int, protocol: SequentialProtocol,
                    conf: float = 0.95) -> SequentialResult:
     """EPG estimate and exact confidence interval of one sample from its record.
 
@@ -524,7 +535,14 @@ def sequential_epg(stage, count, protocol: SequentialProtocol,
     then at least conf when the true parameters lie in the percentile
     rectangle (approximate for several parameters, as in the rest of the
     package). The negative interval is [0, upper], the upper limit solving
-    P(C=0) P(S=0) = tail. The estimate always lies inside the interval.
+    P(C=0) P(S=0) = tail.
+
+    The estimate always lies inside the interval (ci_low <= epg <= ci_high).
+    For implausible stage 2 or 3 records (the ones `check_record` flags, for
+    example many eggs in the chamber with empty grids) the exact stagewise
+    inversion can fall entirely on one side of the point estimate; the
+    interval is then widened until it contains the estimate, so it can be
+    wider than the exact inversion (conservative).
     """
     _check_protocol(protocol)
     conf = _check_conf(conf)
@@ -538,7 +556,8 @@ def sequential_epg(stage, count, protocol: SequentialProtocol,
 
 
 # ---------------------------------------------------------------- detection limits
-def protocol_lod(protocol: SequentialProtocol, conf: float = 0.95) -> dict:
+def protocol_lod(protocol: SequentialProtocol,
+                 conf: float = 0.95) -> dict[str, tuple[float, float, float]]:
     """LOD50 and LOD95 of the whole protocol.
 
     The EPG at which the record is positive with probability q (0.5, 0.95):
@@ -612,7 +631,8 @@ def _log_zeros(epg, protocol):
     return _log_pgf0(m_c, k_c, p), _log_pgf0(m_c, k_c, 1.0), _log_pgf0(m_s, k_s, 1.0)
 
 
-def stage_probabilities(epg, protocol: SequentialProtocol) -> dict:
+def stage_probabilities(epg: ArrayLike,
+                        protocol: SequentialProtocol) -> dict[str, FloatOrArray]:
     """Probability of each outcome at true EPG `epg` (scalar or 1-D array).
 
     Keys "stage_1", "stage_2", "stage_3" and "negative" (the record stops at
@@ -631,7 +651,7 @@ def stage_probabilities(epg, protocol: SequentialProtocol) -> dict:
     return {key: _out(v, scalar) for key, v in values.items()}
 
 
-def protocol_detection(epg, protocol: SequentialProtocol):
+def protocol_detection(epg: ArrayLike, protocol: SequentialProtocol) -> FloatOrArray:
     """Probability that the record is positive, 1 - P(C=0) P(S=0).
 
     The grids are part of the chamber, so the result does not depend on p.
@@ -642,7 +662,8 @@ def protocol_detection(epg, protocol: SequentialProtocol):
     return _out(-np.expm1(lc0 + ls0), scalar)
 
 
-def stage_detection(epg, protocol: SequentialProtocol) -> dict:
+def stage_detection(epg: ArrayLike,
+                    protocol: SequentialProtocol) -> dict[str, FloatOrArray]:
     """Stand-alone detection of each stage, P(count >= 1) of its own profile,
     keyed by `protocol.labels` (equals `MethodProfile.tail(1, epg)`).
 
@@ -658,7 +679,7 @@ def stage_detection(epg, protocol: SequentialProtocol) -> dict:
     return out
 
 
-def expected_recorded_epg(epg, protocol: SequentialProtocol):
+def expected_recorded_epg(epg: ArrayLike, protocol: SequentialProtocol) -> FloatOrArray:
     """Expectation of the stored value `count x factor` (negative = 0) at true
     EPG `epg`.
 
@@ -678,7 +699,7 @@ def expected_recorded_epg(epg, protocol: SequentialProtocol):
     return _out(value, scalar)
 
 
-def recorded_epg_bias(epg, protocol: SequentialProtocol):
+def recorded_epg_bias(epg: ArrayLike, protocol: SequentialProtocol) -> FloatOrArray:
     """Relative bias of the stored value, E[count x factor] / epg - 1.
     Every `epg` must be positive."""
     _check_protocol(protocol)
@@ -712,7 +733,8 @@ def _log_likelihood(stage, count, lam, protocol):
         return logpmf(count, p * m_c, k_c)
 
 
-def record_likelihood(stage, count, epg, protocol: SequentialProtocol):
+def record_likelihood(stage: StageLike, count: int, epg: ArrayLike,
+                      protocol: SequentialProtocol) -> FloatOrArray:
     """Likelihood of a record at true EPG `epg` (scalar or 1-D array), with the
     point parameters: P(G=g) for (1, g), P(C=c)(1-p)^c for (2, c),
     P(C=0)P(S=s) for (3, s) and P(C=0)P(S=0) for a negative record (stage 0, or
@@ -753,9 +775,9 @@ class RecordCheck:
     first three is set."""
     value: float
     stage_given: int | None
-    candidates: tuple
+    candidates: tuple[RecordCandidate, ...]
     best: RecordCandidate | None
-    flags: tuple
+    flags: tuple[str, ...]
     alpha: float
     p: float
 
@@ -785,8 +807,8 @@ def _candidate(protocol, stage, count):
                            p_grids_zero=grids)
 
 
-def check_record(value, protocol: SequentialProtocol, stage=None,
-                 alpha: float = DEFAULT_ALPHA) -> RecordCheck:
+def check_record(value: float, protocol: SequentialProtocol,
+                 stage: StageLike | None = None, alpha: float = DEFAULT_ALPHA) -> RecordCheck:
     """Consistency check of a recorded value `count x factor`.
 
     Lists the readings (stage, count) that can produce `value`, weighs them by
@@ -850,7 +872,7 @@ def check_record(value, protocol: SequentialProtocol, stage=None,
                        flags=tuple(flags), alpha=float(alpha), p=protocol.p)
 
 
-def reconstruct_record(value, protocol: SequentialProtocol) -> RecordCandidate | None:
+def reconstruct_record(value: float, protocol: SequentialProtocol) -> RecordCandidate | None:
     """Most likely (stage, count) behind a recorded value, or None when the
     value is no multiple of any stage factor; `check_record(value,
     protocol).best`. Ambiguous values (150 = 3 x 50 = 10 x 15) are resolved by

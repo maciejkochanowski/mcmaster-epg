@@ -1,15 +1,16 @@
 import math
+from fractions import Fraction
 
 import numpy as np
 import pytest
-from scipy.optimize import minimize_scalar
+from scipy.optimize import brentq, minimize_scalar
 from scipy.stats import binom, nbinom, poisson
 
 from mcmaster_epg import (SequentialProtocol, check_record, expected_recorded_epg,
                           negative_binomial_interval, protocol_detection, protocol_lod,
                           reconstruct_record, record_likelihood, recorded_epg_bias,
                           sequential_epg, stage_detection, stage_probabilities)
-from mcmaster_epg.profile import builtin_profile, manual_profile, model_lod, nominal_profile
+from mcmaster_epg.profile import manual_profile, model_lod, nominal_profile
 from mcmaster_epg.protocol import AMBIGUITY_WEIGHT, DEFAULT_ALPHA, _limits
 
 NOMINAL = SequentialProtocol()
@@ -617,3 +618,184 @@ def test_check_record_stage_validation():
         check_record(150, PIG, stage=7)
     with pytest.raises(TypeError):
         check_record(150, "protocol")
+
+
+# ------------------------------------------------------------------ round trip of reconstruction
+ODD = SequentialProtocol((manual_profile(40, 0.8), manual_profile(12, 0.5),
+                          manual_profile(7, 0.4)))          # factors 40, 12, 7
+
+
+def _unambiguous_records(protocol):
+    """(stage, count) pairs whose value count x factor no other stage can produce."""
+    out = []
+    for j in (1, 2, 3):
+        others = [f for i, f in enumerate(protocol.factors, start=1) if i != j]
+        for n in range(1, 9):
+            value = n * protocol.factors[j - 1]
+            if all(abs(value / f - round(value / f)) > 1e-9 for f in others):
+                out.append((j, n))
+    return out
+
+
+@pytest.mark.parametrize("protocol", PROTOCOLS + [ODD])
+def test_reconstruct_round_trip(protocol):
+    records = _unambiguous_records(protocol)
+    assert {j for j, _ in records} == {1, 2, 3}
+    for stage, count in records:
+        value = count * protocol.factors[stage - 1]
+        assert len(check_record(value, protocol).candidates) == 1
+        best = reconstruct_record(value, protocol)
+        assert (best.stage, best.count) == (stage, count)
+        assert best.count * best.factor == pytest.approx(value)
+        assert best.weight == pytest.approx(1.0)
+        assert best.label == protocol.stage_label(stage)
+        assert best.epg_hat == pytest.approx(sequential_epg(stage, count, protocol).epg)
+
+
+@pytest.mark.parametrize("protocol", [NOMINAL, PIG])
+def test_stage_given_resolves_ambiguous_value(protocol):
+    # 150 = 3 x 50 = 10 x 15: giving the stage selects the reading
+    for stage, count in ((1, 3), (2, 10)):
+        check = check_record(150, protocol, stage=stage)
+        assert [(c.stage, c.count) for c in check.candidates] == [(stage, count)]
+        assert check.best.count * check.best.factor == 150.0
+    assert reconstruct_record(0, protocol).stage == 0
+
+
+# ------------------------------------------------------------------ numeric input forms
+@pytest.mark.parametrize("value", [105, 105.0, np.int32(105), np.int64(105),
+                                   np.float32(105), np.float64(105), Fraction(105, 1)])
+def test_check_record_accepts_numeric_forms(value):
+    check = check_record(value, NOMINAL)
+    assert isinstance(check.value, float) and check.value == 105.0
+    assert sorted((c.stage, c.count) for c in check.candidates) == [(2, 7), (3, 15)]
+    assert reconstruct_record(value, NOMINAL).stage in (2, 3)
+
+
+@pytest.mark.parametrize("value", [0, 0.0, np.int64(0), np.float64(0.0), Fraction(0)])
+def test_check_record_accepts_zero_forms(value):
+    best = check_record(value, NOMINAL).best
+    assert (best.stage, best.count) == (0, 0)
+
+
+def test_check_record_multiple_tolerance():
+    # rounding noise within 1e-9 (relative) is accepted, larger deviations are not
+    noisy = check_record(15 * (1 + 1e-10), NOMINAL)
+    assert [(c.stage, c.count) for c in noisy.candidates] == [(2, 1)]
+    best = reconstruct_record(0.1 * 150, NOMINAL)               # 15.000000000000002
+    assert (best.stage, best.count) == (2, 1)
+    off = check_record(15 * (1 + 1e-6), NOMINAL)
+    assert off.best is None and off.flags == ("not_a_multiple",)
+
+
+# ------------------------------------------------------------------ levels and explicit p with ranges
+def _nb_tail(kind, x, mean, k):
+    """P(X <= x) ('cdf') or P(X >= x) ('sf') of a negative binomial (Poisson for k = inf)."""
+    if kind == "cdf":
+        return poisson.cdf(x, mean) if math.isinf(k) else nbinom.cdf(x, k, k / (k + mean))
+    return poisson.sf(x - 1, mean) if math.isinf(k) else nbinom.sf(x - 1, k, k / (k + mean))
+
+
+def _stage_tails(stage, count, lam, r_c, k_c, p, f2):
+    """(P(R >= r), P(R <= r)) of a stage 1 or 2 record at one parameter set."""
+    m_c = r_c * lam / f2
+    if stage == 1:
+        return _nb_tail("sf", count, p * m_c, k_c), _nb_tail("cdf", count, p * m_c, k_c)
+    n = np.arange(count + 1)
+    z = np.cumsum(_pmf(n, m_c, k_c) * (1 - p) ** n)             # Z(0), ..., Z(count)
+    return 1.0 - z[count - 1], z[count]
+
+
+def _corner_interval(protocol, stage, count, conf, p_fixed=None):
+    """Interval by brute force: tails alpha/4 at the corners of level 1 - alpha/2."""
+    alpha = 1 - conf
+    level = 1 - alpha / 2
+    tail = alpha / 4
+    (rc_lo, rc_hi), (kc_lo, kc_hi) = protocol.profiles[1].ranges(level)
+    (rg_lo, rg_hi), _ = protocol.profiles[0].ranges(level)
+    f1, f2 = protocol.factors[0], protocol.factors[1]
+    if p_fixed is None:
+        p_values = ((f2 / f1) * rg_lo / rc_hi, (f2 / f1) * rg_hi / rc_lo)
+    else:
+        p_values = (p_fixed,)
+    lows, highs = [], []
+    for r in (rc_lo, rc_hi):
+        for k in (kc_lo, kc_hi):
+            for p in p_values:
+                def upper(x):
+                    return _stage_tails(stage, count, math.exp(x), r, k, p, f2)[0] - tail
+
+                def lower(x):
+                    return _stage_tails(stage, count, math.exp(x), r, k, p, f2)[1] - tail
+                lows.append(math.exp(brentq(upper, -20, 20, xtol=1e-12)))
+                highs.append(math.exp(brentq(lower, -20, 20, xtol=1e-12)))
+    return min(lows), max(highs)
+
+
+@pytest.mark.parametrize("conf", [0.90, 0.975])
+@pytest.mark.parametrize("stage, count", [(1, 4), (2, 5)])
+def test_interval_with_ranges_at_other_levels(conf, stage, count):
+    low, high = _corner_interval(TOXOCARA, stage, count, conf)
+    result = sequential_epg(stage, count, TOXOCARA, conf)
+    assert result.conf == conf and result.parameter_uncertainty
+    assert result.ci_low == pytest.approx(low, rel=1e-6)
+    assert result.ci_high == pytest.approx(high, rel=1e-6)
+    assert result.ci_low <= result.epg <= result.ci_high
+
+
+def test_interval_widens_with_the_level_when_ranges_are_used():
+    limits = [sequential_epg(2, 5, TOXOCARA, conf) for conf in (0.90, 0.95, 0.975)]
+    assert limits[0].ci_low > limits[1].ci_low > limits[2].ci_low
+    assert limits[0].ci_high < limits[1].ci_high < limits[2].ci_high
+    with pytest.raises(ValueError, match="supported"):
+        sequential_epg(2, 5, TOXOCARA, conf=0.99)
+
+
+@pytest.mark.parametrize("protocol", [TOXOCARA, PIG])
+@pytest.mark.parametrize("stage, count", [(1, 4), (2, 6)])
+def test_explicit_p_with_ranges_stays_fixed_in_the_interval(protocol, stage, count):
+    p = 0.3
+    fixed = SequentialProtocol(protocol.profiles, p=p)
+    assert fixed.has_ranges and fixed.p == p and fixed.p_range(0.975) == (p, p)
+    low, high = _corner_interval(fixed, stage, count, 0.95, p_fixed=p)
+    result = sequential_epg(stage, count, fixed, 0.95)
+    assert result.p == p
+    assert result.ci_low == pytest.approx(low, rel=1e-6)
+    assert result.ci_high == pytest.approx(high, rel=1e-6)
+
+
+# ------------------------------------------------------------------ explicit p, built-in profiles
+@pytest.mark.parametrize("p", [0.2, 0.3, 0.5])
+@pytest.mark.parametrize("protocol", [TOXOCARA, PIG])
+def test_explicit_p_changes_stage1_only(protocol, p):
+    explicit = SequentialProtocol(protocol.profiles, p=p)
+    r_c = protocol.profiles[1].recovery
+    k_c = protocol.profiles[1].k
+    assert explicit.p_source == "given" and explicit.p == p
+    assert explicit.profiles == protocol.profiles and explicit != protocol
+    # stage 1 estimate f2 g / (p rC); stages 2 and 3 do not depend on p
+    assert sequential_epg(1, 4, explicit).epg == pytest.approx(15 * 4 / (p * r_c))
+    for stage in (2, 3):
+        assert sequential_epg(stage, 4, explicit).epg == pytest.approx(
+            sequential_epg(stage, 4, protocol).epg)
+    # likelihoods: grid record has mean p mC, chamber record carries (1 - p)^c
+    lam, g, c = 300.0, 5, 7
+    m_c = r_c * lam / 15
+    assert float(record_likelihood(1, g, lam, explicit)) == pytest.approx(
+        _pmf(g, p * m_c, k_c))
+    assert float(record_likelihood(2, c, lam, explicit)) == pytest.approx(
+        _pmf(c, m_c, k_c) * (1 - p) ** c)
+    # probabilities sum to one; the negative probability and detection do not depend on p
+    probs = stage_probabilities(lam, explicit)
+    assert sum(probs.values()) == pytest.approx(1.0)
+    assert probs["negative"] == pytest.approx(stage_probabilities(lam, protocol)["negative"])
+    assert protocol_detection(lam, explicit) == pytest.approx(protocol_detection(lam, protocol))
+
+
+def test_explicit_p_check_record_on_builtin_protocol():
+    sensitive = SequentialProtocol(species="ascaris_suum", matrix="pig", p=0.2)
+    assert sensitive.p == 0.2
+    check = check_record(180, sensitive)
+    assert check.p == 0.2 and check.best.p_earlier_empty == pytest.approx(0.8 ** 12)
+    assert "implausible" not in check.flags
+    assert "implausible" in check_record(180, PIG).flags          # derived p = 0.41
