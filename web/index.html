@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Eggs per gram for the McMaster method with exact confidence limits, herd results, egg loss and sequential reading, computed in your browser by the mcmaster-epg Python package.">
+<title>mcmaster-epg: EPG calculator in the browser</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/config.js"></script>
+<script src="assets/app.js" defer></script>
+</head>
+<body data-engine="loading">
+<a class="skip-link" id="skip-link" href="#main">Skip to the tool</a>
+
+<header class="site-header">
+  <h1>mcmaster-epg in your browser</h1>
+  <p class="lead">Eggs per gram for the McMaster method with exact confidence limits, herd results, egg loss and sequential reading. The calculations are done by the real mcmaster-epg Python package, running inside your browser.</p>
+  <p class="disclaimer">Research and teaching tool; results are only as good as the method profile and the counts. See the <a href="https://github.com/maciejkochanowski/mcmaster-epg#readme" rel="noopener">documentation</a> for assumptions and limits.</p>
+</header>
+
+<aside id="privacy" class="privacy" role="note">
+  <p><strong>Privacy:</strong> everything you type or upload is processed on your device. Nothing is sent to any server, and the page uses no cookies, no analytics and no local storage. Your browser downloads the Python runtime (Pyodide, with NumPy and SciPy) from cdn.jsdelivr.net when the page opens; that request carries no data from you.</p>
+</aside>
+
+<noscript><p class="noscript">This tool needs JavaScript and WebAssembly.</p></noscript>
+
+<div id="engine-status" class="engine-status" role="status">
+  <span class="spinner" aria-hidden="true"></span>
+  <span id="engine-status-text">Loading the Python engine (first visit about 10 to 20 seconds, later visits use the browser cache)...</span>
+  <span id="engine-phase" class="engine-phase"></span>
+  <button type="button" id="engine-retry" hidden>Try again</button>
+</div>
+<div id="fallback-banner" class="banner" role="status" hidden></div>
+<div id="session-profile" class="session-profile" role="status" hidden>
+  <span id="session-profile-text"></span>
+  <button type="button" id="session-profile-clear" class="link-button">clear</button>
+</div>
+
+<nav aria-label="Tools" class="tools-nav">
+  <ul>
+    <li><a href="#epg">Sample EPG</a></li>
+    <li><a href="#lod">Detection limit</a></li>
+    <li><a href="#plan">Replicates</a></li>
+    <li><a href="#herd">Herd</a></li>
+    <li><a href="#survey">Survey size</a></li>
+    <li><a href="#batch">Batch (CSV)</a></li>
+    <li><a href="#calibrate">Calibrate</a></li>
+    <li><a href="#profile">Method profile</a></li>
+    <li><a href="#sequential">Sequential reading</a></li>
+  </ul>
+</nav>
+
+<main id="main">
+  <section id="tool-epg" class="tool" aria-labelledby="h-epg" hidden>
+    <h2 id="h-epg" tabindex="-1">Sample EPG</h2>
+    <p class="intro">Eggs per gram of one sample with exact confidence limits, from one or more readings; with a method profile also corrected for egg loss, with detection limits. Command <code>mcmaster-epg epg</code>.</p>
+  </section>
+  <section id="tool-lod" class="tool" aria-labelledby="h-lod" hidden>
+    <h2 id="h-lod" tabindex="-1">Detection limit</h2>
+    <p class="intro">Eggs per gram detected with a given probability. Command <code>mcmaster-epg lod</code>.</p>
+  </section>
+  <section id="tool-plan" class="tool" aria-labelledby="h-plan" hidden>
+    <h2 id="h-plan" tabindex="-1">Replicates</h2>
+    <p class="intro">Replicate counts needed for a target coefficient of variation. Command <code>mcmaster-epg plan</code>.</p>
+  </section>
+  <section id="tool-herd" class="tool" aria-labelledby="h-herd" hidden>
+    <h2 id="h-herd" tabindex="-1">Herd</h2>
+    <p class="intro">Herd results from one count per animal: positives, mean EPG and the fraction of animals at or above EPG thresholds. Command <code>mcmaster-epg herd</code>.</p>
+  </section>
+  <section id="tool-survey" class="tool" aria-labelledby="h-survey" hidden>
+    <h2 id="h-survey" tabindex="-1">Survey size</h2>
+    <p class="intro">Animals to examine to find a positive. Command <code>mcmaster-epg survey</code>.</p>
+  </section>
+  <section id="tool-batch" class="tool" aria-labelledby="h-batch" hidden>
+    <h2 id="h-batch" tabindex="-1">Batch (CSV)</h2>
+    <p class="intro">Results for many samples from a CSV file. Command <code>mcmaster-epg batch</code>.</p>
+  </section>
+  <section id="tool-calibrate" class="tool" aria-labelledby="h-calibrate" hidden>
+    <h2 id="h-calibrate" tabindex="-1">Calibrate</h2>
+    <p class="intro">Method profile from one's own spiked samples. Command <code>mcmaster-epg calibrate</code>.</p>
+  </section>
+  <section id="tool-profile" class="tool" aria-labelledby="h-profile" hidden>
+    <h2 id="h-profile" tabindex="-1">Method profile</h2>
+    <p class="intro">Show a method profile or write it to a file. Command <code>mcmaster-epg profile</code>.</p>
+  </section>
+  <section id="tool-sequential" class="tool" aria-labelledby="h-sequential" hidden>
+    <h2 id="h-sequential" tabindex="-1">Sequential reading</h2>
+    <p class="intro notice">Library function: the package has no command-line subcommand for the sequential protocol yet. This form calls <code>sequential_epg</code>, <code>protocol_lod</code>, <code>stage_probabilities</code> and <code>check_record</code> directly.</p>
+  </section>
+</main>
+
+<div class="job-bar" id="job-bar" hidden>
+  <span id="job-bar-text"></span>
+  <button type="button" id="stop" hidden>Stop</button>
+</div>
+
+<footer id="footer" class="site-footer">
+  <p id="footer-version">mcmaster-epg (loading)</p>
+  <p>Cite: Kochanowski M, Dąbrowska J. mcmaster-epg, version <span id="cite-version">(loading)</span>. Zenodo; 2026. <a href="https://doi.org/10.5281/zenodo.24662026" rel="noopener">https://doi.org/10.5281/zenodo.24662026</a> (concept DOI, resolves to the latest version).</p>
+  <ul class="footer-links">
+    <li><a href="https://github.com/maciejkochanowski/mcmaster-epg" rel="noopener">GitHub repository</a></li>
+    <li><a href="https://pypi.org/project/mcmaster-epg/" rel="noopener">PyPI</a></li>
+    <li><a href="https://github.com/maciejkochanowski/mcmaster-epg#readme" rel="noopener">Documentation</a></li>
+    <li><a href="https://github.com/maciejkochanowski/mcmaster-epg/blob/main/CHANGELOG.md" rel="noopener">Changelog</a></li>
+    <li><a href="https://github.com/maciejkochanowski/mcmaster-epg/blob/main/LICENSE" rel="noopener">Licence: MIT</a></li>
+    <li><a href="https://github.com/maciejkochanowski/mcmaster-epg/tree/main/validation" rel="noopener">Validation reports</a></li>
+  </ul>
+  <p>No cookies, no analytics, no data leaves your browser.</p>
+</footer>
+</body>
+</html>
