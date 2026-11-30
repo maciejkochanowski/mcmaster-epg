@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 (unreleased)
+## 1.1.0 (2026-11-30)
 
 - Herd results, aggregation model: the profile likelihood of the fraction of animals at or above a threshold is now searched over shape and prevalence, with the mean that gives the fixed fraction. Up to 1.0.1 the search was over shape and mean and started where no model gives a fraction above the estimate, so it stayed there and the upper limit ended too early; this caused the undercoverage of these intervals in small herds (0.909 to 0.959 at 30 animals in the 1.0.1 report).
 - Aggregation-model intervals can be calibrated by a parametric bootstrap from the fitted model: the chi-square cutoff of each interval is replaced by the same quantile of the likelihood-ratio statistic in the bootstrap herds (never below the chi-square cutoff). On by default below 60 animals (`calibrate`, `n_boot=200`, `seed`; CLI `--calibrate-intervals`, `--no-calibrate-intervals`, `--n-boot`, `--seed`).
