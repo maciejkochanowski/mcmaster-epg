@@ -117,7 +117,7 @@ text = "The counting slide of the reference study is the FiBL McMaster chamber: 
 
 [[guidelines.definitions.items]]
 term = "Counting variant"
-text = "The part of the preparation that is read: *one grid*, *two grids*, *whole chamber* or *flotation slide* (package values `one_grid`, `two_grids`, `whole_chamber`, `flotation_slide`; see {{tabref:variants}} in GL4 and {{figref:chamber}})."
+text = "The part of the preparation that is read: *one grid*, *two grids*, *whole chamber* or *flotation slide* (package values `one_grid`, `two_grids`, `whole_chamber`, `flotation_slide`; see {{tabref:variants}} in GL4 and {{figref:variant-model}})."
 
 [[guidelines.definitions.items]]
 term = "Flotation slide"
@@ -195,7 +195,7 @@ text = "The confidence level (conf; 0.95 unless changed) is the intended coverag
 id = "GL4"
 title = "Counting variants"
 text = """
-The counting variants of Raynaud's modification as used by Kochanowski et al. {{ref:kochanowski2013}} and implemented in the package ({{figref:chamber}}). The variant fixes the nominal factor and selects the method profile.
+The counting variants of Raynaud's modification as used by Kochanowski et al. {{ref:kochanowski2013}} and implemented in the package ({{figref:variant-model}}). The variant fixes the nominal factor and selects the method profile.
 """
 columns = [
   "Variant (package value)",
@@ -616,7 +616,7 @@ title = "Count the eggs in one counting variant"
 purpose = "Obtain an integer count from a defined part of the chamber; the part read fixes the factor and the method profile."
 action = "Count the eggs at {{par:magnification}} magnification in the chosen part of the chamber {{ref:kochanowski2013}}. The FiBL McMaster chamber has two halves, each of {{par:half_mm}} and each carrying one engraved grid of {{par:grid_mm}}; the rest of a half is the field outside its grid. Read one of: **one grid**, the engraved grid of one half (nominal factor {{par:factor_one_grid}}); **two grids**, the engraved grids of both halves ({{par:factor_two_grids}}); **whole chamber**, every field of both halves, inside and outside the grids ({{par:factor_whole_chamber}}). Record the variant with the count."
 expected = "One non-negative integer per reading, together with the variant read."
-note = "The variant fixes the nominal factor and the method profile ({{tabref:variants}}, {{figref:chamber}}). Counting rules for eggs on the grid lines and identification criteria: follow your laboratory SOP; not specified by the package or the reference study."
+note = "The variant fixes the nominal factor and the method profile ({{tabref:variants}}, {{figref:variant-model}}). Counting rules for eggs on the grid lines and identification criteria: follow your laboratory SOP; not specified by the package or the reference study."
 figures = [2]
 source = "Magnification and chamber dimensions: {{paperfig:1}} and the Materials and Methods of that paper (p. 265); factors: its Discussion (p. 270) and the package constant `RAYNAUD_FACTORS`."
 
@@ -1402,10 +1402,10 @@ alt = "Flow diagram in three lanes, bench, software and report, connecting the s
 
 [[figure]]
 number = 2
-slug = "chamber"
-title = "McMaster chamber and counting variants"
-caption = "Schematic redrawn from the description in Kochanowski et al. {{ref:kochanowski2013}} and the package; the halves and grids are drawn in their stated proportions, other details are schematic, and no depth is shown. (A) The FiBL McMaster chamber has two halves; each half ({{par:half_mm}}) carries one engraved grid ({{par:grid_mm}}) and the field of that half outside the grid; the whole chamber holds {{par:chamber_ml}}. One grid is the grid of one half (nominal factor {{par:factor_one_grid}}), two grids are the grids of both halves ({{par:factor_two_grids}}), and the whole chamber is every field of both halves, inside and outside the grids ({{par:factor_whole_chamber}}). p is the share of the chamber's eggs that lie on the two grids. (B) Flotation slide: a {{par:tube_ml}} tube filled to a convex meniscus, with a cover slip on top (nominal factor {{par:factor_flotation_slide}})."
-alt = "Schematic of a McMaster chamber with two halves, each with an engraved grid, showing the areas read as one grid, two grids and whole chamber, and a separate flotation tube with a cover slip."
+slug = "variant-model"
+title = "Counting variants as a statistical model"
+caption = "(A) Each counting variant reads a fraction of the suspension: one grid (the engraved grid of one cell), two grids (one grid in each cell), the whole chamber (the whole area of both cells) or the flotation slide (a separate preparation). The bar shows the volume read that the nominal factor implies, on the scale of the chamber ({{par:chamber_ml}}); the flotation slide is not defined by a volume. A method profile adds the recovery r (egg loss is 1 − r) and the dispersion k between independently prepared samples, here the built-in profiles of *Toxocara canis* in dog faeces (examples E10a to E10d). The share p of the chamber's eggs that lie on the two grids links the two grids with the whole chamber in the sequential reading protocol (*Ascaris suum* in pig faeces, example E19). (B) The count enters the nominal EPG with an exact Poisson interval and the corrected EPG with an interval for Poisson or negative binomial counts; the limits of detection follow from the same factor, recovery and k. Worked values: example E04. The counting areas themselves are shown in {{p1fig:2}}."
+alt = "Diagram of the four counting variants as sampling fractions, with volume read, nominal factor, recovery and dispersion, and of the path from a count to the nominal and corrected EPG, their intervals and the limits of detection."
 
 [[figure]]
 number = 3

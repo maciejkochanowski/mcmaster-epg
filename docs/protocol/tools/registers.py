@@ -10,6 +10,16 @@ protocol.toml (*italic*, ~sub~, ^sup^). Nothing here is computed.
 PAPER_SOURCE = ("Kochanowski et al. 2013, Folia Parasitologica 60: 264-272, "
                 "Materials and Methods (p. 265)")
 
+# The companion laboratory protocol (P1), cited with {{p1}}, {{p1fig:N}} and {{p1tab:N}}.
+# Its DOI is entered here, in this one place, once protocols.io assigns it.
+P1 = {
+    "authors": "Kochanowski M, Dąbrowska J",
+    "title": "Quantitative faecal egg count by the McMaster technique (Raynaud's modification)",
+    "venue": "protocols.io",
+    "doi": "[to be inserted on publication]",
+    "url": "https://www.protocols.io/view/quantitative-faecal-egg-count-by-the-mcmaster-tech-ktc4cwiyx",
+}
+
 # key: (value, source)
 PARAMETERS = {
     "faeces_g": ("2 g", "factors.py docstring and FAECES_G; data.py docstring; README introduction"),

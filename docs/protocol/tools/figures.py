@@ -691,10 +691,9 @@ def dims(key):
     return [float(v) for v in vals]
 
 
-def chamber_plan(svg, x, y, scale, read=None):
-    """The chamber, plan view: two halves side by side, each with its grid.
-    read: None (structure), "one", "two" or "whole" (read area highlighted).
-    Returns (width, height, halves, grids) with halves and grids as (x, y, w, h)."""
+def chamber_thumb(svg, x, y, scale):
+    """Outline of the two-cell chamber with its two grids (a thumbnail only).
+    Returns (width, height)."""
     hw, hh = dims("half_mm")
     g = dims("grid_mm")[0]
     gap = 7 * scale
@@ -702,223 +701,240 @@ def chamber_plan(svg, x, y, scale, read=None):
     W = 2 * hw * scale + gap + 2 * frame
     H = hh * scale + 2 * frame
     svg.rect(x, y, W, H, "fg-slide", rx=4 * scale)
-    halves = []
-    grids = []
     for i in range(2):
-        hx = x + frame + i * (hw * scale + gap)
-        hy = y + frame
-        if read is None:
-            fcls, gcls = "fg-field", "fg-grid-fill"
-        else:
-            whole = read == "whole"
-            fcls = "fg-read" if whole else "fg-unread"
-            gread = whole or read == "two" or (read == "one" and i == 0)
-            gcls = "fg-read" if gread else "fg-unread"
-        svg.rect(hx, hy, hw * scale, hh * scale, fcls, rx=2.5 * scale)
-        gx = hx + (hw - g) / 2 * scale
-        gy = hy + (hh - g) / 2 * scale
-        svg.rect(gx, gy, g * scale, g * scale, gcls)
-        if read is None or gcls == "fg-read":
-            lanes = 6
-            for k in range(1, lanes):
-                lx = gx + k * g * scale / lanes
-                svg.line(lx, gy, lx, gy + g * scale, "fg-engr")
-        halves.append((hx, hy, hw * scale, hh * scale))
-        grids.append((gx, gy, g * scale, g * scale))
-    return W, H, halves, grids
+        cx = x + frame + i * (hw * scale + gap)
+        cy = y + frame
+        svg.rect(cx, cy, hw * scale, hh * scale, "fg-field", rx=2.5 * scale)
+        svg.rect(cx + (hw - g) / 2 * scale, cy + (hh - g) / 2 * scale, g * scale, g * scale, "fg-grid-fill")
+    return W, H
 
 
-def dim_h(svg, st, x1, x2, y, label):
-    svg.line(x1, y, x2, y, "fg-dim")
-    for xx in (x1, x2):
-        svg.line(xx, y - 6, xx, y + 6, "fg-dim")
-    svg.text((x1 + x2) / 2, y - 9, label, st.fs, "fg-t2", anchor="middle")
+VARIANT_ROWS = [
+    ("one grid", "One grid", "the engraved grid of one cell", "counted_one_grid", "factor_one_grid"),
+    ("two grids", "Two grids", "one grid in each cell", "counted_two_grids", "factor_two_grids"),
+    ("whole chamber", "Whole chamber", "whole area of both cells", "counted_whole_chamber",
+     "factor_whole_chamber"),
+    ("flotation slide", "Flotation slide", "a separate preparation: the cover slip of the tube",
+     None, "factor_flotation_slide"),
+]
 
 
-def dim_v(svg, st, x, y1, y2, label, side="left"):
-    svg.line(x, y1, x, y2, "fg-dim")
-    for yy in (y1, y2):
-        svg.line(x - 6, yy, x + 6, yy, "fg-dim")
-    ym = (y1 + y2) / 2
-    svg.add(f'<text x="{fmt_n(x)}" y="{fmt_n(ym)}" font-size="{st.fs}" text-anchor="middle" '
-            f'dy="{-9 if side == "left" else st.fs + 6}" transform="rotate(-90 {fmt_n(x)} {fmt_n(ym)})" '
-            f'class="fg-t2">{esc(label)}</text>')
+def variant_model_data():
+    """Per counting variant: volume read and factor (register), recovery and k of the
+    built-in profiles of T. canis in dog faeces (E10a to E10d)."""
+    profiles = {r["variant"]: r for r in profiles_table()
+                if r["species"] == "toxocara_canis" and r["matrix"] == "dog"}
+    chamber = dims("chamber_ml")[0]
+    out = []
+    for variant, name, area, vol_key, fac_key in VARIANT_ROWS:
+        prof = profiles.get(variant)
+        if prof is None:
+            raise FigureError(f"no built-in profile of T. canis, dog, {variant}")
+        if fac_key and prof["factor"] != par(fac_key):
+            raise FigureError(f"{variant}: factor {prof['factor']} of the profile differs from the register")
+        vol = dims(vol_key)[0] if vol_key else None
+        out.append({"name": name, "area": area, "vol": vol, "vol_text": par(vol_key) if vol_key else None,
+                    "factor": par(fac_key), "r": prof["recovery"], "r_range": prof["recovery_range"],
+                    "k": prof["k"], "k_range": prof["k_range"], "example": prof["example"]})
+    return out, chamber
 
 
-def fig2_variants():
-    return [
-        ("one", "One grid", "the engraved grid of one half",
-         f"factor {par('factor_one_grid')}; {par('counted_one_grid')} read"),
-        ("two", "Two grids", "the engraved grids of both halves",
-         f"factor {par('factor_two_grids')}; {par('counted_two_grids')} read"),
-        ("whole", "Whole chamber", "every field of both halves, inside and outside the grids",
-         f"nominal factor {par('factor_whole_chamber')}; implies {par('counted_whole_chamber')}, "
-         f"the chamber holds {par('chamber_ml')}"),
+def variant_card(svg, st, x, y, w, v, chamber, dry=False, area_n=None):
+    """One counting variant as a sampling fraction; returns the height. area_n: lines
+    reserved for the description, so that the rows of neighbouring cards align."""
+    pad = st.pad
+    lh = st.fs * 1.32
+    area_lines = wrap(v["area"], st.fs, w - 2 * pad)
+    area_n = max(area_n or 0, len(area_lines))
+    rows = [("Nominal factor f", v["factor"], None),
+            ("Recovery r", v["r"], v["r_range"]),
+            ("Dispersion k", v["k"], v["k_range"])]
+    head = pad + (st.f + 2) + 8 + area_n * lh
+    vol_block = 12 + st.fs + 10 + 18 + 8 + st.fs + 4
+    row_h = st.fs * 1.32 * 2 + 14
+    h = head + vol_block + len(rows) * row_h + pad
+    if dry:
+        return h
+    svg.rect(x, y, w, h, "fg-box", rx=12)
+    yy = y + pad + st.f + 2
+    svg.text(x + pad, yy, v["name"], st.f + 2, "fg-t", weight=600)
+    yy += 8
+    for i, line in enumerate(area_lines):
+        svg.text(x + pad, yy + (i + 1) * lh - 4, line, st.fs, "fg-tm")
+    yy += area_n * lh
+    # volume read on the scale of the chamber
+    yy += 12 + st.fs
+    svg.text(x + pad, yy, "Volume read", st.fs, "fg-t2", weight=600)
+    yy += 10
+    bw = w - 2 * pad
+    if v["vol"] is not None:
+        svg.rect(x + pad, yy, bw, 18, "fg-unread", rx=3)
+        svg.rect(x + pad, yy, bw * min(1.0, v["vol"] / chamber), 18, "fg-read", rx=3)
+        yy += 18 + 8 + st.fs
+        svg.text(x + pad, yy, v["vol_text"], st.fs, "fg-t", weight=600)
+    else:
+        svg.rect(x + pad, yy, bw, 18, "fg-unread", rx=3)
+        yy += 18 + 8 + st.fs
+        svg.text(x + pad, yy, "not defined by a volume", st.fs, "fg-tm")
+    yy += 4
+    for label, value, rng in rows:
+        svg.line(x + pad, yy + 6, x + w - pad, yy + 6, "fg-grid")
+        yy += 6 + st.fs * 1.2
+        svg.text(x + pad, yy, label, st.fs, "fg-t2")
+        svg.text(x + w - pad, yy, value, st.f + 2, "fg-t", anchor="end", weight=600)
+        yy += st.fs * 1.32
+        if rng:
+            svg.text(x + w - pad, yy, f"95% range {rng}", st.fs, "fg-tm", anchor="end")
+        yy += row_h - 6 - st.fs * 1.2 - st.fs * 1.32
+    return h
+
+
+def flow_box(svg, st, x, y, w, title, lines, example, cls="fg-box", dry=False, height=None):
+    """A box of the estimation flow: title, formula lines, worked example."""
+    pad = st.pad
+    lh = st.fs * 1.32
+    t_lines = wrap(title, st.f + 1, w - 2 * pad)
+    body = [ln for item in lines for ln in wrap(item, st.fs, w - 2 * pad)]
+    ex = wrap(example, st.fs, w - 2 * pad) if example else []
+    h = (pad + len(t_lines) * (st.f + 1) * 1.25 + 6 + len(body) * lh + (10 + len(ex) * lh if ex else 0)
+         + pad + st.f * 0.7)
+    if dry:
+        return h
+    h = max(h, height or 0)
+    svg.rect(x, y, w, h, cls, rx=12)
+    yy = y + pad + (st.f + 1) * 0.95
+    for line in t_lines:
+        svg.text(x + pad, yy, line, st.f + 1, "fg-t", weight=600)
+        yy += (st.f + 1) * 1.25
+    yy += 6 - (st.f + 1) * 0.25
+    for line in body:
+        yy += lh
+        svg.text(x + pad, yy - 4, line, st.fs, "fg-t2")
+    if ex:
+        yy += 10
+        svg.line(x + pad, yy - 4, x + w - pad, yy - 4, "fg-grid")
+        for line in ex:
+            yy += lh
+            svg.text(x + pad, yy - 2, line, st.fs, "fg-ta", weight=600)
+    return h
+
+
+def flow_data():
+    d = read_json("E04.json")
+    seq = sequential_data()
+    k = d["dispersion_k"]
+    nom = (f"{d['epg_nominal']:.0f} ({d['epg_nominal_ci'][0]:.1f} to {d['epg_nominal_ci'][1]:.1f})")
+    cor = (f"{d['epg_corrected']:.0f} ({d['epg_corrected_ci'][0]:.0f} to {d['epg_corrected_ci'][1]:.0f})")
+    boxes = [
+        ("Count N", ["eggs counted in the area read; replicate readings are pooled"],
+         f"E04: N = {d['total_count']}, whole chamber, *T. canis*, dog"),
+        ("Nominal EPG = N × f", ["exact Poisson interval: counting error only, no egg loss"],
+         f"{nom}; f = {fmt_n(d['factor_nominal'])}"),
+        ("Corrected EPG = N × f / r", [
+            "interval: Poisson counts if k is infinite; otherwise negative binomial counts, "
+            "variance = mean + mean²/k"],
+         f"{cor}; factor {fmt_n(d['factor_corrected'])}, k = {k:.1f}"),
+        ("LOD = f × m(k) / r", ["m(k): mean count at which P(count ≥ 1) is 0.5 or 0.95"],
+         f"LOD50 {d['lod50']:.0f} EPG, LOD95 {d['lod95']:.0f} EPG"),
     ]
-
-
-def chamber_legend(svg, st, x, y, width):
-    """Swatches of the grid and of the field; returns the y below."""
-    svg.rect(x, y, 36, 24, "fg-grid-fill")
-    for k in (12, 24):
-        svg.line(x + k, y, x + k, y + 24, "fg-engr")
-    yb = svg.para(x + 50, y + 17, f"engraved grid, {par('grid_mm')}, one per half", st.fs,
-                  width - 50, "fg-t")
-    y = yb + 22
-    svg.rect(x, y, 36, 24, "fg-field", rx=3)
-    yb = svg.para(x + 50, y + 17, f"field of the half outside its grid; each half "
-                                 f"{par('half_mm')}", st.fs, width - 50, "fg-t")
-    y = yb + 22
-    svg.rect(x, y, 36, 24, "fg-read", rx=3)
-    yb = svg.para(x + 50, y + 17, "area counted (reading variants)", st.fs, width - 50, "fg-t")
-    y = yb + 22
-    svg.rect(x, y, 36, 24, "fg-unread", rx=3)
-    yb = svg.para(x + 50, y + 17, "area not counted", st.fs, width - 50, "fg-t")
-    return yb
+    note = (f"Whole chamber of a built-in combination: the published factor ({par('empirical_wc')}) "
+            "takes the place of f / r.")
+    return boxes, seq["p"], note
 
 
 def fig2(doc, wide):
     st = Style(wide)
-    title, desc = title_desc(doc, 2, "McMaster chamber and counting variants")
-    hw, hh = dims("half_mm")
-    g = dims("grid_mm")[0]
-    variants = fig2_variants()
+    title, desc = title_desc(doc, 2, "Counting variants as a statistical model")
+    variants, chamber = variant_model_data()
+    boxes, p, note_b = flow_data()
+    p_text = (f"p = {p:.4f}: share of the chamber's eggs on the two grids "
+              f"(*A. suum*, pig faeces; E19)")
+    note = ("r and k: built-in profiles of *Toxocara canis* in dog faeces (E10a to E10d); "
+            f"egg loss = 1 − r; volume read on the scale of the chamber ({par('chamber_ml')})")
     if wide:
         svg = Svg(1200, 10, "f2w", title, desc)
-        ax = st.m
-        bx = 860                      # panel B starts here
-        svg.text(ax, 46, "A", st.fp, "fg-t", serif=True, weight=700)
-        svg.text(ax + 34, 46, "One McMaster chamber with two halves", st.fh, "fg-t", serif=True,
+        m = st.m
+        svg.text(m, 44, "A", st.fp, "fg-t", serif=True, weight=700)
+        svg.text(m + 36, 44, "Counting variants as sampling fractions", st.fh, "fg-t", serif=True,
                  weight=600)
-        svg.text(ax + 34, 74, "plan view, schematic; halves and grids in their stated proportions; "
-                              "no depth is stated", st.fs, "fg-tm")
-        scale = 6.2
-        px, py = ax + 52, 128
-        W, Hc, halves, grids = chamber_plan(svg, px, py, scale)
-        (h0x, h0y, h0w, h0h), (h1x, _, h1w, _) = halves
-        dim_h(svg, st, h0x, h0x + h0w, py - 14, f"{fmt_n(hw)} mm")
-        dim_v(svg, st, px - 18, h0y, h0y + h0h, f"{fmt_n(hh)} mm")
-        gx, gy, gw, gh = grids[1]
-        dim_v(svg, st, gx + gw + 12, gy, gy + gh, f"{fmt_n(g)} mm", side="right")
-        for (hx, _, hwid, _), name in zip(halves, ("left half", "right half")):
-            svg.text(hx + hwid / 2, py + Hc + 28, name, st.f, "fg-t2", anchor="middle", weight=600)
-        yb = chamber_legend(svg, st, px + W + 30, py + 4, bx - 40 - (px + W + 30))
-        yb = svg.para(px + W + 30, yb + 30, f"Whole chamber {par('chamber_ml')}. In the reference "
-                                           "study the eggs tended to collect in the central part of "
-                                           "the chamber, in the grids.", st.fs, bx - 40 - (px + W + 30),
-                      "fg-tm")
-        # reading variants
-        vy = max(py + Hc + 84, yb + 56)
-        svg.text(ax, vy, "Reading variants", st.f + 1, "fg-t", weight=600)
-        mini = 2.6
-        mx = ax
-        boxes = []
-        top = vy + 62
-        ymax = 0
-        for key, name, what, factor in variants:
-            Wm, Hm, _, _ = chamber_plan(svg, mx, top, mini, read=key)
-            svg.text(mx, top + Hm + 32, name, st.f + 1, "fg-t", weight=600)
-            yb = svg.para(mx, top + Hm + 58, what, st.fs, Wm + 30, "fg-t2")
-            yb = svg.para(mx, yb + 22, factor, st.fs, Wm + 30, "fg-ta")
-            ymax = max(ymax, yb)
-            boxes.append((mx, Wm, Hm))
-            mx += Wm + 58
-        (x2, w2, _), (x3, w3, _) = boxes[1], boxes[2]
-        c2 = x2 + w2 / 2
-        c3 = x3 + w3 / 2
-        svg.arrow([(c2, top - 6), (c2, top - 22), (c3, top - 22), (c3, top - 6)],
+        # thumbnail of the two-cell chamber, pointing to P1
+        tw_, th_ = chamber_thumb(svg, 1200 - m - 126, 18, 1.75)
+        svg.text(1200 - m - 126 - 12, 40, "two-cell chamber:", st.fs, "fg-tm", anchor="end")
+        svg.text(1200 - m - 126 - 12, 40 + st.fs * 1.3, "counting areas in P1, Fig. 2", st.fs, "fg-tm",
+                 anchor="end")
+        gap = 24
+        cw = (1200 - 2 * m - 3 * gap) / 4
+        top = 150
+        area_n = max(len(wrap(v["area"], st.fs, cw - 2 * st.pad)) for v in variants)
+        hmax = max(variant_card(None, st, 0, 0, cw, v, chamber, dry=True, area_n=area_n) for v in variants)
+        xs = [m + i * (cw + gap) for i in range(4)]
+        for x, v in zip(xs, variants):
+            variant_card(svg, st, x, top, cw, v, chamber, area_n=area_n)
+        c2 = xs[1] + cw / 2
+        c3 = xs[2] + cw / 2
+        svg.arrow([(c2, top - 4), (c2, top - 22), (c3, top - 22), (c3, top - 4)],
                   cls="fg-line", head="fg-mark-fill", size=8)
-        svg.text((c2 + c3) / 2, top - 30, "p = share of the chamber's eggs seen on the grids",
-                 st.fs, "fg-t", anchor="middle", weight=600)
-        # panel B
-        svg.line(bx - 26, 30, bx - 26, ymax + 10, "fg-grid")
-        svg.text(bx, 46, "B", st.fp, "fg-t", serif=True, weight=700)
-        svg.text(bx + 34, 46, "Flotation slide", st.fh, "fg-t", serif=True, weight=600)
-        svg.text(bx + 34, 72, "a separate preparation", st.fs, "fg-tm")
-        yb = tube(svg, st, bx + 10, 150, 1200 - st.m - bx - 10)
-        svg.h = max(ymax, yb) + st.m + 6
+        svg.text((c2 + c3) / 2, top - 32, p_text, st.fs, "fg-t", anchor="middle", weight=600)
+        y = svg.para(m, top + hmax + 34, note, st.fs, 1200 - 2 * m, "fg-tm")
+        # panel B: from count to estimate
+        yb = y + 64
+        svg.text(m, yb, "B", st.fp, "fg-t", serif=True, weight=700)
+        svg.text(m + 36, yb, "From count to estimate and interval", st.fh, "fg-t", serif=True, weight=600)
+        top_b = yb + 34
+        g2 = 64
+        bw = (1200 - 2 * m - 2 * g2) / 3
+        bx = [m + i * (bw + g2) for i in range(3)]
+        hb = max(flow_box(None, st, 0, 0, bw, *b, dry=True) for b in boxes[:3])
+        for i, (x, b) in enumerate(zip(bx, boxes[:3])):
+            flow_box(svg, st, x, top_b, bw, *b, cls="fg-box" if i == 0 else "fg-box-acc", height=hb)
+        mid = top_b + 46
+        for i, op in enumerate(("× f", "÷ r")):
+            svg.arrow([(bx[i] + bw + 4, mid), (bx[i + 1] - 4, mid)])
+            svg.text((bx[i] + bw + bx[i + 1]) / 2, mid - 12, op, st.fs, "fg-ta", anchor="middle", weight=600)
+        # limits of detection: the same factor, recovery and k
+        ly = top_b + hb + 56
+        hl = flow_box(svg, st, bx[2], ly, bw, *boxes[3], cls="fg-box-soft")
+        svg.arrow([(bx[2] + bw / 2, top_b + hb + 4), (bx[2] + bw / 2, ly - 4)],
+                  cls="fg-line", head="fg-mark-fill", size=8)
+        svg.text(bx[2] + bw / 2 + 12, top_b + hb + 34, "same f, r and k", st.fs, "fg-tm")
+        yn = svg.para(m, ly + st.fs + 8, note_b, st.fs, bx[2] - m - 40, "fg-tm")
+        svg.h = max(ly + hl, yn) + m
         return svg
     # narrow
     svg = Svg(600, 10, "f2n", title, desc)
-    ax = st.m
-    w = 600 - 2 * ax
-    svg.text(ax, 46, "A", st.fp, "fg-t", serif=True, weight=700)
-    yb = svg.para(ax + 44, 46, "One McMaster chamber with two halves", st.fh, w - 90, "fg-t",
-                  serif=True, weight=600)
-    yb = svg.para(ax + 40, yb + 30, "plan view, schematic; halves and grids in their stated "
-                                    "proportions; no depth is stated",
-                  st.fs, w - 40, "fg-tm")
-    scale = 7.5
-    px, py = ax + 40, yb + 74
-    W, Hc, halves, grids = chamber_plan(svg, px, py, scale)
-    (h0x, h0y, h0w, h0h), _ = halves
-    dim_h(svg, st, h0x, h0x + h0w, py - 14, f"{fmt_n(hw)} mm")
-    dim_v(svg, st, px - 16, h0y, h0y + h0h, f"{fmt_n(hh)} mm")
-    gx, gy, gw, gh = grids[1]
-    dim_v(svg, st, gx + gw + 12, gy, gy + gh, f"{fmt_n(g)} mm", side="right")
-    for (hx, _, hwid, _), name in zip(halves, ("left half", "right half")):
-        svg.text(hx + hwid / 2, py + Hc + 34, name, st.fs, "fg-t2", anchor="middle", weight=600)
-    yb = chamber_legend(svg, st, ax, py + Hc + 74, w)
-    yb = svg.para(ax, yb + 40, f"Whole chamber {par('chamber_ml')}. In the reference study the "
-                              "eggs tended to collect in the central part of the chamber, in the "
-                              "grids.", st.fs, w, "fg-tm")
-    y = yb + 64
-    svg.text(ax, y, "Reading variants", st.f, "fg-t", weight=600)
-    y += 34
-    mini = 5.4
-    for key, name, what, factor in variants:
-        Wm, Hm, _, _ = chamber_plan(svg, ax, y, mini, read=key)
-        svg.text(ax, y + Hm + 38, name, st.f, "fg-t", weight=600)
-        yb = svg.para(ax, y + Hm + 72, what, st.fs, w, "fg-t2")
-        yb = svg.para(ax, yb + 28, factor, st.fs, w, "fg-ta")
-        if key == "two":
-            yb = svg.para(ax, yb + 34, "p = share of the chamber's eggs seen on the grids "
-                                       "(two grids within the whole chamber)", st.fs, w, "fg-t",
-                          weight=600)
-        y = yb + 52
-    svg.line(ax, y - 12, 600 - ax, y - 12, "fg-grid")
-    y += 36
-    svg.text(ax, y, "B", st.fp, "fg-t", serif=True, weight=700)
-    svg.text(ax + 40, y, "Flotation slide", st.fh, "fg-t", serif=True, weight=600)
-    svg.text(ax + 40, y + 34, "a separate preparation", st.fs, "fg-tm")
-    yb = tube(svg, st, ax + 6, y + 96, w - 6)
-    svg.h = yb + st.m + 6
+    m = st.m
+    w = 600 - 2 * m
+    svg.text(m, 46, "A", st.fp, "fg-t", serif=True, weight=700)
+    y = svg.para(m + 44, 46, "Counting variants as sampling fractions", st.fh, w - 90, "fg-t", serif=True,
+                 weight=600)
+    tw_, th_ = chamber_thumb(svg, m, y + 24, 1.9)
+    svg.text(m + tw_ + 16, y + 24 + th_ / 2 - 4, "two-cell chamber:", st.fs, "fg-tm")
+    svg.text(m + tw_ + 16, y + 24 + th_ / 2 + st.fs * 1.1, "areas in P1, Fig. 2", st.fs, "fg-tm")
+    y = y + 24 + th_ + 30
+    for i, v in enumerate(variants):
+        h = variant_card(svg, st, m, y, w, v, chamber)
+        y += h + 16
+        if i == 1:
+            y = svg.para(m, y + st.fs, p_text, st.fs, w, "fg-t", weight=600) + 24
+    y = svg.para(m, y + st.fs, note, st.fs, w, "fg-tm") + 56
+    svg.text(m, y, "B", st.fp, "fg-t", serif=True, weight=700)
+    y = svg.para(m + 44, y, "From count to estimate and interval", st.fh, w - 90, "fg-t", serif=True,
+                 weight=600) + 26
+    ops = ["× f", "÷ r", ""]
+    for i, b in enumerate(boxes):
+        cls = "fg-box-acc" if i in (1, 2) else ("fg-box" if i == 0 else "fg-box-soft")
+        h = flow_box(svg, st, m, y, w, *b, cls=cls)
+        y += h
+        if i < len(boxes) - 1:
+            if ops[i]:
+                svg.arrow([(m + 60, y + 2), (m + 60, y + 46)])
+                svg.text(m + 76, y + 32, ops[i], st.fs, "fg-ta", weight=600)
+            else:
+                svg.arrow([(m + 60, y + 2), (m + 60, y + 46)], cls="fg-line", head="fg-mark-fill", size=8)
+            y += 48
+    y = svg.para(m, y + st.fs + 20, note_b, st.fs, w, "fg-tm")
+    svg.h = y + m
     return svg
-
-
-def tube(svg, st, x, y, width):
-    """Side view of the tube with a convex meniscus and a cover slip; labels to the right.
-    Returns the y below the drawing and its caption."""
-    tw_ = 84 if st.wide else 96
-    th = 300 if st.wide else 330
-    r = tw_ / 2
-    x0 = x + 26
-    cx = x0 + r
-    top = y + 30
-    bulge = 16
-    liquid = (f"M{fmt_n(x0)} {fmt_n(top)} L{fmt_n(x0)} {fmt_n(top + th - r)} "
-              f"A{fmt_n(r)} {fmt_n(r)} 0 0 0 {fmt_n(x0 + tw_)} {fmt_n(top + th - r)} "
-              f"L{fmt_n(x0 + tw_)} {fmt_n(top)} Q{fmt_n(cx)} {fmt_n(top - bulge)} {fmt_n(x0)} {fmt_n(top)} Z")
-    svg.path(liquid, "fg-liquid")
-    glass = (f"M{fmt_n(x0)} {fmt_n(top - 4)} L{fmt_n(x0)} {fmt_n(top + th - r)} "
-             f"A{fmt_n(r)} {fmt_n(r)} 0 0 0 {fmt_n(x0 + tw_)} {fmt_n(top + th - r)} "
-             f"L{fmt_n(x0 + tw_)} {fmt_n(top - 4)}")
-    svg.path(glass, "fg-glass")
-    sy = top - bulge / 2 - 9
-    svg.rect(x0 - 20, sy, tw_ + 40, 6, "fg-slip", rx=1.5)
-    for i, ex in enumerate((0.24, 0.52, 0.8)):
-        svg.ellipse(x0 + tw_ * ex, sy + 16 + (i % 2) * 5, 8, 5, "fg-egg", rotate=(-15 + 15 * i))
-    lx = x0 + tw_ + 46
-    lw = x + width - lx
-    labels = [(sy + 3, "cover slip; eggs float up to it"),
-              (top + 110, "suspension to a convex meniscus"),
-              (top + th * 0.7, f"tube of {par('tube_ml')}")]
-    for yy, text in labels:
-        svg.line(x0 + tw_ + 22 if yy > sy + 10 else x0 + tw_ + 22, yy, lx - 8, yy, "fg-thin")
-        svg.para(lx, yy + 6, text, st.fs, lw, "fg-t2")
-    yb = svg.para(x, top + th + 52, f"Read after {par('wait_slide_min')}; nominal factor "
-                                   f"{par('factor_flotation_slide')}", st.f, width, "fg-ta", weight=600)
-    return yb
 
 
 # ====================================================================== figure 3
@@ -1646,7 +1662,7 @@ def fig8(doc, wide):
     return svg
 
 
-FIGURES = {1: ("workflow", fig1), 2: ("chamber", fig2), 3: ("sequential-flow", fig3),
+FIGURES = {1: ("workflow", fig1), 2: ("variant-model", fig2), 3: ("sequential-flow", fig3),
            4: ("decision-tree", fig4), 5: ("interval-plot", fig5), 6: ("detection-curve", fig6),
            7: ("herd", fig7), 8: ("sequential-detection", fig8)}
 

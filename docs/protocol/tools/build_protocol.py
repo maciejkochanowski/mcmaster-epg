@@ -49,6 +49,8 @@ Inline markup: `code`, *italic*, **bold**, [text](url), ^sup^, ~sub~, \\ escapes
 {{out:ID}} (captured output, a block of its own), {{fig:NAME}} (figure with caption),
 {{figref:NAME}} and {{figure:NAME}} ("Fig. N", "Figure N"), {{tabref:NAME}} ("Table N"),
 {{paperfig:N}} and {{papertab:N}} (figure or table N of Kochanowski et al. 2013),
+{{p1}} (citation of the laboratory protocol P1, linked), {{p1fig:N}} and {{p1tab:N}}
+("Fig. N of P1", "Table N of P1", linked; P1 is defined in registers.P1),
 {{ref:KEY}} (citation number), {{par:KEY}} and {{paper:KEY}} (registers). Anything
 else, a missing output, an unused figure or reference, a figure that the text never
 refers to, a figure number written by hand ("Fig. 2") or a broken anchor stops the build.
@@ -79,7 +81,7 @@ CSS_END = "/* figure classes: end */"
 
 sys.path.insert(0, str(TOOLS))
 import figures as F  # noqa: E402
-from registers import LABELS, PAPER, PARAMETERS  # noqa: E402
+from registers import LABELS, P1, PAPER, PARAMETERS  # noqa: E402
 
 
 class BuildError(Exception):
@@ -253,6 +255,8 @@ class Ctx:
         self.tab_mentions = []
         self.tab_names = set()
         self.tab_referenced = set()
+        self.p1 = dict(P1)
+        self.p1_where = []
         self.used_pars = []
         self.used_papers = []
         self.tables = 0
@@ -311,6 +315,14 @@ class Ctx:
                 self.tab_mentions.append(arg)
             self.tab_referenced.add(arg)
             return ("tabref", arg)
+        if kind in ("p1", "p1fig", "p1tab"):
+            if where not in self.p1_where:
+                self.p1_where.append(where)
+            if kind == "p1":
+                text = p1_citation(self.p1)
+            else:
+                text = f"{'Fig.' if kind == 'p1fig' else 'Table'} {arg} of P1"
+            return ("link", self.p1["url"], [("text", text)])
         if kind == "paperfig":
             return ("text", f"Fig. {arg} of Kochanowski et al. (2013)")
         if kind == "papertab":
@@ -809,6 +821,10 @@ def resolve_numbers(obj, ctx):
     return obj
 
 
+def p1_citation(p1):
+    return f"{p1['authors']}. {p1['title']}. {p1['venue']}. DOI: {p1['doi']}"
+
+
 def keywords(doc):
     kw = doc.get("keywords")
     if isinstance(kw, dict):
@@ -932,6 +948,7 @@ def gh_slug(text, seen):
 
 
 MD_ESC = re.compile(r"([\\`*_\[\]<>|])")
+GL_RE = re.compile(r"\bGL(?:10|[1-9])\b")
 
 
 def md_esc(text):
@@ -944,6 +961,9 @@ def md_inline(nodes, table=False):
         k = nd[0]
         if k == "text":
             t = MD_ESC.sub(r"\\\1", nd[1])
+            if not table:
+                t = GL_RE.sub(lambda m: (f"[{m.group(0)}](#{MD_ANCHORS['label:' + m.group(0)]})"
+                                         if "label:" + m.group(0) in MD_ANCHORS else m.group(0)), t)
             out.append(t)
         elif k == "code":
             t = nd[1]
@@ -994,6 +1014,10 @@ class MdWriter:
                 self.slugs[c["id"]] = gh_slug(self.heading_plain(c), seen)
         MD_ANCHORS.clear()
         MD_ANCHORS["references"] = self.slugs.get("references", "references")
+        for p in parts:
+            if p["id"] == "guidelines":
+                for c in p["children"]:
+                    MD_ANCHORS["label:" + str(c["num"])] = self.slugs[c["id"]]
 
     def heading_text(self, item):
         title = md_inline(item["title"])
@@ -1256,6 +1280,8 @@ class HtmlWriter:
         self.ids = set()
         self.copy_n = 0
         self.app = urls(doc).get("app", "")
+        self.gl_ids = {str(c["num"]): c["id"] for p in parts if p["id"] == "guidelines"
+                       for c in p["children"]}
 
     def uid(self, i):
         if i in self.ids:
@@ -1280,6 +1306,8 @@ class HtmlWriter:
                          if k.group(1) in self.ctx.step_ids else k.group(1), m.group(2))
             return m.group(1) + ids
         s = re.sub(r"\b(steps? )([A-G][1-9]\d?(?:(?:, | to | and | or )[A-G][1-9]\d?)*)", steps, s)
+        s = GL_RE.sub(lambda m: f'<a href="#{self.gl_ids[m.group(0)]}">{m.group(0)}</a>'
+                      if m.group(0) in self.gl_ids else m.group(0), s)
         s = re.sub(r"\b(Section) ([A-G])\b",
                    lambda m: f'{m.group(1)} <a href="#section-{m.group(2).lower()}">{m.group(2)}</a>', s)
         return s
@@ -1811,6 +1839,9 @@ def step_texts(ctx, doc, parts):
                 lines += txt_blocks([f])
             if c.get("link"):
                 lines += [f"Open in the web app: {txt_inline(c['link']['label'])} ({c['link']['url']})", ""]
+            if f"step {c['id']}" in ctx.p1_where:
+                lines += ["protocols.io: add the component 'Protocol link' to P1 here: "
+                          f"{ctx.p1['url']}", ""]
             files[f"{k:02d}-{c['id']}-{slug}.txt"] = clean_txt(lines)
             k += 1
     for name, pid, head in (("90-expected-results.txt", "expected-results", "Expected results"),
@@ -1953,8 +1984,15 @@ def deposit_metadata(doc, ctx, parts, steps, folder):
         or "[to be assigned on publication]",
         "tested_with": ctx.manifest["versions"],
         "citation": protocol_citation(doc),
+        "linked_protocols": [{"role": "laboratory protocol (P1)", "citation": p1_citation(ctx.p1),
+                              "url": ctx.p1["url"], "steps": p1_steps(ctx)}],
         "steps": list(steps), "figures": figs, "sha256": files,
     }
+
+
+def p1_steps(ctx):
+    """Steps whose text cites P1 (where the protocols.io component 'Protocol link' goes)."""
+    return [w.split()[1] for w in ctx.p1_where if w.startswith("step ")]
 
 
 def deposit_readme(doc, ctx, parts, steps):
@@ -1982,6 +2020,16 @@ def deposit_readme(doc, ctx, parts, steps):
         "     section named in the second line of each file.",
         "  5. Upload each figure into the step or part named below.",
         "  6. Expected results, troubleshooting, references and keywords: steps/90 to 95.",
+        "",
+        "Protocol link to P1",
+        f"  The bench procedure is the companion protocol P1: {p1_citation(ctx.p1)}",
+        f"  {ctx.p1['url']}",
+        ("  In the protocols.io editor add the component 'Protocol link' pointing to P1 to step"
+         + ("s " if len(p1_steps(ctx)) > 1 else " ") + ", ".join(p1_steps(ctx))
+         + " (the step files end with the same note), and add P1 to the references."
+         if p1_steps(ctx) else
+         "  In the protocols.io editor add the component 'Protocol link' pointing to P1 to step A1, "
+         "the first step that uses the counts from the bench, and add P1 to the references."),
         "",
         "Figures and where they belong",
     ]

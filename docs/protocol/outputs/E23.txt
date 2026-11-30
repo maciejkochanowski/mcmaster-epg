@@ -1,0 +1,5 @@
+EPG 95 (95% CI 57.2 to 148.4), mean of 3 readings
+Index of dispersion 1.00 (p = 0.368): compatible with counting error
+Corrected EPG 291 (95% CI 146 to 640), factor 46 (published factor)
+  interval includes between-sample dispersion k = 4.4
+LOD50 25 EPG (14 to 37), LOD95 154 EPG (111 to 240); published LOD 25 EPG

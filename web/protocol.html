@@ -426,7 +426,7 @@
 <section class="p-sub" id="g-definitions" aria-labelledby="g-definitions-h">
 <h3 id="g-definitions-h"><span class="sub-num">GL3</span>Definitions</h3>
 <p>Terms are used in the following sense throughout the protocol, the package and its output.</p>
-<dl class="defs"><div><dt>Eggs per gram (EPG)</dt><dd><p>Number of eggs of a parasite per gram of faeces of the sample: the quantity this protocol estimates. <em>Nominal EPG</em> is count × nominal factor; <em>corrected EPG</em> accounts for egg loss.</p></dd></div><div><dt>Suspension</dt><dd><p>Faeces mixed with flotation solution. In Raynaud&#x27;s modification <span class="par" title="Source: factors.py docstring and FAECES_G; data.py docstring; README introduction">2 g</span> of faeces and <span class="par" title="Source: factors.py docstring and FLOTATION_ML; data.py docstring; README introduction">28 ml</span> of <span class="par" title="Source: data.py docstring; Kochanowski et al. 2013, Folia Parasitologica 60: 264-272, Materials and Methods (p. 265)">saturated magnesium sulphate solution (MgSO<sub>4</sub>)</span> give <span class="par" title="Source: factors.geometric_factor docstring">30 ml</span>, that is <span class="par" title="Source: factors.geometric_factor docstring">15 ml per gram</span> of faeces.</p></dd></div><div><dt>McMaster chamber</dt><dd><p>The counting slide of the reference study is the FiBL McMaster chamber: <span class="par" title="Source: Kochanowski et al. 2013, p. 265; confirmed by the author">the chamber has two halves, left and right; each half (24 mm × 21 mm) carries one engraved grid of 10 mm × 10 mm and the field of that half outside the grid. One grid is the engraved grid of one half; two grids are the engraved grids of both halves; the whole chamber is every field of both halves, inside and outside the grids</span>. The whole chamber holds <span class="par" title="Source: factors.py CHAMBER_ML and docstring; README, Whole-chamber factor">1.5 ml</span> <a class="cite" href="#ref-kochanowski2013">[1]</a>. Chambers of other makes differ in size and volume; the built-in profiles describe this chamber only.</p></dd></div><div><dt>Counting variant</dt><dd><p>The part of the preparation that is read: <em>one grid</em>, <em>two grids</em>, <em>whole chamber</em> or <em>flotation slide</em> (package values <code>one_grid</code>, <code>two_grids</code>, <code>whole_chamber</code>, <code>flotation_slide</code>; see <a href="#table-1">Table 1</a> in GL4 and <a href="#figure-2">Fig. 2</a>).</p></dd></div><div><dt>Flotation slide</dt><dd><p>The cover slip placed on a <span class="par" title="Source: factors.py docstring; Kochanowski et al. 2013, Folia Parasitologica 60: 264-272, Materials and Methods (p. 265)">14 ml</span> tube filled with the suspension to a convex meniscus, read after <span class="par" title="Source: factors.py docstring; Kochanowski et al. 2013, Folia Parasitologica 60: 264-272, Materials and Methods (p. 265)">20 min</span>. It is a separate preparation of the suspension, not a part of the chamber.</p></dd></div><div><dt>Volume read</dt><dd><p>The volume of suspension whose eggs are counted. The nominal factors imply <span class="par" title="Source: NOMINAL_COUNTED_ML">0.15 ml</span> for one grid, <span class="par" title="Source: NOMINAL_COUNTED_ML">0.30 ml</span> for two grids and <span class="par" title="Source: NOMINAL_COUNTED_ML; README, Whole-chamber factor">1.0 ml</span> for the whole chamber.</p></dd></div><div><dt>Multiplication factor (f)</dt><dd><p>The EPG represented by one egg counted. <em>Nominal factor</em>: Raynaud&#x27;s factors <span class="par" title="Source: RAYNAUD_FACTORS and data.RAYNAUD_MULTIPLIER (Raynaud 1970 via Kochanowski et al. 2013); README">100, 50, 15, 7</span>. <em>Geometric factor</em>: (faeces mass + flotation volume) / (faeces mass × volume read). <em>Empirical whole-chamber factor</em>: 1/slope of the regression of eggs counted on eggs added in spiked samples, <span class="par" title="Source: EMPIRICAL_WHOLE_CHAMBER_FACTORS; README, Output">46 (<em>T. canis</em>), 28 (<em>Trichuris</em> spp.), 21 (<em>A. suum</em>)</span> <a class="cite" href="#ref-kochanowski2013">[1]</a>.</p></dd></div><div><dt>Count, reading, replicate</dt><dd><p>A <em>count</em> is the number of eggs seen in one <em>reading</em> of the chosen part of the preparation. A <em>replicate</em> is a reading of an independently prepared portion of the same sample (new portion, new suspension, new filling), not a second reading of the same filling.</p></dd></div><div><dt>Recovery (r) and egg loss</dt><dd><p>Recovery is the expected share of the eggs of the sample that are counted, relative to the nominal factor: the mean count is r × EPG / f. Egg loss is 1 − r. Being relative to the nominal factor, r can exceed 1.</p></dd></div><div><dt>Corrected EPG</dt><dd><p>The count multiplied by a factor corrected for egg loss. For the whole chamber of a built-in combination the package uses the published empirical factor; otherwise the nominal factor divided by the recovery of the count model. The output field <code>correction_source</code> names which.</p></dd></div><div><dt>Dispersion (k)</dt><dd><p>Variation between independently prepared samples beyond counting error, in the negative binomial count model with variance = mean + mean<sup>2</sup>/k. k = ∞ (<code>inf</code>) means Poisson counts; a small k means large variation between preparations.</p></dd></div><div><dt>Method profile</dt><dd><p>The description of one procedure that every calculation uses: factor, recovery, k, their uncertainty ranges and, where available, the spiked-sample data. A profile is <em>built in</em> (Kochanowski et al. 2013), <em>entered</em> by hand from a publication or <em>calibrated</em> from one&#x27;s own spiked samples, and can be saved as a JSON file.</p></dd></div><div><dt>Nominal method</dt><dd><p>The analysis without a profile: no egg loss (r = 1) and Poisson counts. It overestimates detection.</p></dd></div><div><dt>Positive sample</dt><dd><p>A reading with at least one egg counted. The package assumes that there are no false positives.</p></dd></div><div><dt>LOD50 and LOD95</dt><dd><p>The EPG detected (count ≥ 1) in 50% and in 95% of single examinations. Under the count model LOD<sub>p</sub> = f × m<sub>p</sub>(k) / r, where m<sub>p</sub>(k) is the mean count at which P(count ≥ 1) = p. The <em>published LOD</em> of the reference study is a different quantity: the lowest spiking level at which eggs were found in at least half of the replicates of that level.</p></dd></div><div><dt>Quantitative range</dt><dd><p>The range of spiking levels on which a published whole-chamber regression was fitted; the output field <code>within_quantitative_range</code> states whether a corrected EPG lies inside it.</p></dd></div><div><dt>Apparent prevalence</dt><dd><p>The share of examined animals with a positive count, with an exact binomial confidence interval.</p></dd></div><div><dt>Fraction at or above a threshold</dt><dd><p>The share of animals whose true EPG is at or above an EPG threshold t, for example a treatment threshold. It is estimated by limits without distributional assumptions and under the gamma aggregation model.</p></dd></div><div><dt>Aggregation model</dt><dd><p>The usual model of uneven parasite burdens: a fraction of the animals is infected and their EPG follows a gamma distribution, so counts between animals are negative binomial. Its shape parameter measures aggregation.</p></dd></div><div><dt>Sequential reading protocol</dt><dd><p>Reading in up to three stages, two grids, the whole chamber of the same filling and a flotation slide, stopping at the first stage with eggs. The record is the stage and the count.</p></dd></div><div><dt>Share p</dt><dd><p>In the sequential protocol, the share of the eggs of one chamber filling that lie on the two grids.</p></dd></div><div><dt>Confidence level; exact interval</dt><dd><p>The confidence level (conf; 0.95 unless changed) is the intended coverage of an interval. An interval is <em>exact</em> when, under the count model with known parameters, its coverage is at least conf for every true EPG; it is obtained by inverting the count distribution, not by a normal approximation. For the sequential protocol the guarantee holds over all records together, not for each stage separately.</p></dd></div></dl>
+<dl class="defs"><div><dt>Eggs per gram (EPG)</dt><dd><p>Number of eggs of a parasite per gram of faeces of the sample: the quantity this protocol estimates. <em>Nominal EPG</em> is count × nominal factor; <em>corrected EPG</em> accounts for egg loss.</p></dd></div><div><dt>Suspension</dt><dd><p>Faeces mixed with flotation solution. In Raynaud&#x27;s modification <span class="par" title="Source: factors.py docstring and FAECES_G; data.py docstring; README introduction">2 g</span> of faeces and <span class="par" title="Source: factors.py docstring and FLOTATION_ML; data.py docstring; README introduction">28 ml</span> of <span class="par" title="Source: data.py docstring; Kochanowski et al. 2013, Folia Parasitologica 60: 264-272, Materials and Methods (p. 265)">saturated magnesium sulphate solution (MgSO<sub>4</sub>)</span> give <span class="par" title="Source: factors.geometric_factor docstring">30 ml</span>, that is <span class="par" title="Source: factors.geometric_factor docstring">15 ml per gram</span> of faeces.</p></dd></div><div><dt>McMaster chamber</dt><dd><p>The counting slide of the reference study is the FiBL McMaster chamber: <span class="par" title="Source: Kochanowski et al. 2013, p. 265; confirmed by the author">the chamber has two halves, left and right; each half (24 mm × 21 mm) carries one engraved grid of 10 mm × 10 mm and the field of that half outside the grid. One grid is the engraved grid of one half; two grids are the engraved grids of both halves; the whole chamber is every field of both halves, inside and outside the grids</span>. The whole chamber holds <span class="par" title="Source: factors.py CHAMBER_ML and docstring; README, Whole-chamber factor">1.5 ml</span> <a class="cite" href="#ref-kochanowski2013">[1]</a>. Chambers of other makes differ in size and volume; the built-in profiles describe this chamber only.</p></dd></div><div><dt>Counting variant</dt><dd><p>The part of the preparation that is read: <em>one grid</em>, <em>two grids</em>, <em>whole chamber</em> or <em>flotation slide</em> (package values <code>one_grid</code>, <code>two_grids</code>, <code>whole_chamber</code>, <code>flotation_slide</code>; see <a href="#table-1">Table 1</a> in <a href="#g-variants">GL4</a> and <a href="#figure-2">Fig. 2</a>).</p></dd></div><div><dt>Flotation slide</dt><dd><p>The cover slip placed on a <span class="par" title="Source: factors.py docstring; Kochanowski et al. 2013, Folia Parasitologica 60: 264-272, Materials and Methods (p. 265)">14 ml</span> tube filled with the suspension to a convex meniscus, read after <span class="par" title="Source: factors.py docstring; Kochanowski et al. 2013, Folia Parasitologica 60: 264-272, Materials and Methods (p. 265)">20 min</span>. It is a separate preparation of the suspension, not a part of the chamber.</p></dd></div><div><dt>Volume read</dt><dd><p>The volume of suspension whose eggs are counted. The nominal factors imply <span class="par" title="Source: NOMINAL_COUNTED_ML">0.15 ml</span> for one grid, <span class="par" title="Source: NOMINAL_COUNTED_ML">0.30 ml</span> for two grids and <span class="par" title="Source: NOMINAL_COUNTED_ML; README, Whole-chamber factor">1.0 ml</span> for the whole chamber.</p></dd></div><div><dt>Multiplication factor (f)</dt><dd><p>The EPG represented by one egg counted. <em>Nominal factor</em>: Raynaud&#x27;s factors <span class="par" title="Source: RAYNAUD_FACTORS and data.RAYNAUD_MULTIPLIER (Raynaud 1970 via Kochanowski et al. 2013); README">100, 50, 15, 7</span>. <em>Geometric factor</em>: (faeces mass + flotation volume) / (faeces mass × volume read). <em>Empirical whole-chamber factor</em>: 1/slope of the regression of eggs counted on eggs added in spiked samples, <span class="par" title="Source: EMPIRICAL_WHOLE_CHAMBER_FACTORS; README, Output">46 (<em>T. canis</em>), 28 (<em>Trichuris</em> spp.), 21 (<em>A. suum</em>)</span> <a class="cite" href="#ref-kochanowski2013">[1]</a>.</p></dd></div><div><dt>Count, reading, replicate</dt><dd><p>A <em>count</em> is the number of eggs seen in one <em>reading</em> of the chosen part of the preparation. A <em>replicate</em> is a reading of an independently prepared portion of the same sample (new portion, new suspension, new filling), not a second reading of the same filling.</p></dd></div><div><dt>Recovery (r) and egg loss</dt><dd><p>Recovery is the expected share of the eggs of the sample that are counted, relative to the nominal factor: the mean count is r × EPG / f. Egg loss is 1 − r. Being relative to the nominal factor, r can exceed 1.</p></dd></div><div><dt>Corrected EPG</dt><dd><p>The count multiplied by a factor corrected for egg loss. For the whole chamber of a built-in combination the package uses the published empirical factor; otherwise the nominal factor divided by the recovery of the count model. The output field <code>correction_source</code> names which.</p></dd></div><div><dt>Dispersion (k)</dt><dd><p>Variation between independently prepared samples beyond counting error, in the negative binomial count model with variance = mean + mean<sup>2</sup>/k. k = ∞ (<code>inf</code>) means Poisson counts; a small k means large variation between preparations.</p></dd></div><div><dt>Method profile</dt><dd><p>The description of one procedure that every calculation uses: factor, recovery, k, their uncertainty ranges and, where available, the spiked-sample data. A profile is <em>built in</em> (Kochanowski et al. 2013), <em>entered</em> by hand from a publication or <em>calibrated</em> from one&#x27;s own spiked samples, and can be saved as a JSON file.</p></dd></div><div><dt>Nominal method</dt><dd><p>The analysis without a profile: no egg loss (r = 1) and Poisson counts. It overestimates detection.</p></dd></div><div><dt>Positive sample</dt><dd><p>A reading with at least one egg counted. The package assumes that there are no false positives.</p></dd></div><div><dt>LOD50 and LOD95</dt><dd><p>The EPG detected (count ≥ 1) in 50% and in 95% of single examinations. Under the count model LOD<sub>p</sub> = f × m<sub>p</sub>(k) / r, where m<sub>p</sub>(k) is the mean count at which P(count ≥ 1) = p. The <em>published LOD</em> of the reference study is a different quantity: the lowest spiking level at which eggs were found in at least half of the replicates of that level.</p></dd></div><div><dt>Quantitative range</dt><dd><p>The range of spiking levels on which a published whole-chamber regression was fitted; the output field <code>within_quantitative_range</code> states whether a corrected EPG lies inside it.</p></dd></div><div><dt>Apparent prevalence</dt><dd><p>The share of examined animals with a positive count, with an exact binomial confidence interval.</p></dd></div><div><dt>Fraction at or above a threshold</dt><dd><p>The share of animals whose true EPG is at or above an EPG threshold t, for example a treatment threshold. It is estimated by limits without distributional assumptions and under the gamma aggregation model.</p></dd></div><div><dt>Aggregation model</dt><dd><p>The usual model of uneven parasite burdens: a fraction of the animals is infected and their EPG follows a gamma distribution, so counts between animals are negative binomial. Its shape parameter measures aggregation.</p></dd></div><div><dt>Sequential reading protocol</dt><dd><p>Reading in up to three stages, two grids, the whole chamber of the same filling and a flotation slide, stopping at the first stage with eggs. The record is the stage and the count.</p></dd></div><div><dt>Share p</dt><dd><p>In the sequential protocol, the share of the eggs of one chamber filling that lie on the two grids.</p></dd></div><div><dt>Confidence level; exact interval</dt><dd><p>The confidence level (conf; 0.95 unless changed) is the intended coverage of an interval. An interval is <em>exact</em> when, under the count model with known parameters, its coverage is at least conf for every true EPG; it is obtained by inverting the count distribution, not by a normal approximation. For the sequential protocol the guarantee holds over all records together, not for each stage separately.</p></dd></div></dl>
 </section>
 <section class="p-sub" id="g-variants" aria-labelledby="g-variants-h">
 <h3 id="g-variants-h"><span class="sub-num">GL4</span>Counting variants</h3>
@@ -436,9 +436,9 @@
 </section>
 <section class="p-sub" id="g-profiles" aria-labelledby="g-profiles-h">
 <h3 id="g-profiles-h"><span class="sub-num">GL5</span>Built-in method profiles</h3>
-<p>The package holds one profile for each counting variant and each of the four combinations of egg type and faeces of the reference study: <em>Toxocara canis</em>, <em>Trichuris</em> spp. and <em>Ascaris suum</em> in dog faeces, and <em>A. suum</em> in pig faeces. The profiles were fitted to the published summary tables of the spiking study (levels <span class="par" title="Source: data.py comments (Table 4 of the paper)">15, 25, 50, 100, 150, 200, 250, 300 eggs/g; 20 replicates</span>; eggs added to dog and pig faeces free of eggs); GL8 states what this basis does not cover, in particular for <em>Trichuris</em> spp. The table below is built from the output of <code>mcmaster-epg profile</code> for every combination (examples E10a to E10p): the nominal factor, the recovery with its 95% range, the dispersion k with its 95% range (&quot;none (Poisson)&quot; when no overdispersion was found), and LOD50 and LOD95 with their intervals.</p>
+<p>The package holds one profile for each counting variant and each of the four combinations of egg type and faeces of the reference study: <em>Toxocara canis</em>, <em>Trichuris</em> spp. and <em>Ascaris suum</em> in dog faeces, and <em>A. suum</em> in pig faeces. The profiles were fitted to the published summary tables of the spiking study (levels <span class="par" title="Source: data.py comments (Table 4 of the paper)">15, 25, 50, 100, 150, 200, 250, 300 eggs/g; 20 replicates</span>; eggs added to dog and pig faeces free of eggs); <a href="#g-limits">GL8</a> states what this basis does not cover, in particular for <em>Trichuris</em> spp. The table below is built from the output of <code>mcmaster-epg profile</code> for every combination (examples E10a to E10p): the nominal factor, the recovery with its 95% range, the dispersion k with its 95% range (&quot;none (Poisson)&quot; when no overdispersion was found), and LOD50 and LOD95 with their intervals.</p>
 <div class="table-wrap table-wide" tabindex="0" role="region" aria-labelledby="table-2-cap"><table id="table-2"><caption id="table-2-cap"><span class="tbl-num">Table 2.</span> Built-in method profiles, as printed by <code>mcmaster-epg profile</code> (examples E10a to E10p).</caption><thead><tr><th scope="col">Parasite</th><th scope="col">Faeces</th><th scope="col">Variant</th><th scope="col">Factor</th><th scope="col">Recovery (95% range)</th><th scope="col">Dispersion k (95% range)</th><th scope="col">LOD50, EPG (95% CI)</th><th scope="col">LOD95, EPG (95% CI)</th></tr></thead><tbody><tr><th scope="row"><em>Toxocara canis</em></th><td>dog</td><td>one grid</td><td>100</td><td>0.436<span class="cell-range">0.344 to 0.533</span></td><td>12.8<span class="cell-range">1.82 to inf</span></td><td>163.0<span class="cell-range">121.5 to 231.6</span></td><td>883.3<span class="cell-range">506.7 to 2807.1</span></td></tr><tr><th scope="row"><em>Toxocara canis</em></th><td>dog</td><td>two grids</td><td>50</td><td>0.423<span class="cell-range">0.354 to 0.494</span></td><td>7.85<span class="cell-range">2.34 to inf</span></td><td>64.2<span class="cell-range">41.7 to 88.4</span></td><td>430.7<span class="cell-range">290.4 to 865.0</span></td></tr><tr><th scope="row"><em>Toxocara canis</em></th><td>dog</td><td>whole chamber</td><td>15</td><td>0.396<span class="cell-range">0.347 to 0.443</span></td><td>4.36<span class="cell-range">2.62 to 10.1</span></td><td>25.1<span class="cell-range">14.2 to 37.2</span></td><td>154.2<span class="cell-range">111.0 to 240.0</span></td></tr><tr><th scope="row"><em>Toxocara canis</em></th><td>dog</td><td>flotation slide</td><td>7</td><td>0.161<span class="cell-range">0.135 to 0.187</span></td><td>1.72<span class="cell-range">1.14 to 2.97</span></td><td>32.7<span class="cell-range">17.8 to 49.4</span></td><td>266.6<span class="cell-range">185.4 to 475.8</span></td></tr><tr><th scope="row"><em>Trichuris</em> spp.</th><td>dog</td><td>one grid</td><td>100</td><td>0.804<span class="cell-range">0.696 to 0.928</span></td><td>none (Poisson)<span class="cell-range">4.57 to inf</span></td><td>58.0<span class="cell-range">37.7 to 79.7</span></td><td>359.5<span class="cell-range">249.6 to 667.7</span></td></tr><tr><th scope="row"><em>Trichuris</em> spp.</th><td>dog</td><td>two grids</td><td>50</td><td>0.805<span class="cell-range">0.718 to 0.889</span></td><td>17.8<span class="cell-range">5.28 to inf</span></td><td>31.3<span class="cell-range">16.2 to 48.0</span></td><td>277.3<span class="cell-range">186.9 to 539.2</span></td></tr><tr><th scope="row"><em>Trichuris</em> spp.</th><td>dog</td><td>whole chamber</td><td>15</td><td>0.7<span class="cell-range">0.648 to 0.753</span></td><td>24.5<span class="cell-range">11 to inf</span></td><td>10.9<span class="cell-range">3.4 to 16.7</span></td><td>39.0<span class="cell-range">27.2 to 73.8</span></td></tr><tr><th scope="row"><em>Trichuris</em> spp.</th><td>dog</td><td>flotation slide</td><td>7</td><td>0.108<span class="cell-range">0.0913 to 0.123</span></td><td>3.56<span class="cell-range">1.87 to 11.1</span></td><td>31.1<span class="cell-range">15.3 to 48.4</span></td><td>303.7<span class="cell-range">198.2 to 650.3</span></td></tr><tr><th scope="row"><em>Ascaris suum</em></th><td>dog</td><td>one grid</td><td>100</td><td>0.986<span class="cell-range">0.822 to 1.14</span></td><td>4<span class="cell-range">1.86 to 156</span></td><td>61.9<span class="cell-range">35.8 to 90.4</span></td><td>651.3<span class="cell-range">376.5 to 2008.5</span></td></tr><tr><th scope="row"><em>Ascaris suum</em></th><td>dog</td><td>two grids</td><td>50</td><td>0.988<span class="cell-range">0.852 to 1.11</span></td><td>5.01<span class="cell-range">2.71 to 23.3</span></td><td>17.1<span class="cell-range">5.7 to 31.3</span></td><td>267.0<span class="cell-range">167.5 to 626.7</span></td></tr><tr><th scope="row"><em>Ascaris suum</em></th><td>dog</td><td>whole chamber</td><td>15</td><td>0.724<span class="cell-range">0.67 to 0.777</span></td><td>24.1<span class="cell-range">10.5 to inf</span></td><td>7.7<span class="cell-range">1.5 to 14.5</span></td><td>45.0<span class="cell-range">29.8 to 84.5</span></td></tr><tr><th scope="row"><em>Ascaris suum</em></th><td>dog</td><td>flotation slide</td><td>7</td><td>0.186<span class="cell-range">0.163 to 0.209</span></td><td>4.07<span class="cell-range">2.46 to 8.97</span></td><td>18.2<span class="cell-range">8.2 to 29.4</span></td><td>146.6<span class="cell-range">100.9 to 249.8</span></td></tr><tr><th scope="row"><em>Ascaris suum</em></th><td>pig</td><td>one grid</td><td>100</td><td>1.03<span class="cell-range">0.881 to 1.18</span></td><td>5.52<span class="cell-range">2.19 to inf</span></td><td>50.4<span class="cell-range">31.9 to 70.3</span></td><td>319.6<span class="cell-range">226.8 to 557.3</span></td></tr><tr><th scope="row"><em>Ascaris suum</em></th><td>pig</td><td>two grids</td><td>50</td><td>1.01<span class="cell-range">0.882 to 1.14</span></td><td>5.84<span class="cell-range">3.17 to 29.1</span></td><td>18.0<span class="cell-range">6.7 to 31.7</span></td><td>233.8<span class="cell-range">152.3 to 483.8</span></td></tr><tr><th scope="row"><em>Ascaris suum</em></th><td>pig</td><td>whole chamber</td><td>15</td><td>0.74<span class="cell-range">0.697 to 0.796</span></td><td>none (Poisson)<span class="cell-range">31.3 to inf</span></td><td>13.5<span class="cell-range">6.2 to 18.6</span></td><td>37.8<span class="cell-range">27.4 to 68.3</span></td></tr><tr><th scope="row"><em>Ascaris suum</em></th><td>pig</td><td>flotation slide</td><td>7</td><td>0.182<span class="cell-range">0.162 to 0.202</span></td><td>6.91<span class="cell-range">3.74 to 29.4</span></td><td>25.7<span class="cell-range">15.2 to 37.0</span></td><td>133.8<span class="cell-range">96.2 to 205.8</span></td></tr></tbody></table></div>
-<div class="table-notes"><p class="notes-label">Notes to the table</p><ol><li>The built-in profiles describe one laboratory, one chamber type (FiBL), three egg types and dog and pig faeces. For any other procedure enter or calibrate a profile (Section <a href="#section-b">B</a>).</li><li>Values as printed by <code>mcmaster-epg profile</code>: recovery and k to three significant digits, LOD50 and LOD95 to one decimal. <em>none (Poisson)</em>: no overdispersion was found, so k is infinite; <em>inf</em>: the 95% range of k has no upper limit.</li><li>The tables of Kochanowski et al. (2013) name the species <em>Trichuris ovis</em>; the title of the paper refers to <em>Trichuris</em> species. This protocol writes <em>Trichuris</em> spp.; the command-line value is <code>trichuris</code>. On the origin of these eggs and its consequence for the profiles, see GL8.</li></ol></div>
+<div class="table-notes"><p class="notes-label">Notes to the table</p><ol><li>The built-in profiles describe one laboratory, one chamber type (FiBL), three egg types and dog and pig faeces. For any other procedure enter or calibrate a profile (Section <a href="#section-b">B</a>).</li><li>Values as printed by <code>mcmaster-epg profile</code>: recovery and k to three significant digits, LOD50 and LOD95 to one decimal. <em>none (Poisson)</em>: no overdispersion was found, so k is infinite; <em>inf</em>: the 95% range of k has no upper limit.</li><li>The tables of Kochanowski et al. (2013) name the species <em>Trichuris ovis</em>; the title of the paper refers to <em>Trichuris</em> species. This protocol writes <em>Trichuris</em> spp.; the command-line value is <code>trichuris</code>. On the origin of these eggs and its consequence for the profiles, see <a href="#g-limits">GL8</a>.</li></ol></div>
 </section>
 <section class="p-sub" id="g-statistics" aria-labelledby="g-statistics-h">
 <h3 id="g-statistics-h"><span class="sub-num">GL6</span>Statistical basis</h3>
@@ -931,268 +931,271 @@
 <div class="sf sf-source"><dt>Source</dt><dd><p>Magnification and chamber dimensions: Fig. 1 of Kochanowski et al. (2013) and the Materials and Methods of that paper (p. 265); factors: its Discussion (p. 270) and the package constant <code>RAYNAUD_FACTORS</code>.</p></dd></div>
 </dl>
 <figure class="plate" id="figure-2"><div class="plate-art">
-<svg class="fig-svg fig-wide" viewBox="0 0 1200 949.5" role="img" aria-labelledby="f2w-title f2w-desc" focusable="false">
-<title id="f2w-title">McMaster chamber and counting variants</title>
-<desc id="f2w-desc">Schematic of a McMaster chamber with two halves, each with an engraved grid, showing the areas read as one grid, two grids and whole chamber, and a separate flotation tube with a cover slip.</desc>
-<rect x="0" y="0" width="1200" height="949.5" class="fg-bg"/>
-<text x="28" y="46" font-size="30" font-weight="700" class="fg-t fg-h">A</text>
-<text x="62" y="46" font-size="25" font-weight="600" class="fg-t fg-h">One McMaster chamber with two halves</text>
-<text x="62" y="74" font-size="19" class="fg-tm">plan view, schematic; halves and grids in their stated proportions; no depth is stated</text>
-<rect x="80" y="128" width="415.4" height="204.6" rx="24.8" class="fg-slide"/>
-<rect x="117.2" y="165.2" width="148.8" height="130.2" rx="15.5" class="fg-field"/>
-<rect x="160.6" y="199.3" width="62" height="62" class="fg-grid-fill"/>
-<line x1="170.9" y1="199.3" x2="170.9" y2="261.3" class="fg-engr"/>
-<line x1="181.3" y1="199.3" x2="181.3" y2="261.3" class="fg-engr"/>
-<line x1="191.6" y1="199.3" x2="191.6" y2="261.3" class="fg-engr"/>
-<line x1="201.9" y1="199.3" x2="201.9" y2="261.3" class="fg-engr"/>
-<line x1="212.3" y1="199.3" x2="212.3" y2="261.3" class="fg-engr"/>
-<rect x="309.4" y="165.2" width="148.8" height="130.2" rx="15.5" class="fg-field"/>
-<rect x="352.8" y="199.3" width="62" height="62" class="fg-grid-fill"/>
-<line x1="363.1" y1="199.3" x2="363.1" y2="261.3" class="fg-engr"/>
-<line x1="373.5" y1="199.3" x2="373.5" y2="261.3" class="fg-engr"/>
-<line x1="383.8" y1="199.3" x2="383.8" y2="261.3" class="fg-engr"/>
-<line x1="394.1" y1="199.3" x2="394.1" y2="261.3" class="fg-engr"/>
-<line x1="404.5" y1="199.3" x2="404.5" y2="261.3" class="fg-engr"/>
-<line x1="117.2" y1="114" x2="266" y2="114" class="fg-dim"/>
-<line x1="117.2" y1="108" x2="117.2" y2="120" class="fg-dim"/>
-<line x1="266" y1="108" x2="266" y2="120" class="fg-dim"/>
-<text x="191.6" y="105" font-size="19" text-anchor="middle" class="fg-t2">24 mm</text>
-<line x1="62" y1="165.2" x2="62" y2="295.4" class="fg-dim"/>
-<line x1="56" y1="165.2" x2="68" y2="165.2" class="fg-dim"/>
-<line x1="56" y1="295.4" x2="68" y2="295.4" class="fg-dim"/>
-<text x="62" y="230.3" font-size="19" text-anchor="middle" dy="-9" transform="rotate(-90 62 230.3)" class="fg-t2">21 mm</text>
-<line x1="426.8" y1="199.3" x2="426.8" y2="261.3" class="fg-dim"/>
-<line x1="420.8" y1="199.3" x2="432.8" y2="199.3" class="fg-dim"/>
-<line x1="420.8" y1="261.3" x2="432.8" y2="261.3" class="fg-dim"/>
-<text x="426.8" y="230.3" font-size="19" text-anchor="middle" dy="25" transform="rotate(-90 426.8 230.3)" class="fg-t2">10 mm</text>
-<text x="191.6" y="360.6" font-size="21" text-anchor="middle" font-weight="600" class="fg-t2">left half</text>
-<text x="383.8" y="360.6" font-size="21" text-anchor="middle" font-weight="600" class="fg-t2">right half</text>
-<rect x="525.4" y="132" width="36" height="24" class="fg-grid-fill"/>
-<line x1="537.4" y1="132" x2="537.4" y2="156" class="fg-engr"/>
-<line x1="549.4" y1="132" x2="549.4" y2="156" class="fg-engr"/>
-<text x="575.4" y="149" font-size="19" class="fg-t">engraved grid, 10 mm ×</text>
-<text x="575.4" y="174.1" font-size="19" class="fg-t">10 mm, one per half</text>
-<rect x="525.4" y="204.6" width="36" height="24" rx="3" class="fg-field"/>
-<text x="575.4" y="221.6" font-size="19" class="fg-t">field of the half outside its</text>
-<text x="575.4" y="246.7" font-size="19" class="fg-t">grid; each half 24 mm ×</text>
-<text x="575.4" y="271.8" font-size="19" class="fg-t">21 mm</text>
-<rect x="525.4" y="302.3" width="36" height="24" rx="3" class="fg-read"/>
-<text x="575.4" y="319.3" font-size="19" class="fg-t">area counted (reading</text>
-<text x="575.4" y="344.4" font-size="19" class="fg-t">variants)</text>
-<rect x="525.4" y="375" width="36" height="24" rx="3" class="fg-unread"/>
-<text x="575.4" y="392" font-size="19" class="fg-t">area not counted</text>
-<text x="525.4" y="430.5" font-size="19" class="fg-tm">Whole chamber 1.5 ml. In the</text>
-<text x="525.4" y="455.6" font-size="19" class="fg-tm">reference study the eggs tended to</text>
-<text x="525.4" y="480.7" font-size="19" class="fg-tm">collect in the central part of the</text>
-<text x="525.4" y="505.8" font-size="19" class="fg-tm">chamber, in the grids.</text>
-<text x="28" y="570.3" font-size="22" font-weight="600" class="fg-t">Reading variants</text>
-<rect x="28" y="632.3" width="174.2" height="85.8" rx="10.4" class="fg-slide"/>
-<rect x="43.6" y="647.9" width="62.4" height="54.6" rx="6.5" class="fg-unread"/>
-<rect x="61.8" y="662.2" width="26" height="26" class="fg-read"/>
-<line x1="66.1" y1="662.2" x2="66.1" y2="688.2" class="fg-engr"/>
-<line x1="70.5" y1="662.2" x2="70.5" y2="688.2" class="fg-engr"/>
-<line x1="74.8" y1="662.2" x2="74.8" y2="688.2" class="fg-engr"/>
-<line x1="79.1" y1="662.2" x2="79.1" y2="688.2" class="fg-engr"/>
-<line x1="83.5" y1="662.2" x2="83.5" y2="688.2" class="fg-engr"/>
-<rect x="124.2" y="647.9" width="62.4" height="54.6" rx="6.5" class="fg-unread"/>
-<rect x="142.4" y="662.2" width="26" height="26" class="fg-unread"/>
-<text x="28" y="750.1" font-size="22" font-weight="600" class="fg-t">One grid</text>
-<text x="28" y="776.1" font-size="19" class="fg-t2">the engraved grid of one</text>
-<text x="28" y="801.2" font-size="19" class="fg-t2">half</text>
-<text x="28" y="831.7" font-size="19" class="fg-ta">factor 100; 0.15 ml read</text>
-<rect x="260.2" y="632.3" width="174.2" height="85.8" rx="10.4" class="fg-slide"/>
-<rect x="275.8" y="647.9" width="62.4" height="54.6" rx="6.5" class="fg-unread"/>
-<rect x="294" y="662.2" width="26" height="26" class="fg-read"/>
-<line x1="298.3" y1="662.2" x2="298.3" y2="688.2" class="fg-engr"/>
-<line x1="302.7" y1="662.2" x2="302.7" y2="688.2" class="fg-engr"/>
-<line x1="307" y1="662.2" x2="307" y2="688.2" class="fg-engr"/>
-<line x1="311.3" y1="662.2" x2="311.3" y2="688.2" class="fg-engr"/>
-<line x1="315.7" y1="662.2" x2="315.7" y2="688.2" class="fg-engr"/>
-<rect x="356.4" y="647.9" width="62.4" height="54.6" rx="6.5" class="fg-unread"/>
-<rect x="374.6" y="662.2" width="26" height="26" class="fg-read"/>
-<line x1="378.9" y1="662.2" x2="378.9" y2="688.2" class="fg-engr"/>
-<line x1="383.3" y1="662.2" x2="383.3" y2="688.2" class="fg-engr"/>
-<line x1="387.6" y1="662.2" x2="387.6" y2="688.2" class="fg-engr"/>
-<line x1="391.9" y1="662.2" x2="391.9" y2="688.2" class="fg-engr"/>
-<line x1="396.3" y1="662.2" x2="396.3" y2="688.2" class="fg-engr"/>
-<text x="260.2" y="750.1" font-size="22" font-weight="600" class="fg-t">Two grids</text>
-<text x="260.2" y="776.1" font-size="19" class="fg-t2">the engraved grids of</text>
-<text x="260.2" y="801.2" font-size="19" class="fg-t2">both halves</text>
-<text x="260.2" y="831.7" font-size="19" class="fg-ta">factor 50; 0.30 ml read</text>
-<rect x="492.4" y="632.3" width="174.2" height="85.8" rx="10.4" class="fg-slide"/>
-<rect x="508" y="647.9" width="62.4" height="54.6" rx="6.5" class="fg-read"/>
-<rect x="526.2" y="662.2" width="26" height="26" class="fg-read"/>
-<line x1="530.5" y1="662.2" x2="530.5" y2="688.2" class="fg-engr"/>
-<line x1="534.9" y1="662.2" x2="534.9" y2="688.2" class="fg-engr"/>
-<line x1="539.2" y1="662.2" x2="539.2" y2="688.2" class="fg-engr"/>
-<line x1="543.5" y1="662.2" x2="543.5" y2="688.2" class="fg-engr"/>
-<line x1="547.9" y1="662.2" x2="547.9" y2="688.2" class="fg-engr"/>
-<rect x="588.6" y="647.9" width="62.4" height="54.6" rx="6.5" class="fg-read"/>
-<rect x="606.8" y="662.2" width="26" height="26" class="fg-read"/>
-<line x1="611.1" y1="662.2" x2="611.1" y2="688.2" class="fg-engr"/>
-<line x1="615.5" y1="662.2" x2="615.5" y2="688.2" class="fg-engr"/>
-<line x1="619.8" y1="662.2" x2="619.8" y2="688.2" class="fg-engr"/>
-<line x1="624.1" y1="662.2" x2="624.1" y2="688.2" class="fg-engr"/>
-<line x1="628.5" y1="662.2" x2="628.5" y2="688.2" class="fg-engr"/>
-<text x="492.4" y="750.1" font-size="22" font-weight="600" class="fg-t">Whole chamber</text>
-<text x="492.4" y="776.1" font-size="19" class="fg-t2">every field of both</text>
-<text x="492.4" y="801.2" font-size="19" class="fg-t2">halves, inside and</text>
-<text x="492.4" y="826.3" font-size="19" class="fg-t2">outside the grids</text>
-<text x="492.4" y="856.8" font-size="19" class="fg-ta">nominal factor 15;</text>
-<text x="492.4" y="881.9" font-size="19" class="fg-ta">implies 1.0 ml, the</text>
-<text x="492.4" y="907" font-size="19" class="fg-ta">chamber holds 1.5 ml</text>
-<path d="M347.3 626.3 L347.3 610.3 L579.5 610.3 L579.5 621.5" class="fg-line"/>
-<path d="M579.5 626.3 L575.1 618.3 L583.9 618.3 Z" class="fg-mark-fill"/>
-<text x="463.4" y="602.3" font-size="19" text-anchor="middle" font-weight="600" class="fg-t">p = share of the chamber's eggs seen on the grids</text>
-<line x1="834" y1="30" x2="834" y2="925.5" class="fg-grid"/>
-<text x="860" y="46" font-size="30" font-weight="700" class="fg-t fg-h">B</text>
-<text x="894" y="46" font-size="25" font-weight="600" class="fg-t fg-h">Flotation slide</text>
-<text x="894" y="72" font-size="19" class="fg-tm">a separate preparation</text>
-<path d="M896 180 L896 438 A42 42 0 0 0 980 438 L980 180 Q938 164 896 180 Z" class="fg-liquid"/>
-<path d="M896 176 L896 438 A42 42 0 0 0 980 438 L980 176" class="fg-glass"/>
-<rect x="876" y="163" width="124" height="6" rx="1.5" class="fg-slip"/>
-<ellipse cx="916.2" cy="179" rx="8" ry="5" transform="rotate(-15 916.2 179)" class="fg-egg"/>
-<ellipse cx="939.7" cy="184" rx="8" ry="5" class="fg-egg"/>
-<ellipse cx="963.2" cy="179" rx="8" ry="5" transform="rotate(15 963.2 179)" class="fg-egg"/>
-<line x1="1002" y1="166" x2="1018" y2="166" class="fg-thin"/>
-<text x="1026" y="172" font-size="19" class="fg-t2">cover slip; eggs</text>
-<text x="1026" y="197.1" font-size="19" class="fg-t2">float up to it</text>
-<line x1="1002" y1="290" x2="1018" y2="290" class="fg-thin"/>
-<text x="1026" y="296" font-size="19" class="fg-t2">suspension to a</text>
-<text x="1026" y="321.1" font-size="19" class="fg-t2">convex</text>
-<text x="1026" y="346.2" font-size="19" class="fg-t2">meniscus</text>
-<line x1="1002" y1="390" x2="1018" y2="390" class="fg-thin"/>
-<text x="1026" y="396" font-size="19" class="fg-t2">tube of 14 ml</text>
-<text x="870" y="532" font-size="21" font-weight="600" class="fg-ta">Read after 20 min; nominal</text>
-<text x="870" y="559.7" font-size="21" font-weight="600" class="fg-ta">factor 7</text>
+<svg class="fig-svg fig-wide" viewBox="0 0 1200 1176.3" role="img" aria-labelledby="f2w-title f2w-desc" focusable="false">
+<title id="f2w-title">Counting variants as a statistical model</title>
+<desc id="f2w-desc">Diagram of the four counting variants as sampling fractions, with volume read, nominal factor, recovery and dispersion, and of the path from a count to the nominal and corrected EPG, their intervals and the limits of detection.</desc>
+<rect x="0" y="0" width="1200" height="1176.3" class="fg-bg"/>
+<text x="28" y="44" font-size="30" font-weight="700" class="fg-t fg-h">A</text>
+<text x="64" y="44" font-size="25" font-weight="600" class="fg-t fg-h">Counting variants as sampling fractions</text>
+<rect x="1046" y="18" width="117.2" height="57.8" rx="7" class="fg-slide"/>
+<rect x="1056.5" y="28.5" width="42" height="36.8" rx="4.4" class="fg-field"/>
+<rect x="1068.8" y="38.1" width="17.5" height="17.5" class="fg-grid-fill"/>
+<rect x="1110.8" y="28.5" width="42" height="36.8" rx="4.4" class="fg-field"/>
+<rect x="1123" y="38.1" width="17.5" height="17.5" class="fg-grid-fill"/>
+<text x="1034" y="40" font-size="19" text-anchor="end" class="fg-tm">two-cell chamber:</text>
+<text x="1034" y="64.7" font-size="19" text-anchor="end" class="fg-tm">counting areas in P1, Fig. 2</text>
+<rect x="28" y="150" width="268" height="395.6" rx="12" class="fg-box"/>
+<text x="44" y="189" font-size="23" font-weight="600" class="fg-t">One grid</text>
+<text x="44" y="218.1" font-size="19" class="fg-tm">the engraved grid of one</text>
+<text x="44" y="243.2" font-size="19" class="fg-tm">cell</text>
+<text x="44" y="278.2" font-size="19" font-weight="600" class="fg-t2">Volume read</text>
+<rect x="44" y="288.2" width="236" height="18" rx="3" class="fg-unread"/>
+<rect x="44" y="288.2" width="23.6" height="18" rx="3" class="fg-read"/>
+<text x="44" y="333.2" font-size="19" font-weight="600" class="fg-t">0.15 ml</text>
+<line x1="44" y1="343.2" x2="280" y2="343.2" class="fg-grid"/>
+<text x="44" y="366" font-size="19" class="fg-t2">Nominal factor f</text>
+<text x="280" y="366" font-size="23" text-anchor="end" font-weight="600" class="fg-t">100</text>
+<line x1="44" y1="407.3" x2="280" y2="407.3" class="fg-grid"/>
+<text x="44" y="430.1" font-size="19" class="fg-t2">Recovery r</text>
+<text x="280" y="430.1" font-size="23" text-anchor="end" font-weight="600" class="fg-t">0.436</text>
+<text x="280" y="455.2" font-size="19" text-anchor="end" class="fg-tm">95% range 0.344 to 0.533</text>
+<line x1="44" y1="471.5" x2="280" y2="471.5" class="fg-grid"/>
+<text x="44" y="494.3" font-size="19" class="fg-t2">Dispersion k</text>
+<text x="280" y="494.3" font-size="23" text-anchor="end" font-weight="600" class="fg-t">12.8</text>
+<text x="280" y="519.4" font-size="19" text-anchor="end" class="fg-tm">95% range 1.82 to inf</text>
+<rect x="320" y="150" width="268" height="395.6" rx="12" class="fg-box"/>
+<text x="336" y="189" font-size="23" font-weight="600" class="fg-t">Two grids</text>
+<text x="336" y="218.1" font-size="19" class="fg-tm">one grid in each cell</text>
+<text x="336" y="278.2" font-size="19" font-weight="600" class="fg-t2">Volume read</text>
+<rect x="336" y="288.2" width="236" height="18" rx="3" class="fg-unread"/>
+<rect x="336" y="288.2" width="47.2" height="18" rx="3" class="fg-read"/>
+<text x="336" y="333.2" font-size="19" font-weight="600" class="fg-t">0.30 ml</text>
+<line x1="336" y1="343.2" x2="572" y2="343.2" class="fg-grid"/>
+<text x="336" y="366" font-size="19" class="fg-t2">Nominal factor f</text>
+<text x="572" y="366" font-size="23" text-anchor="end" font-weight="600" class="fg-t">50</text>
+<line x1="336" y1="407.3" x2="572" y2="407.3" class="fg-grid"/>
+<text x="336" y="430.1" font-size="19" class="fg-t2">Recovery r</text>
+<text x="572" y="430.1" font-size="23" text-anchor="end" font-weight="600" class="fg-t">0.423</text>
+<text x="572" y="455.2" font-size="19" text-anchor="end" class="fg-tm">95% range 0.354 to 0.494</text>
+<line x1="336" y1="471.5" x2="572" y2="471.5" class="fg-grid"/>
+<text x="336" y="494.3" font-size="19" class="fg-t2">Dispersion k</text>
+<text x="572" y="494.3" font-size="23" text-anchor="end" font-weight="600" class="fg-t">7.85</text>
+<text x="572" y="519.4" font-size="19" text-anchor="end" class="fg-tm">95% range 2.34 to inf</text>
+<rect x="612" y="150" width="268" height="395.6" rx="12" class="fg-box"/>
+<text x="628" y="189" font-size="23" font-weight="600" class="fg-t">Whole chamber</text>
+<text x="628" y="218.1" font-size="19" class="fg-tm">whole area of both cells</text>
+<text x="628" y="278.2" font-size="19" font-weight="600" class="fg-t2">Volume read</text>
+<rect x="628" y="288.2" width="236" height="18" rx="3" class="fg-unread"/>
+<rect x="628" y="288.2" width="157.3" height="18" rx="3" class="fg-read"/>
+<text x="628" y="333.2" font-size="19" font-weight="600" class="fg-t">1.0 ml</text>
+<line x1="628" y1="343.2" x2="864" y2="343.2" class="fg-grid"/>
+<text x="628" y="366" font-size="19" class="fg-t2">Nominal factor f</text>
+<text x="864" y="366" font-size="23" text-anchor="end" font-weight="600" class="fg-t">15</text>
+<line x1="628" y1="407.3" x2="864" y2="407.3" class="fg-grid"/>
+<text x="628" y="430.1" font-size="19" class="fg-t2">Recovery r</text>
+<text x="864" y="430.1" font-size="23" text-anchor="end" font-weight="600" class="fg-t">0.396</text>
+<text x="864" y="455.2" font-size="19" text-anchor="end" class="fg-tm">95% range 0.347 to 0.443</text>
+<line x1="628" y1="471.5" x2="864" y2="471.5" class="fg-grid"/>
+<text x="628" y="494.3" font-size="19" class="fg-t2">Dispersion k</text>
+<text x="864" y="494.3" font-size="23" text-anchor="end" font-weight="600" class="fg-t">4.36</text>
+<text x="864" y="519.4" font-size="19" text-anchor="end" class="fg-tm">95% range 2.62 to 10.1</text>
+<rect x="904" y="150" width="268" height="395.6" rx="12" class="fg-box"/>
+<text x="920" y="189" font-size="23" font-weight="600" class="fg-t">Flotation slide</text>
+<text x="920" y="218.1" font-size="19" class="fg-tm">a separate preparation: the</text>
+<text x="920" y="243.2" font-size="19" class="fg-tm">cover slip of the tube</text>
+<text x="920" y="278.2" font-size="19" font-weight="600" class="fg-t2">Volume read</text>
+<rect x="920" y="288.2" width="236" height="18" rx="3" class="fg-unread"/>
+<text x="920" y="333.2" font-size="19" class="fg-tm">not defined by a volume</text>
+<line x1="920" y1="343.2" x2="1156" y2="343.2" class="fg-grid"/>
+<text x="920" y="366" font-size="19" class="fg-t2">Nominal factor f</text>
+<text x="1156" y="366" font-size="23" text-anchor="end" font-weight="600" class="fg-t">7</text>
+<line x1="920" y1="407.3" x2="1156" y2="407.3" class="fg-grid"/>
+<text x="920" y="430.1" font-size="19" class="fg-t2">Recovery r</text>
+<text x="1156" y="430.1" font-size="23" text-anchor="end" font-weight="600" class="fg-t">0.161</text>
+<text x="1156" y="455.2" font-size="19" text-anchor="end" class="fg-tm">95% range 0.135 to 0.187</text>
+<line x1="920" y1="471.5" x2="1156" y2="471.5" class="fg-grid"/>
+<text x="920" y="494.3" font-size="19" class="fg-t2">Dispersion k</text>
+<text x="1156" y="494.3" font-size="23" text-anchor="end" font-weight="600" class="fg-t">1.72</text>
+<text x="1156" y="519.4" font-size="19" text-anchor="end" class="fg-tm">95% range 1.14 to 2.97</text>
+<path d="M454 146 L454 128 L746 128 L746 141.2" class="fg-line"/>
+<path d="M746 146 L741.6 138 L750.4 138 Z" class="fg-mark-fill"/>
+<text x="600" y="118" font-size="19" text-anchor="middle" font-weight="600" class="fg-t">p = 0.4088: share of the chamber's eggs on the two grids (<tspan font-style="italic">A. suum</tspan>, pig faeces; E19)</text>
+<text x="28" y="579.6" font-size="19" class="fg-tm">r and k: built-in profiles of <tspan font-style="italic">Toxocara canis</tspan> in dog faeces (E10a to E10d); egg loss = 1 − r; volume read on the scale of the chamber</text>
+<text x="28" y="604.7" font-size="19" class="fg-tm">(1.5 ml)</text>
+<text x="28" y="677.3" font-size="30" font-weight="700" class="fg-t fg-h">B</text>
+<text x="64" y="677.3" font-size="25" font-weight="600" class="fg-t fg-h">From count to estimate and interval</text>
+<rect x="28" y="711.3" width="338.7" height="215.6" rx="12" class="fg-box"/>
+<text x="44" y="748.2" font-size="22" font-weight="600" class="fg-t">Count N</text>
+<text x="44" y="797.2" font-size="19" class="fg-t2">eggs counted in the area read;</text>
+<text x="44" y="822.3" font-size="19" class="fg-t2">replicate readings are pooled</text>
+<line x1="44" y1="832.3" x2="350.7" y2="832.3" class="fg-grid"/>
+<text x="44" y="859.4" font-size="19" font-weight="600" class="fg-ta">E04: N = 6, whole chamber, <tspan font-style="italic">T.</tspan></text>
+<text x="44" y="884.5" font-size="19" font-weight="600" class="fg-ta"><tspan font-style="italic">canis</tspan>, dog</text>
+<rect x="430.7" y="711.3" width="338.7" height="215.6" rx="12" class="fg-box-acc"/>
+<text x="446.7" y="748.2" font-size="22" font-weight="600" class="fg-t">Nominal EPG = N × f</text>
+<text x="446.7" y="797.2" font-size="19" class="fg-t2">exact Poisson interval: counting</text>
+<text x="446.7" y="822.3" font-size="19" class="fg-t2">error only, no egg loss</text>
+<line x1="446.7" y1="832.3" x2="753.3" y2="832.3" class="fg-grid"/>
+<text x="446.7" y="859.4" font-size="19" font-weight="600" class="fg-ta">90 (33.0 to 195.9); f = 15</text>
+<rect x="833.3" y="711.3" width="338.7" height="215.6" rx="12" class="fg-box-acc"/>
+<text x="849.3" y="748.2" font-size="22" font-weight="600" class="fg-t">Corrected EPG = N × f / r</text>
+<text x="849.3" y="797.2" font-size="19" class="fg-t2">interval: Poisson counts if k is</text>
+<text x="849.3" y="822.3" font-size="19" class="fg-t2">infinite; otherwise negative</text>
+<text x="849.3" y="847.4" font-size="19" class="fg-t2">binomial counts, variance = mean +</text>
+<text x="849.3" y="872.5" font-size="19" class="fg-t2">mean²/k</text>
+<line x1="849.3" y1="882.5" x2="1156" y2="882.5" class="fg-grid"/>
+<text x="849.3" y="909.6" font-size="19" font-weight="600" class="fg-ta">276 (80 to 1249); factor 46, k = 4.4</text>
+<path d="M370.7 757.3 L421.3 757.3" class="fg-flow"/>
+<path d="M426.7 757.3 L417.7 762.2 L417.7 752.3 Z" class="fg-head"/>
+<text x="398.7" y="745.3" font-size="19" text-anchor="middle" font-weight="600" class="fg-ta">× f</text>
+<path d="M773.3 757.3 L823.9 757.3" class="fg-flow"/>
+<path d="M829.3 757.3 L820.3 762.2 L820.3 752.3 Z" class="fg-head"/>
+<text x="801.3" y="745.3" font-size="19" text-anchor="middle" font-weight="600" class="fg-ta">÷ r</text>
+<rect x="833.3" y="982.9" width="338.7" height="165.4" rx="12" class="fg-box-soft"/>
+<text x="849.3" y="1019.8" font-size="22" font-weight="600" class="fg-t">LOD = f × m(k) / r</text>
+<text x="849.3" y="1068.8" font-size="19" class="fg-t2">m(k): mean count at which P(count</text>
+<text x="849.3" y="1093.9" font-size="19" class="fg-t2">≥ 1) is 0.5 or 0.95</text>
+<line x1="849.3" y1="1103.9" x2="1156" y2="1103.9" class="fg-grid"/>
+<text x="849.3" y="1131" font-size="19" font-weight="600" class="fg-ta">LOD50 25 EPG, LOD95 154 EPG</text>
+<path d="M1002.7 930.9 L1002.7 974.1" class="fg-line"/>
+<path d="M1002.7 978.9 L998.3 970.9 L1007.1 970.9 Z" class="fg-mark-fill"/>
+<text x="1014.7" y="960.9" font-size="19" class="fg-tm">same f, r and k</text>
+<text x="28" y="1009.9" font-size="19" class="fg-tm">Whole chamber of a built-in combination: the published factor (46 (<tspan font-style="italic">T. canis</tspan>), 28 (<tspan font-style="italic">Trichuris</tspan></text>
+<text x="28" y="1034.9" font-size="19" class="fg-tm">spp.), 21 (<tspan font-style="italic">A. suum</tspan>)) takes the place of f / r.</text>
 </svg>
-<svg class="fig-svg fig-narrow" viewBox="0 0 600 2852.6" role="img" aria-labelledby="f2n-title f2n-desc" focusable="false">
-<title id="f2n-title">McMaster chamber and counting variants</title>
-<desc id="f2n-desc">Schematic of a McMaster chamber with two halves, each with an engraved grid, showing the areas read as one grid, two grids and whole chamber, and a separate flotation tube with a cover slip.</desc>
-<rect x="0" y="0" width="600" height="2852.6" class="fg-bg"/>
+<svg class="fig-svg fig-narrow" viewBox="0 0 600 3792.9" role="img" aria-labelledby="f2n-title f2n-desc" focusable="false">
+<title id="f2n-title">Counting variants as a statistical model</title>
+<desc id="f2n-desc">Diagram of the four counting variants as sampling fractions, with volume read, nominal factor, recovery and dispersion, and of the path from a count to the nominal and corrected EPG, their intervals and the limits of detection.</desc>
+<rect x="0" y="0" width="600" height="3792.9" class="fg-bg"/>
 <text x="20" y="46" font-size="37" font-weight="700" class="fg-t fg-h">A</text>
-<text x="64" y="46" font-size="33" font-weight="600" class="fg-t fg-h">One McMaster chamber with</text>
-<text x="64" y="89.6" font-size="33" font-weight="600" class="fg-t fg-h">two halves</text>
-<text x="60" y="134.4" font-size="27" class="fg-tm">plan view, schematic; halves and grids in</text>
-<text x="60" y="170.1" font-size="27" class="fg-tm">their stated proportions; no depth is stated</text>
-<rect x="60" y="256.2" width="502.5" height="247.5" rx="30" class="fg-slide"/>
-<rect x="105" y="301.2" width="180" height="157.5" rx="18.8" class="fg-field"/>
-<rect x="157.5" y="342.5" width="75" height="75" class="fg-grid-fill"/>
-<line x1="170" y1="342.5" x2="170" y2="417.5" class="fg-engr"/>
-<line x1="182.5" y1="342.5" x2="182.5" y2="417.5" class="fg-engr"/>
-<line x1="195" y1="342.5" x2="195" y2="417.5" class="fg-engr"/>
-<line x1="207.5" y1="342.5" x2="207.5" y2="417.5" class="fg-engr"/>
-<line x1="220" y1="342.5" x2="220" y2="417.5" class="fg-engr"/>
-<rect x="337.5" y="301.2" width="180" height="157.5" rx="18.8" class="fg-field"/>
-<rect x="390" y="342.5" width="75" height="75" class="fg-grid-fill"/>
-<line x1="402.5" y1="342.5" x2="402.5" y2="417.5" class="fg-engr"/>
-<line x1="415" y1="342.5" x2="415" y2="417.5" class="fg-engr"/>
-<line x1="427.5" y1="342.5" x2="427.5" y2="417.5" class="fg-engr"/>
-<line x1="440" y1="342.5" x2="440" y2="417.5" class="fg-engr"/>
-<line x1="452.5" y1="342.5" x2="452.5" y2="417.5" class="fg-engr"/>
-<line x1="105" y1="242.2" x2="285" y2="242.2" class="fg-dim"/>
-<line x1="105" y1="236.2" x2="105" y2="248.2" class="fg-dim"/>
-<line x1="285" y1="236.2" x2="285" y2="248.2" class="fg-dim"/>
-<text x="195" y="233.2" font-size="27" text-anchor="middle" class="fg-t2">24 mm</text>
-<line x1="44" y1="301.2" x2="44" y2="458.7" class="fg-dim"/>
-<line x1="38" y1="301.2" x2="50" y2="301.2" class="fg-dim"/>
-<line x1="38" y1="458.7" x2="50" y2="458.7" class="fg-dim"/>
-<text x="44" y="380" font-size="27" text-anchor="middle" dy="-9" transform="rotate(-90 44 380)" class="fg-t2">21 mm</text>
-<line x1="477" y1="342.5" x2="477" y2="417.5" class="fg-dim"/>
-<line x1="471" y1="342.5" x2="483" y2="342.5" class="fg-dim"/>
-<line x1="471" y1="417.5" x2="483" y2="417.5" class="fg-dim"/>
-<text x="477" y="380" font-size="27" text-anchor="middle" dy="33" transform="rotate(-90 477 380)" class="fg-t2">10 mm</text>
-<text x="195" y="537.7" font-size="27" text-anchor="middle" font-weight="600" class="fg-t2">left half</text>
-<text x="427.5" y="537.7" font-size="27" text-anchor="middle" font-weight="600" class="fg-t2">right half</text>
-<rect x="20" y="577.7" width="36" height="24" class="fg-grid-fill"/>
-<line x1="32" y1="577.7" x2="32" y2="601.7" class="fg-engr"/>
-<line x1="44" y1="577.7" x2="44" y2="601.7" class="fg-engr"/>
-<text x="70" y="594.7" font-size="27" class="fg-t">engraved grid, 10 mm × 10 mm, one per</text>
-<text x="70" y="630.3" font-size="27" class="fg-t">half</text>
-<rect x="20" y="664.5" width="36" height="24" rx="3" class="fg-field"/>
-<text x="70" y="681.5" font-size="27" class="fg-t">field of the half outside its grid; each half</text>
-<text x="70" y="717.1" font-size="27" class="fg-t">24 mm × 21 mm</text>
-<rect x="20" y="751.3" width="36" height="24" rx="3" class="fg-read"/>
-<text x="70" y="768.3" font-size="27" class="fg-t">area counted (reading variants)</text>
-<rect x="20" y="802.4" width="36" height="24" rx="3" class="fg-unread"/>
-<text x="70" y="819.4" font-size="27" class="fg-t">area not counted</text>
-<text x="20" y="871.6" font-size="27" class="fg-tm">Whole chamber 1.5 ml. In the reference study</text>
-<text x="20" y="907.2" font-size="27" class="fg-tm">the eggs tended to collect in the central part of</text>
-<text x="20" y="942.9" font-size="27" class="fg-tm">the chamber, in the grids.</text>
-<text x="20" y="1019" font-size="29" font-weight="600" class="fg-t">Reading variants</text>
-<rect x="20" y="1053" width="361.8" height="178.2" rx="21.6" class="fg-slide"/>
-<rect x="52.4" y="1085.4" width="129.6" height="113.4" rx="13.5" class="fg-unread"/>
-<rect x="90.2" y="1115.1" width="54" height="54" class="fg-read"/>
-<line x1="99.2" y1="1115.1" x2="99.2" y2="1169.1" class="fg-engr"/>
-<line x1="108.2" y1="1115.1" x2="108.2" y2="1169.1" class="fg-engr"/>
-<line x1="117.2" y1="1115.1" x2="117.2" y2="1169.1" class="fg-engr"/>
-<line x1="126.2" y1="1115.1" x2="126.2" y2="1169.1" class="fg-engr"/>
-<line x1="135.2" y1="1115.1" x2="135.2" y2="1169.1" class="fg-engr"/>
-<rect x="219.8" y="1085.4" width="129.6" height="113.4" rx="13.5" class="fg-unread"/>
-<rect x="257.6" y="1115.1" width="54" height="54" class="fg-unread"/>
-<text x="20" y="1269.2" font-size="29" font-weight="600" class="fg-t">One grid</text>
-<text x="20" y="1303.2" font-size="27" class="fg-t2">the engraved grid of one half</text>
-<text x="20" y="1343.4" font-size="27" class="fg-ta">factor 100; 0.15 ml read</text>
-<rect x="20" y="1407.5" width="361.8" height="178.2" rx="21.6" class="fg-slide"/>
-<rect x="52.4" y="1439.9" width="129.6" height="113.4" rx="13.5" class="fg-unread"/>
-<rect x="90.2" y="1469.6" width="54" height="54" class="fg-read"/>
-<line x1="99.2" y1="1469.6" x2="99.2" y2="1523.6" class="fg-engr"/>
-<line x1="108.2" y1="1469.6" x2="108.2" y2="1523.6" class="fg-engr"/>
-<line x1="117.2" y1="1469.6" x2="117.2" y2="1523.6" class="fg-engr"/>
-<line x1="126.2" y1="1469.6" x2="126.2" y2="1523.6" class="fg-engr"/>
-<line x1="135.2" y1="1469.6" x2="135.2" y2="1523.6" class="fg-engr"/>
-<rect x="219.8" y="1439.9" width="129.6" height="113.4" rx="13.5" class="fg-unread"/>
-<rect x="257.6" y="1469.6" width="54" height="54" class="fg-read"/>
-<line x1="266.6" y1="1469.6" x2="266.6" y2="1523.6" class="fg-engr"/>
-<line x1="275.6" y1="1469.6" x2="275.6" y2="1523.6" class="fg-engr"/>
-<line x1="284.6" y1="1469.6" x2="284.6" y2="1523.6" class="fg-engr"/>
-<line x1="293.6" y1="1469.6" x2="293.6" y2="1523.6" class="fg-engr"/>
-<line x1="302.6" y1="1469.6" x2="302.6" y2="1523.6" class="fg-engr"/>
-<text x="20" y="1623.7" font-size="29" font-weight="600" class="fg-t">Two grids</text>
-<text x="20" y="1657.7" font-size="27" class="fg-t2">the engraved grids of both halves</text>
-<text x="20" y="1697.9" font-size="27" class="fg-ta">factor 50; 0.30 ml read</text>
-<text x="20" y="1744" font-size="27" font-weight="600" class="fg-t">p = share of the chamber's eggs seen on the</text>
-<text x="20" y="1779.7" font-size="27" font-weight="600" class="fg-t">grids (two grids within the whole chamber)</text>
-<rect x="20" y="1843.8" width="361.8" height="178.2" rx="21.6" class="fg-slide"/>
-<rect x="52.4" y="1876.2" width="129.6" height="113.4" rx="13.5" class="fg-read"/>
-<rect x="90.2" y="1905.9" width="54" height="54" class="fg-read"/>
-<line x1="99.2" y1="1905.9" x2="99.2" y2="1959.9" class="fg-engr"/>
-<line x1="108.2" y1="1905.9" x2="108.2" y2="1959.9" class="fg-engr"/>
-<line x1="117.2" y1="1905.9" x2="117.2" y2="1959.9" class="fg-engr"/>
-<line x1="126.2" y1="1905.9" x2="126.2" y2="1959.9" class="fg-engr"/>
-<line x1="135.2" y1="1905.9" x2="135.2" y2="1959.9" class="fg-engr"/>
-<rect x="219.8" y="1876.2" width="129.6" height="113.4" rx="13.5" class="fg-read"/>
-<rect x="257.6" y="1905.9" width="54" height="54" class="fg-read"/>
-<line x1="266.6" y1="1905.9" x2="266.6" y2="1959.9" class="fg-engr"/>
-<line x1="275.6" y1="1905.9" x2="275.6" y2="1959.9" class="fg-engr"/>
-<line x1="284.6" y1="1905.9" x2="284.6" y2="1959.9" class="fg-engr"/>
-<line x1="293.6" y1="1905.9" x2="293.6" y2="1959.9" class="fg-engr"/>
-<line x1="302.6" y1="1905.9" x2="302.6" y2="1959.9" class="fg-engr"/>
-<text x="20" y="2060" font-size="29" font-weight="600" class="fg-t">Whole chamber</text>
-<text x="20" y="2094" font-size="27" class="fg-t2">every field of both halves, inside and outside</text>
-<text x="20" y="2129.6" font-size="27" class="fg-t2">the grids</text>
-<text x="20" y="2169.8" font-size="27" class="fg-ta">nominal factor 15; implies 1.0 ml, the chamber</text>
-<text x="20" y="2205.4" font-size="27" class="fg-ta">holds 1.5 ml</text>
-<line x1="20" y1="2257.6" x2="580" y2="2257.6" class="fg-grid"/>
-<text x="20" y="2305.6" font-size="37" font-weight="700" class="fg-t fg-h">B</text>
-<text x="60" y="2305.6" font-size="33" font-weight="600" class="fg-t fg-h">Flotation slide</text>
-<text x="60" y="2339.6" font-size="27" class="fg-tm">a separate preparation</text>
-<path d="M52 2431.6 L52 2713.6 A48 48 0 0 0 148 2713.6 L148 2431.6 Q100 2415.6 52 2431.6 Z" class="fg-liquid"/>
-<path d="M52 2427.6 L52 2713.6 A48 48 0 0 0 148 2713.6 L148 2427.6" class="fg-glass"/>
-<rect x="32" y="2414.6" width="136" height="6" rx="1.5" class="fg-slip"/>
-<ellipse cx="75" cy="2430.6" rx="8" ry="5" transform="rotate(-15 75 2430.6)" class="fg-egg"/>
-<ellipse cx="101.9" cy="2435.6" rx="8" ry="5" class="fg-egg"/>
-<ellipse cx="128.8" cy="2430.6" rx="8" ry="5" transform="rotate(15 128.8 2430.6)" class="fg-egg"/>
-<line x1="170" y1="2417.6" x2="186" y2="2417.6" class="fg-thin"/>
-<text x="194" y="2423.6" font-size="27" class="fg-t2">cover slip; eggs float up to it</text>
-<line x1="170" y1="2541.6" x2="186" y2="2541.6" class="fg-thin"/>
-<text x="194" y="2547.6" font-size="27" class="fg-t2">suspension to a convex</text>
-<text x="194" y="2583.2" font-size="27" class="fg-t2">meniscus</text>
-<line x1="170" y1="2662.6" x2="186" y2="2662.6" class="fg-thin"/>
-<text x="194" y="2668.6" font-size="27" class="fg-t2">tube of 14 ml</text>
-<text x="26" y="2813.6" font-size="29" font-weight="600" class="fg-ta">Read after 20 min; nominal factor 7</text>
+<text x="64" y="46" font-size="33" font-weight="600" class="fg-t fg-h">Counting variants as sampling</text>
+<text x="64" y="89.6" font-size="33" font-weight="600" class="fg-t fg-h">fractions</text>
+<rect x="20" y="128.4" width="127.3" height="62.7" rx="7.6" class="fg-slide"/>
+<rect x="31.4" y="139.8" width="45.6" height="39.9" rx="4.8" class="fg-field"/>
+<rect x="44.7" y="150.3" width="19" height="19" class="fg-grid-fill"/>
+<rect x="90.3" y="139.8" width="45.6" height="39.9" rx="4.8" class="fg-field"/>
+<rect x="103.6" y="150.3" width="19" height="19" class="fg-grid-fill"/>
+<text x="163.3" y="155.8" font-size="27" class="fg-tm">two-cell chamber:</text>
+<text x="163.3" y="189.5" font-size="27" class="fg-tm">areas in P1, Fig. 2</text>
+<rect x="20" y="221.1" width="560" height="472.5" rx="12" class="fg-box"/>
+<text x="38" y="270.1" font-size="31" font-weight="600" class="fg-t">One grid</text>
+<text x="38" y="309.8" font-size="27" class="fg-tm">the engraved grid of one cell</text>
+<text x="38" y="352.8" font-size="27" font-weight="600" class="fg-t2">Volume read</text>
+<rect x="38" y="362.8" width="524" height="18" rx="3" class="fg-unread"/>
+<rect x="38" y="362.8" width="52.4" height="18" rx="3" class="fg-read"/>
+<text x="38" y="415.8" font-size="27" font-weight="600" class="fg-t">0.15 ml</text>
+<line x1="38" y1="425.8" x2="562" y2="425.8" class="fg-grid"/>
+<text x="38" y="458.1" font-size="27" class="fg-t2">Nominal factor f</text>
+<text x="562" y="458.1" font-size="31" text-anchor="end" font-weight="600" class="fg-t">100</text>
+<line x1="38" y1="511" x2="562" y2="511" class="fg-grid"/>
+<text x="38" y="543.4" font-size="27" class="fg-t2">Recovery r</text>
+<text x="562" y="543.4" font-size="31" text-anchor="end" font-weight="600" class="fg-t">0.436</text>
+<text x="562" y="579.1" font-size="27" text-anchor="end" class="fg-tm">95% range 0.344 to 0.533</text>
+<line x1="38" y1="596.3" x2="562" y2="596.3" class="fg-grid"/>
+<text x="38" y="628.7" font-size="27" class="fg-t2">Dispersion k</text>
+<text x="562" y="628.7" font-size="31" text-anchor="end" font-weight="600" class="fg-t">12.8</text>
+<text x="562" y="664.3" font-size="27" text-anchor="end" class="fg-tm">95% range 1.82 to inf</text>
+<rect x="20" y="709.6" width="560" height="472.5" rx="12" class="fg-box"/>
+<text x="38" y="758.6" font-size="31" font-weight="600" class="fg-t">Two grids</text>
+<text x="38" y="798.2" font-size="27" class="fg-tm">one grid in each cell</text>
+<text x="38" y="841.2" font-size="27" font-weight="600" class="fg-t2">Volume read</text>
+<rect x="38" y="851.2" width="524" height="18" rx="3" class="fg-unread"/>
+<rect x="38" y="851.2" width="104.8" height="18" rx="3" class="fg-read"/>
+<text x="38" y="904.2" font-size="27" font-weight="600" class="fg-t">0.30 ml</text>
+<line x1="38" y1="914.2" x2="562" y2="914.2" class="fg-grid"/>
+<text x="38" y="946.6" font-size="27" class="fg-t2">Nominal factor f</text>
+<text x="562" y="946.6" font-size="31" text-anchor="end" font-weight="600" class="fg-t">50</text>
+<line x1="38" y1="999.5" x2="562" y2="999.5" class="fg-grid"/>
+<text x="38" y="1031.9" font-size="27" class="fg-t2">Recovery r</text>
+<text x="562" y="1031.9" font-size="31" text-anchor="end" font-weight="600" class="fg-t">0.423</text>
+<text x="562" y="1067.6" font-size="27" text-anchor="end" class="fg-tm">95% range 0.354 to 0.494</text>
+<line x1="38" y1="1084.8" x2="562" y2="1084.8" class="fg-grid"/>
+<text x="38" y="1117.2" font-size="27" class="fg-t2">Dispersion k</text>
+<text x="562" y="1117.2" font-size="31" text-anchor="end" font-weight="600" class="fg-t">7.85</text>
+<text x="562" y="1152.8" font-size="27" text-anchor="end" class="fg-tm">95% range 2.34 to inf</text>
+<text x="20" y="1225.1" font-size="27" font-weight="600" class="fg-t">p = 0.4088: share of the chamber's eggs on</text>
+<text x="20" y="1260.7" font-size="27" font-weight="600" class="fg-t">the two grids (<tspan font-style="italic">A. suum</tspan>, pig faeces; E19)</text>
+<rect x="20" y="1296.9" width="560" height="472.5" rx="12" class="fg-box"/>
+<text x="38" y="1345.9" font-size="31" font-weight="600" class="fg-t">Whole chamber</text>
+<text x="38" y="1385.5" font-size="27" class="fg-tm">whole area of both cells</text>
+<text x="38" y="1428.5" font-size="27" font-weight="600" class="fg-t2">Volume read</text>
+<rect x="38" y="1438.5" width="524" height="18" rx="3" class="fg-unread"/>
+<rect x="38" y="1438.5" width="349.3" height="18" rx="3" class="fg-read"/>
+<text x="38" y="1491.5" font-size="27" font-weight="600" class="fg-t">1.0 ml</text>
+<line x1="38" y1="1501.5" x2="562" y2="1501.5" class="fg-grid"/>
+<text x="38" y="1533.9" font-size="27" class="fg-t2">Nominal factor f</text>
+<text x="562" y="1533.9" font-size="31" text-anchor="end" font-weight="600" class="fg-t">15</text>
+<line x1="38" y1="1586.8" x2="562" y2="1586.8" class="fg-grid"/>
+<text x="38" y="1619.2" font-size="27" class="fg-t2">Recovery r</text>
+<text x="562" y="1619.2" font-size="31" text-anchor="end" font-weight="600" class="fg-t">0.396</text>
+<text x="562" y="1654.8" font-size="27" text-anchor="end" class="fg-tm">95% range 0.347 to 0.443</text>
+<line x1="38" y1="1672.1" x2="562" y2="1672.1" class="fg-grid"/>
+<text x="38" y="1704.5" font-size="27" class="fg-t2">Dispersion k</text>
+<text x="562" y="1704.5" font-size="31" text-anchor="end" font-weight="600" class="fg-t">4.36</text>
+<text x="562" y="1740.1" font-size="27" text-anchor="end" class="fg-tm">95% range 2.62 to 10.1</text>
+<rect x="20" y="1785.3" width="560" height="508.1" rx="12" class="fg-box"/>
+<text x="38" y="1834.3" font-size="31" font-weight="600" class="fg-t">Flotation slide</text>
+<text x="38" y="1874" font-size="27" class="fg-tm">a separate preparation: the cover slip of the</text>
+<text x="38" y="1909.6" font-size="27" class="fg-tm">tube</text>
+<text x="38" y="1952.6" font-size="27" font-weight="600" class="fg-t2">Volume read</text>
+<rect x="38" y="1962.6" width="524" height="18" rx="3" class="fg-unread"/>
+<text x="38" y="2015.6" font-size="27" class="fg-tm">not defined by a volume</text>
+<line x1="38" y1="2025.6" x2="562" y2="2025.6" class="fg-grid"/>
+<text x="38" y="2058" font-size="27" class="fg-t2">Nominal factor f</text>
+<text x="562" y="2058" font-size="31" text-anchor="end" font-weight="600" class="fg-t">7</text>
+<line x1="38" y1="2110.9" x2="562" y2="2110.9" class="fg-grid"/>
+<text x="38" y="2143.3" font-size="27" class="fg-t2">Recovery r</text>
+<text x="562" y="2143.3" font-size="31" text-anchor="end" font-weight="600" class="fg-t">0.161</text>
+<text x="562" y="2178.9" font-size="27" text-anchor="end" class="fg-tm">95% range 0.135 to 0.187</text>
+<line x1="38" y1="2196.2" x2="562" y2="2196.2" class="fg-grid"/>
+<text x="38" y="2228.6" font-size="27" class="fg-t2">Dispersion k</text>
+<text x="562" y="2228.6" font-size="31" text-anchor="end" font-weight="600" class="fg-t">1.72</text>
+<text x="562" y="2264.2" font-size="27" text-anchor="end" class="fg-tm">95% range 1.14 to 2.97</text>
+<text x="20" y="2336.5" font-size="27" class="fg-tm">r and k: built-in profiles of <tspan font-style="italic">Toxocara canis</tspan> in</text>
+<text x="20" y="2372.1" font-size="27" class="fg-tm">dog faeces (E10a to E10d); egg loss = 1 − r;</text>
+<text x="20" y="2407.7" font-size="27" class="fg-tm">volume read on the scale of the chamber</text>
+<text x="20" y="2443.4" font-size="27" class="fg-tm">(1.5 ml)</text>
+<text x="20" y="2511.5" font-size="37" font-weight="700" class="fg-t fg-h">B</text>
+<text x="64" y="2511.5" font-size="33" font-weight="600" class="fg-t fg-h">From count to estimate and</text>
+<text x="64" y="2555.1" font-size="33" font-weight="600" class="fg-t fg-h">interval</text>
+<rect x="20" y="2595.9" width="560" height="216.7" rx="12" class="fg-box"/>
+<text x="38" y="2642.4" font-size="30" font-weight="600" class="fg-t">Count N</text>
+<text x="38" y="2710.1" font-size="27" class="fg-t2">eggs counted in the area read; replicate</text>
+<text x="38" y="2745.7" font-size="27" class="fg-t2">readings are pooled</text>
+<line x1="38" y1="2755.7" x2="562" y2="2755.7" class="fg-grid"/>
+<text x="38" y="2793.4" font-size="27" font-weight="600" class="fg-ta">E04: N = 6, whole chamber, <tspan font-style="italic">T. canis</tspan>, dog</text>
+<path d="M80 2814.7 L80 2853.3" class="fg-flow"/>
+<path d="M80 2858.7 L75 2849.7 L85 2849.7 Z" class="fg-head"/>
+<text x="96" y="2844.7" font-size="27" font-weight="600" class="fg-ta">× f</text>
+<rect x="20" y="2860.7" width="560" height="216.7" rx="12" class="fg-box-acc"/>
+<text x="38" y="2907.2" font-size="30" font-weight="600" class="fg-t">Nominal EPG = N × f</text>
+<text x="38" y="2974.8" font-size="27" class="fg-t2">exact Poisson interval: counting error only,</text>
+<text x="38" y="3010.4" font-size="27" class="fg-t2">no egg loss</text>
+<line x1="38" y1="3020.4" x2="562" y2="3020.4" class="fg-grid"/>
+<text x="38" y="3058.1" font-size="27" font-weight="600" class="fg-ta">90 (33.0 to 195.9); f = 15</text>
+<path d="M80 3079.4 L80 3118" class="fg-flow"/>
+<path d="M80 3123.4 L75 3114.4 L85 3114.4 Z" class="fg-head"/>
+<text x="96" y="3109.4" font-size="27" font-weight="600" class="fg-ta">÷ r</text>
+<rect x="20" y="3125.4" width="560" height="252.4" rx="12" class="fg-box-acc"/>
+<text x="38" y="3171.9" font-size="30" font-weight="600" class="fg-t">Corrected EPG = N × f / r</text>
+<text x="38" y="3239.5" font-size="27" class="fg-t2">interval: Poisson counts if k is infinite;</text>
+<text x="38" y="3275.2" font-size="27" class="fg-t2">otherwise negative binomial counts,</text>
+<text x="38" y="3310.8" font-size="27" class="fg-t2">variance = mean + mean²/k</text>
+<line x1="38" y1="3320.8" x2="562" y2="3320.8" class="fg-grid"/>
+<text x="38" y="3358.4" font-size="27" font-weight="600" class="fg-ta">276 (80 to 1249); factor 46, k = 4.4</text>
+<path d="M80 3379.7 L80 3418.9" class="fg-line"/>
+<path d="M80 3423.7 L75.6 3415.7 L84.4 3415.7 Z" class="fg-mark-fill"/>
+<rect x="20" y="3425.7" width="560" height="216.7" rx="12" class="fg-box-soft"/>
+<text x="38" y="3472.2" font-size="30" font-weight="600" class="fg-t">LOD = f × m(k) / r</text>
+<text x="38" y="3539.9" font-size="27" class="fg-t2">m(k): mean count at which P(count ≥ 1) is</text>
+<text x="38" y="3575.5" font-size="27" class="fg-t2">0.5 or 0.95</text>
+<line x1="38" y1="3585.5" x2="562" y2="3585.5" class="fg-grid"/>
+<text x="38" y="3623.2" font-size="27" font-weight="600" class="fg-ta">LOD50 25 EPG, LOD95 154 EPG</text>
+<text x="20" y="3689.5" font-size="27" class="fg-tm">Whole chamber of a built-in combination: the</text>
+<text x="20" y="3725.1" font-size="27" class="fg-tm">published factor (46 (<tspan font-style="italic">T. canis</tspan>), 28 (<tspan font-style="italic">Trichuris</tspan></text>
+<text x="20" y="3760.7" font-size="27" class="fg-tm">spp.), 21 (<tspan font-style="italic">A. suum</tspan>)) takes the place of f / r.</text>
 </svg>
-</div><figcaption><span class="plate-num">Figure 2.</span> <span class="plate-title">McMaster chamber and counting variants.</span> Schematic redrawn from the description in Kochanowski et al. <a class="cite" href="#ref-kochanowski2013">[1]</a> and the package; the halves and grids are drawn in their stated proportions, other details are schematic, and no depth is shown. (A) The FiBL McMaster chamber has two halves; each half (<span class="par" title="Source: Kochanowski et al. 2013, Folia Parasitologica 60: 264-272, Materials and Methods (p. 265); geometry confirmed by the author">24 mm × 21 mm</span>) carries one engraved grid (<span class="par" title="Source: factors.py docstring; Kochanowski et al. 2013, Folia Parasitologica 60: 264-272, Materials and Methods (p. 265)">10 mm × 10 mm</span>) and the field of that half outside the grid; the whole chamber holds <span class="par" title="Source: factors.py CHAMBER_ML and docstring; README, Whole-chamber factor">1.5 ml</span>. One grid is the grid of one half (nominal factor <span class="par" title="Source: RAYNAUD_FACTORS">100</span>), two grids are the grids of both halves (<span class="par" title="Source: RAYNAUD_FACTORS">50</span>), and the whole chamber is every field of both halves, inside and outside the grids (<span class="par" title="Source: RAYNAUD_FACTORS">15</span>). p is the share of the chamber&#x27;s eggs that lie on the two grids. (B) Flotation slide: a <span class="par" title="Source: factors.py docstring; Kochanowski et al. 2013, Folia Parasitologica 60: 264-272, Materials and Methods (p. 265)">14 ml</span> tube filled to a convex meniscus, with a cover slip on top (nominal factor <span class="par" title="Source: RAYNAUD_FACTORS">7</span>). <a class="plate-file" href="https://github.com/maciejkochanowski/mcmaster-epg/blob/main/docs/protocol/figures/fig02-chamber.svg" rel="noopener">SVG file</a></figcaption></figure>
+</div><figcaption><span class="plate-num">Figure 2.</span> <span class="plate-title">Counting variants as a statistical model.</span> (A) Each counting variant reads a fraction of the suspension: one grid (the engraved grid of one cell), two grids (one grid in each cell), the whole chamber (the whole area of both cells) or the flotation slide (a separate preparation). The bar shows the volume read that the nominal factor implies, on the scale of the chamber (<span class="par" title="Source: factors.py CHAMBER_ML and docstring; README, Whole-chamber factor">1.5 ml</span>); the flotation slide is not defined by a volume. A method profile adds the recovery r (egg loss is 1 − r) and the dispersion k between independently prepared samples, here the built-in profiles of <em>Toxocara canis</em> in dog faeces (examples E10a to E10d). The share p of the chamber&#x27;s eggs that lie on the two grids links the two grids with the whole chamber in the sequential reading protocol (<em>Ascaris suum</em> in pig faeces, example E19). (B) The count enters the nominal EPG with an exact Poisson interval and the corrected EPG with an interval for Poisson or negative binomial counts; the limits of detection follow from the same factor, recovery and k. Worked values: example E04. The counting areas themselves are shown in <a href="https://www.protocols.io/view/quantitative-faecal-egg-count-by-the-mcmaster-tech-ktc4cwiyx" rel="noopener">Fig. 2 of P1</a>. <a class="plate-file" href="https://github.com/maciejkochanowski/mcmaster-epg/blob/main/docs/protocol/figures/fig02-variant-model.svg" rel="noopener">SVG file</a></figcaption></figure>
 </article>
 <article class="step step-lab" id="A4" aria-labelledby="A4-h">
 <header class="step-head">
@@ -1556,7 +1559,7 @@ Index of dispersion 40.00 (p = 7.72e-26): readings vary more than counting error
 <div class="sf"><dt>Action</dt><dd><p>Compare the result with LOD50 and LOD95 of the profile and report the interval, not the point estimate alone. Report a negative reading as <em>no eggs seen</em>, together with the LOD95 of the profile: the EPG that would be detected in 95% of single examinations.</p></dd></div>
 <div class="sf"><dt>In the web app</dt><dd><p>Browser application → One sample (<code>#epg</code>) → result card: interval plot with the LOD50 and LOD95 markers (<a href="#figure-4">Fig. 4</a>).</p></dd></div>
 <div class="sf sf-expected"><dt>Expected result</dt><dd><p>A report of the form <em>EPG E (95% CI L to U); LOD50 A, LOD95 B EPG</em>, or <em>no eggs seen; LOD95 B EPG</em>, with the profile named; E, L, U, A and B stand for the printed values.</p></dd></div>
-<div class="sf sf-note"><dt>Note</dt><dd><p>A negative count is not proof of absence: a sample at the LOD95 is still negative in one examination in twenty, and below LOD50 most examinations are negative. The published LOD of Table 4 of Kochanowski et al. (2013) is a different quantity (see LOD50 and LOD95 under Definitions, GL3) and is not expected to equal the fitted LOD50.</p></dd></div>
+<div class="sf sf-note"><dt>Note</dt><dd><p>A negative count is not proof of absence: a sample at the LOD95 is still negative in one examination in twenty, and below LOD50 most examinations are negative. The published LOD of Table 4 of Kochanowski et al. (2013) is a different quantity (see LOD50 and LOD95 under Definitions, <a href="#g-definitions">GL3</a>) and is not expected to equal the fitted LOD50.</p></dd></div>
 </dl>
 </article>
 <article class="step" id="C5" aria-labelledby="C5-h">

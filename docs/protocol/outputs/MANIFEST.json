@@ -1077,6 +1077,26 @@
       ],
       "sha256": "26df86266b74de702e7a3f0ae59cc62f2a5d74a4bdf06a283b3f7d0aefb15b57"
     },
+    "E23": {
+      "file": "E23.txt",
+      "commands": [
+        {
+          "display": "mcmaster-epg epg 6 4 9 --variant whole_chamber --species toxocara_canis",
+          "exit": 0,
+          "argv": [
+            "epg",
+            "6",
+            "4",
+            "9",
+            "--variant",
+            "whole_chamber",
+            "--species",
+            "toxocara_canis"
+          ]
+        }
+      ],
+      "sha256": "6d71b9a203cfd52b8930fd4401e659d9d898d589c959e82f49ee123367698354"
+    },
     "T01": {
       "file": "T01.txt",
       "commands": [

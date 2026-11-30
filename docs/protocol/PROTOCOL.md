@@ -107,7 +107,7 @@ Terms are used in the following sense throughout the protocol, the package and i
 - **Eggs per gram (EPG)**: Number of eggs of a parasite per gram of faeces of the sample: the quantity this protocol estimates. *Nominal EPG* is count × nominal factor; *corrected EPG* accounts for egg loss.
 - **Suspension**: Faeces mixed with flotation solution. In Raynaud's modification 2 g of faeces and 28 ml of saturated magnesium sulphate solution (MgSO<sub>4</sub>) give 30 ml, that is 15 ml per gram of faeces.
 - **McMaster chamber**: The counting slide of the reference study is the FiBL McMaster chamber: the chamber has two halves, left and right; each half (24 mm × 21 mm) carries one engraved grid of 10 mm × 10 mm and the field of that half outside the grid. One grid is the engraved grid of one half; two grids are the engraved grids of both halves; the whole chamber is every field of both halves, inside and outside the grids. The whole chamber holds 1.5 ml [\[1\]](#8-references). Chambers of other makes differ in size and volume; the built-in profiles describe this chamber only.
-- **Counting variant**: The part of the preparation that is read: *one grid*, *two grids*, *whole chamber* or *flotation slide* (package values `one_grid`, `two_grids`, `whole_chamber`, `flotation_slide`; see [Table 1](#table-1) in GL4 and [Fig. 2](#figure-2)).
+- **Counting variant**: The part of the preparation that is read: *one grid*, *two grids*, *whole chamber* or *flotation slide* (package values `one_grid`, `two_grids`, `whole_chamber`, `flotation_slide`; see [Table 1](#table-1) in [GL4](#gl4-counting-variants) and [Fig. 2](#figure-2)).
 - **Flotation slide**: The cover slip placed on a 14 ml tube filled with the suspension to a convex meniscus, read after 20 min. It is a separate preparation of the suspension, not a part of the chamber.
 - **Volume read**: The volume of suspension whose eggs are counted. The nominal factors imply 0.15 ml for one grid, 0.30 ml for two grids and 1.0 ml for the whole chamber.
 - **Multiplication factor (f)**: The EPG represented by one egg counted. *Nominal factor*: Raynaud's factors 100, 50, 15, 7. *Geometric factor*: (faeces mass + flotation volume) / (faeces mass × volume read). *Empirical whole-chamber factor*: 1/slope of the regression of eggs counted on eggs added in spiked samples, 46 (*T. canis*), 28 (*Trichuris* spp.), 21 (*A. suum*) [\[1\]](#8-references).
@@ -150,7 +150,7 @@ The counting variants of Raynaud's modification as used by Kochanowski et al. [\
 
 ### GL5. Built-in method profiles
 
-The package holds one profile for each counting variant and each of the four combinations of egg type and faeces of the reference study: *Toxocara canis*, *Trichuris* spp. and *Ascaris suum* in dog faeces, and *A. suum* in pig faeces. The profiles were fitted to the published summary tables of the spiking study (levels 15, 25, 50, 100, 150, 200, 250, 300 eggs/g; 20 replicates; eggs added to dog and pig faeces free of eggs); GL8 states what this basis does not cover, in particular for *Trichuris* spp. The table below is built from the output of `mcmaster-epg profile` for every combination (examples E10a to E10p): the nominal factor, the recovery with its 95% range, the dispersion k with its 95% range ("none (Poisson)" when no overdispersion was found), and LOD50 and LOD95 with their intervals.
+The package holds one profile for each counting variant and each of the four combinations of egg type and faeces of the reference study: *Toxocara canis*, *Trichuris* spp. and *Ascaris suum* in dog faeces, and *A. suum* in pig faeces. The profiles were fitted to the published summary tables of the spiking study (levels 15, 25, 50, 100, 150, 200, 250, 300 eggs/g; 20 replicates; eggs added to dog and pig faeces free of eggs); [GL8](#gl8-limitations) states what this basis does not cover, in particular for *Trichuris* spp. The table below is built from the output of `mcmaster-epg profile` for every combination (examples E10a to E10p): the nominal factor, the recovery with its 95% range, the dispersion k with its 95% range ("none (Poisson)" when no overdispersion was found), and LOD50 and LOD95 with their intervals.
 
 **Table 2.** Built-in method profiles, as printed by `mcmaster-epg profile` (examples E10a to E10p).
 
@@ -177,7 +177,7 @@ The package holds one profile for each counting variant and each of the four com
 
 1. The built-in profiles describe one laboratory, one chamber type (FiBL), three egg types and dog and pig faeces. For any other procedure enter or calibrate a profile (Section B).
 2. Values as printed by `mcmaster-epg profile`: recovery and k to three significant digits, LOD50 and LOD95 to one decimal. *none (Poisson)*: no overdispersion was found, so k is infinite; *inf*: the 95% range of k has no upper limit.
-3. The tables of Kochanowski et al. (2013) name the species *Trichuris ovis*; the title of the paper refers to *Trichuris* species. This protocol writes *Trichuris* spp.; the command-line value is `trichuris`. On the origin of these eggs and its consequence for the profiles, see GL8.
+3. The tables of Kochanowski et al. (2013) name the species *Trichuris ovis*; the title of the paper refers to *Trichuris* species. This protocol writes *Trichuris* spp.; the command-line value is `trichuris`. On the origin of these eggs and its consequence for the profiles, see [GL8](#gl8-limitations).
 
 ### GL6. Statistical basis
 
@@ -373,9 +373,9 @@ Steps A1 to A6 follow the procedure of the reference study, in which 28 ml of sa
 
 <a id="figure-2"></a>
 
-![Schematic of a McMaster chamber with two halves, each with an engraved grid, showing the areas read as one grid, two grids and whole chamber, and a separate flotation tube with a cover slip.](figures/fig02-chamber.svg)
+![Diagram of the four counting variants as sampling fractions, with volume read, nominal factor, recovery and dispersion, and of the path from a count to the nominal and corrected EPG, their intervals and the limits of detection.](figures/fig02-variant-model.svg)
 
-**Figure 2.** *McMaster chamber and counting variants.* Schematic redrawn from the description in Kochanowski et al. [\[1\]](#8-references) and the package; the halves and grids are drawn in their stated proportions, other details are schematic, and no depth is shown. (A) The FiBL McMaster chamber has two halves; each half (24 mm × 21 mm) carries one engraved grid (10 mm × 10 mm) and the field of that half outside the grid; the whole chamber holds 1.5 ml. One grid is the grid of one half (nominal factor 100), two grids are the grids of both halves (50), and the whole chamber is every field of both halves, inside and outside the grids (15). p is the share of the chamber's eggs that lie on the two grids. (B) Flotation slide: a 14 ml tube filled to a convex meniscus, with a cover slip on top (nominal factor 7).
+**Figure 2.** *Counting variants as a statistical model.* (A) Each counting variant reads a fraction of the suspension: one grid (the engraved grid of one cell), two grids (one grid in each cell), the whole chamber (the whole area of both cells) or the flotation slide (a separate preparation). The bar shows the volume read that the nominal factor implies, on the scale of the chamber (1.5 ml); the flotation slide is not defined by a volume. A method profile adds the recovery r (egg loss is 1 − r) and the dispersion k between independently prepared samples, here the built-in profiles of *Toxocara canis* in dog faeces (examples E10a to E10d). The share p of the chamber's eggs that lie on the two grids links the two grids with the whole chamber in the sequential reading protocol (*Ascaris suum* in pig faeces, example E19). (B) The count enters the nominal EPG with an exact Poisson interval and the corrected EPG with an interval for Poisson or negative binomial counts; the limits of detection follow from the same factor, recovery and k. Worked values: example E04. The counting areas themselves are shown in [Fig. 2 of P1](https://www.protocols.io/view/quantitative-faecal-egg-count-by-the-mcmaster-tech-ktc4cwiyx).
 
 ### A4. Read a flotation slide (optional variant)
 
@@ -751,7 +751,7 @@ Here the readings vary far more than counting error explains, and the output sta
 **Expected result.** A report of the form *EPG E (95% CI L to U); LOD50 A, LOD95 B EPG*, or *no eggs seen; LOD95 B EPG*, with the profile named; E, L, U, A and B stand for the printed values.
 
 > [!NOTE]
-> A negative count is not proof of absence: a sample at the LOD95 is still negative in one examination in twenty, and below LOD50 most examinations are negative. The published LOD of Table 4 of Kochanowski et al. (2013) is a different quantity (see LOD50 and LOD95 under Definitions, GL3) and is not expected to equal the fitted LOD50.
+> A negative count is not proof of absence: a sample at the LOD95 is still negative in one examination in twenty, and below LOD50 most examinations are negative. The published LOD of Table 4 of Kochanowski et al. (2013) is a different quantity (see LOD50 and LOD95 under Definitions, [GL3](#gl3-definitions)) and is not expected to equal the fitted LOD50.
 
 ### C5. Analyse many samples
 

@@ -1,0 +1,251 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1176.3" width="1200" height="1176.3" role="img" aria-labelledby="f2w-title f2w-desc">
+<title id="f2w-title">Counting variants as a statistical model</title>
+<desc id="f2w-desc">Diagram of the four counting variants as sampling fractions, with volume read, nominal factor, recovery and dispersion, and of the path from a count to the nominal and corrected EPG, their intervals and the limits of detection.</desc>
+<style>
+svg{font-family:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif}
+.fg-h{font-family:"Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif}
+.fg-mono{font-family:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace}
+.fg-bg{fill:#ffffff}
+.fg-lane{fill:#f3f6f5;stroke:#c6d0cc;stroke-width:1}
+.fg-box{fill:#ffffff;stroke:#7c8c87;stroke-width:1.5}
+.fg-box-soft{fill:#e9efed;stroke:#c6d0cc;stroke-width:1}
+.fg-box-acc{fill:#d9eae6;stroke:#0b5d5b;stroke-width:1.5}
+.fg-box-sig{fill:#f3e3c4;stroke:#a9670f;stroke-width:1.5}
+.fg-box-ex{fill:#ffffff;stroke:#a9670f;stroke-width:1.5}
+.fg-box-dash{fill:#ffffff;stroke:#7c8c87;stroke-width:1.5;stroke-dasharray:6 4}
+.fg-fill-acc{fill:#0b5d5b}
+.fg-tag{fill:#ffffff;stroke:#0b5d5b;stroke-width:1.2}
+.fg-t{fill:#16201e}
+.fg-t2{fill:#364240}
+.fg-tm{fill:#55625e}
+.fg-ta{fill:#0a5553}
+.fg-ts{fill:#7c4a06}
+.fg-ton{fill:#ffffff}
+.fg-flow{fill:none;stroke:#0b5d5b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fg-head{fill:#0b5d5b}
+.fg-line{fill:none;stroke:#364240;stroke-width:1.5}
+.fg-thin{fill:none;stroke:#7c8c87;stroke-width:1}
+.fg-dim{fill:none;stroke:#55625e;stroke-width:1.2}
+.fg-grid{fill:none;stroke:#c6d0cc;stroke-width:1}
+.fg-axis{fill:none;stroke:#7c8c87;stroke-width:1.2}
+.fg-ci{fill:none;stroke:#a9670f;stroke-width:3.5;stroke-linecap:butt}
+.fg-cap{fill:none;stroke:#a9670f;stroke-width:2}
+.fg-pt{fill:#0b5d5b;stroke:#ffffff;stroke-width:2}
+.fg-pt-open{fill:#ffffff;stroke:#0b5d5b;stroke-width:2.5}
+.fg-curve{fill:none;stroke:#0b5d5b;stroke-width:2;stroke-linejoin:round}
+.fg-mark{fill:#ffffff;stroke:#364240;stroke-width:2}
+.fg-mark-fill{fill:#364240;stroke:#ffffff;stroke-width:1.5}
+.fg-ref1{fill:none;stroke:#364240;stroke-width:1.5;stroke-dasharray:2 4}
+.fg-ref2{fill:none;stroke:#364240;stroke-width:1.5;stroke-dasharray:9 5}
+.fg-band-bg{fill:#f3e3c4}
+.fg-hatch{stroke:#a9670f;stroke-opacity:0.6;stroke-width:1.2}
+.fg-band{fill:none;stroke:#a9670f;stroke-width:1.2;stroke-dasharray:5 3}
+.fg-open{fill:#a9670f}
+.fg-s1{fill:#0b5d5b}
+.fg-s2{fill:#4a948b}
+.fg-s3{fill:#93c6bd}
+.fg-neg{fill:#e9efed;stroke:#7c8c87;stroke-width:1;stroke-dasharray:3 2}
+.fg-ts1{fill:#ffffff}
+.fg-ts2{fill:#16201e}
+.fg-ts3{fill:#16201e}
+.fg-gap{fill:none;stroke:#ffffff;stroke-width:2}
+.fg-slide{fill:#ffffff;stroke:#7c8c87;stroke-width:1.5}
+.fg-field{fill:#e9efed;stroke:#364240;stroke-width:1.5}
+.fg-grid-fill{fill:#0b5d5b;fill-opacity:0.2;stroke:#0b5d5b;stroke-width:1.8}
+.fg-engr{fill:none;stroke:#0b5d5b;stroke-width:1;stroke-opacity:0.8}
+.fg-read{fill:#0b5d5b;fill-opacity:0.42;stroke:#0b5d5b;stroke-width:2.5}
+.fg-unread{fill:#ffffff;stroke:#7c8c87;stroke-width:1.2;stroke-dasharray:4 3}
+.fg-liquid{fill:#d9eae6;stroke:none}
+.fg-glass{fill:none;stroke:#364240;stroke-width:2.2;stroke-linejoin:round}
+.fg-slip{fill:#ffffff;stroke:#364240;stroke-width:1.8}
+.fg-egg{fill:#f3e3c4;stroke:#a9670f;stroke-width:1.4}
+.fg-halo{paint-order:stroke;stroke:#ffffff;stroke-width:5px;stroke-linejoin:round}
+.fg-halo-paper{paint-order:stroke;stroke:#f3f6f5;stroke-width:5px;stroke-linejoin:round}
+@media (prefers-color-scheme: dark) {
+  .fg-bg{fill:#131c1a}
+  .fg-lane{fill:#0d1413;stroke:#2b3836;stroke-width:1}
+  .fg-box{fill:#131c1a;stroke:#64776f;stroke-width:1.5}
+  .fg-box-soft{fill:#1a2523;stroke:#2b3836;stroke-width:1}
+  .fg-box-acc{fill:#15332f;stroke:#5fc1b4;stroke-width:1.5}
+  .fg-box-sig{fill:#3a2d15;stroke:#e2a84a;stroke-width:1.5}
+  .fg-box-ex{fill:#131c1a;stroke:#e2a84a;stroke-width:1.5}
+  .fg-box-dash{fill:#131c1a;stroke:#64776f;stroke-width:1.5;stroke-dasharray:6 4}
+  .fg-fill-acc{fill:#5fc1b4}
+  .fg-tag{fill:#131c1a;stroke:#5fc1b4;stroke-width:1.2}
+  .fg-t{fill:#e2e9e6}
+  .fg-t2{fill:#c2cdc9}
+  .fg-tm{fill:#9aa8a4}
+  .fg-ta{fill:#7fd0c5}
+  .fg-ts{fill:#edc078}
+  .fg-ton{fill:#052220}
+  .fg-flow{fill:none;stroke:#5fc1b4;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .fg-head{fill:#5fc1b4}
+  .fg-line{fill:none;stroke:#c2cdc9;stroke-width:1.5}
+  .fg-thin{fill:none;stroke:#64776f;stroke-width:1}
+  .fg-dim{fill:none;stroke:#9aa8a4;stroke-width:1.2}
+  .fg-grid{fill:none;stroke:#2b3836;stroke-width:1}
+  .fg-axis{fill:none;stroke:#64776f;stroke-width:1.2}
+  .fg-ci{fill:none;stroke:#e2a84a;stroke-width:3.5;stroke-linecap:butt}
+  .fg-cap{fill:none;stroke:#e2a84a;stroke-width:2}
+  .fg-pt{fill:#5fc1b4;stroke:#131c1a;stroke-width:2}
+  .fg-pt-open{fill:#131c1a;stroke:#5fc1b4;stroke-width:2.5}
+  .fg-curve{fill:none;stroke:#5fc1b4;stroke-width:2;stroke-linejoin:round}
+  .fg-mark{fill:#131c1a;stroke:#c2cdc9;stroke-width:2}
+  .fg-mark-fill{fill:#c2cdc9;stroke:#131c1a;stroke-width:1.5}
+  .fg-ref1{fill:none;stroke:#c2cdc9;stroke-width:1.5;stroke-dasharray:2 4}
+  .fg-ref2{fill:none;stroke:#c2cdc9;stroke-width:1.5;stroke-dasharray:9 5}
+  .fg-band-bg{fill:#3a2d15}
+  .fg-hatch{stroke:#e2a84a;stroke-opacity:0.6;stroke-width:1.2}
+  .fg-band{fill:none;stroke:#e2a84a;stroke-width:1.2;stroke-dasharray:5 3}
+  .fg-open{fill:#e2a84a}
+  .fg-s1{fill:#6fcabd}
+  .fg-s2{fill:#2a7067}
+  .fg-s3{fill:#1c3f3b}
+  .fg-neg{fill:#1a2523;stroke:#64776f;stroke-width:1;stroke-dasharray:3 2}
+  .fg-ts1{fill:#052220}
+  .fg-ts2{fill:#e2e9e6}
+  .fg-ts3{fill:#e2e9e6}
+  .fg-gap{fill:none;stroke:#131c1a;stroke-width:2}
+  .fg-slide{fill:#131c1a;stroke:#64776f;stroke-width:1.5}
+  .fg-field{fill:#1a2523;stroke:#c2cdc9;stroke-width:1.5}
+  .fg-grid-fill{fill:#5fc1b4;fill-opacity:0.2;stroke:#5fc1b4;stroke-width:1.8}
+  .fg-engr{fill:none;stroke:#5fc1b4;stroke-width:1;stroke-opacity:0.8}
+  .fg-read{fill:#5fc1b4;fill-opacity:0.42;stroke:#5fc1b4;stroke-width:2.5}
+  .fg-unread{fill:#131c1a;stroke:#64776f;stroke-width:1.2;stroke-dasharray:4 3}
+  .fg-liquid{fill:#15332f;stroke:none}
+  .fg-glass{fill:none;stroke:#c2cdc9;stroke-width:2.2;stroke-linejoin:round}
+  .fg-slip{fill:#131c1a;stroke:#c2cdc9;stroke-width:1.8}
+  .fg-egg{fill:#3a2d15;stroke:#e2a84a;stroke-width:1.4}
+  .fg-halo{paint-order:stroke;stroke:#131c1a;stroke-width:5px;stroke-linejoin:round}
+  .fg-halo-paper{paint-order:stroke;stroke:#0d1413;stroke-width:5px;stroke-linejoin:round}
+}
+</style>
+<rect x="0" y="0" width="1200" height="1176.3" class="fg-bg"/>
+<text x="28" y="44" font-size="30" font-weight="700" class="fg-t fg-h">A</text>
+<text x="64" y="44" font-size="25" font-weight="600" class="fg-t fg-h">Counting variants as sampling fractions</text>
+<rect x="1046" y="18" width="117.2" height="57.8" rx="7" class="fg-slide"/>
+<rect x="1056.5" y="28.5" width="42" height="36.8" rx="4.4" class="fg-field"/>
+<rect x="1068.8" y="38.1" width="17.5" height="17.5" class="fg-grid-fill"/>
+<rect x="1110.8" y="28.5" width="42" height="36.8" rx="4.4" class="fg-field"/>
+<rect x="1123" y="38.1" width="17.5" height="17.5" class="fg-grid-fill"/>
+<text x="1034" y="40" font-size="19" text-anchor="end" class="fg-tm">two-cell chamber:</text>
+<text x="1034" y="64.7" font-size="19" text-anchor="end" class="fg-tm">counting areas in P1, Fig. 2</text>
+<rect x="28" y="150" width="268" height="395.6" rx="12" class="fg-box"/>
+<text x="44" y="189" font-size="23" font-weight="600" class="fg-t">One grid</text>
+<text x="44" y="218.1" font-size="19" class="fg-tm">the engraved grid of one</text>
+<text x="44" y="243.2" font-size="19" class="fg-tm">cell</text>
+<text x="44" y="278.2" font-size="19" font-weight="600" class="fg-t2">Volume read</text>
+<rect x="44" y="288.2" width="236" height="18" rx="3" class="fg-unread"/>
+<rect x="44" y="288.2" width="23.6" height="18" rx="3" class="fg-read"/>
+<text x="44" y="333.2" font-size="19" font-weight="600" class="fg-t">0.15 ml</text>
+<line x1="44" y1="343.2" x2="280" y2="343.2" class="fg-grid"/>
+<text x="44" y="366" font-size="19" class="fg-t2">Nominal factor f</text>
+<text x="280" y="366" font-size="23" text-anchor="end" font-weight="600" class="fg-t">100</text>
+<line x1="44" y1="407.3" x2="280" y2="407.3" class="fg-grid"/>
+<text x="44" y="430.1" font-size="19" class="fg-t2">Recovery r</text>
+<text x="280" y="430.1" font-size="23" text-anchor="end" font-weight="600" class="fg-t">0.436</text>
+<text x="280" y="455.2" font-size="19" text-anchor="end" class="fg-tm">95% range 0.344 to 0.533</text>
+<line x1="44" y1="471.5" x2="280" y2="471.5" class="fg-grid"/>
+<text x="44" y="494.3" font-size="19" class="fg-t2">Dispersion k</text>
+<text x="280" y="494.3" font-size="23" text-anchor="end" font-weight="600" class="fg-t">12.8</text>
+<text x="280" y="519.4" font-size="19" text-anchor="end" class="fg-tm">95% range 1.82 to inf</text>
+<rect x="320" y="150" width="268" height="395.6" rx="12" class="fg-box"/>
+<text x="336" y="189" font-size="23" font-weight="600" class="fg-t">Two grids</text>
+<text x="336" y="218.1" font-size="19" class="fg-tm">one grid in each cell</text>
+<text x="336" y="278.2" font-size="19" font-weight="600" class="fg-t2">Volume read</text>
+<rect x="336" y="288.2" width="236" height="18" rx="3" class="fg-unread"/>
+<rect x="336" y="288.2" width="47.2" height="18" rx="3" class="fg-read"/>
+<text x="336" y="333.2" font-size="19" font-weight="600" class="fg-t">0.30 ml</text>
+<line x1="336" y1="343.2" x2="572" y2="343.2" class="fg-grid"/>
+<text x="336" y="366" font-size="19" class="fg-t2">Nominal factor f</text>
+<text x="572" y="366" font-size="23" text-anchor="end" font-weight="600" class="fg-t">50</text>
+<line x1="336" y1="407.3" x2="572" y2="407.3" class="fg-grid"/>
+<text x="336" y="430.1" font-size="19" class="fg-t2">Recovery r</text>
+<text x="572" y="430.1" font-size="23" text-anchor="end" font-weight="600" class="fg-t">0.423</text>
+<text x="572" y="455.2" font-size="19" text-anchor="end" class="fg-tm">95% range 0.354 to 0.494</text>
+<line x1="336" y1="471.5" x2="572" y2="471.5" class="fg-grid"/>
+<text x="336" y="494.3" font-size="19" class="fg-t2">Dispersion k</text>
+<text x="572" y="494.3" font-size="23" text-anchor="end" font-weight="600" class="fg-t">7.85</text>
+<text x="572" y="519.4" font-size="19" text-anchor="end" class="fg-tm">95% range 2.34 to inf</text>
+<rect x="612" y="150" width="268" height="395.6" rx="12" class="fg-box"/>
+<text x="628" y="189" font-size="23" font-weight="600" class="fg-t">Whole chamber</text>
+<text x="628" y="218.1" font-size="19" class="fg-tm">whole area of both cells</text>
+<text x="628" y="278.2" font-size="19" font-weight="600" class="fg-t2">Volume read</text>
+<rect x="628" y="288.2" width="236" height="18" rx="3" class="fg-unread"/>
+<rect x="628" y="288.2" width="157.3" height="18" rx="3" class="fg-read"/>
+<text x="628" y="333.2" font-size="19" font-weight="600" class="fg-t">1.0 ml</text>
+<line x1="628" y1="343.2" x2="864" y2="343.2" class="fg-grid"/>
+<text x="628" y="366" font-size="19" class="fg-t2">Nominal factor f</text>
+<text x="864" y="366" font-size="23" text-anchor="end" font-weight="600" class="fg-t">15</text>
+<line x1="628" y1="407.3" x2="864" y2="407.3" class="fg-grid"/>
+<text x="628" y="430.1" font-size="19" class="fg-t2">Recovery r</text>
+<text x="864" y="430.1" font-size="23" text-anchor="end" font-weight="600" class="fg-t">0.396</text>
+<text x="864" y="455.2" font-size="19" text-anchor="end" class="fg-tm">95% range 0.347 to 0.443</text>
+<line x1="628" y1="471.5" x2="864" y2="471.5" class="fg-grid"/>
+<text x="628" y="494.3" font-size="19" class="fg-t2">Dispersion k</text>
+<text x="864" y="494.3" font-size="23" text-anchor="end" font-weight="600" class="fg-t">4.36</text>
+<text x="864" y="519.4" font-size="19" text-anchor="end" class="fg-tm">95% range 2.62 to 10.1</text>
+<rect x="904" y="150" width="268" height="395.6" rx="12" class="fg-box"/>
+<text x="920" y="189" font-size="23" font-weight="600" class="fg-t">Flotation slide</text>
+<text x="920" y="218.1" font-size="19" class="fg-tm">a separate preparation: the</text>
+<text x="920" y="243.2" font-size="19" class="fg-tm">cover slip of the tube</text>
+<text x="920" y="278.2" font-size="19" font-weight="600" class="fg-t2">Volume read</text>
+<rect x="920" y="288.2" width="236" height="18" rx="3" class="fg-unread"/>
+<text x="920" y="333.2" font-size="19" class="fg-tm">not defined by a volume</text>
+<line x1="920" y1="343.2" x2="1156" y2="343.2" class="fg-grid"/>
+<text x="920" y="366" font-size="19" class="fg-t2">Nominal factor f</text>
+<text x="1156" y="366" font-size="23" text-anchor="end" font-weight="600" class="fg-t">7</text>
+<line x1="920" y1="407.3" x2="1156" y2="407.3" class="fg-grid"/>
+<text x="920" y="430.1" font-size="19" class="fg-t2">Recovery r</text>
+<text x="1156" y="430.1" font-size="23" text-anchor="end" font-weight="600" class="fg-t">0.161</text>
+<text x="1156" y="455.2" font-size="19" text-anchor="end" class="fg-tm">95% range 0.135 to 0.187</text>
+<line x1="920" y1="471.5" x2="1156" y2="471.5" class="fg-grid"/>
+<text x="920" y="494.3" font-size="19" class="fg-t2">Dispersion k</text>
+<text x="1156" y="494.3" font-size="23" text-anchor="end" font-weight="600" class="fg-t">1.72</text>
+<text x="1156" y="519.4" font-size="19" text-anchor="end" class="fg-tm">95% range 1.14 to 2.97</text>
+<path d="M454 146 L454 128 L746 128 L746 141.2" class="fg-line"/>
+<path d="M746 146 L741.6 138 L750.4 138 Z" class="fg-mark-fill"/>
+<text x="600" y="118" font-size="19" text-anchor="middle" font-weight="600" class="fg-t">p = 0.4088: share of the chamber's eggs on the two grids (<tspan font-style="italic">A. suum</tspan>, pig faeces; E19)</text>
+<text x="28" y="579.6" font-size="19" class="fg-tm">r and k: built-in profiles of <tspan font-style="italic">Toxocara canis</tspan> in dog faeces (E10a to E10d); egg loss = 1 − r; volume read on the scale of the chamber</text>
+<text x="28" y="604.7" font-size="19" class="fg-tm">(1.5 ml)</text>
+<text x="28" y="677.3" font-size="30" font-weight="700" class="fg-t fg-h">B</text>
+<text x="64" y="677.3" font-size="25" font-weight="600" class="fg-t fg-h">From count to estimate and interval</text>
+<rect x="28" y="711.3" width="338.7" height="215.6" rx="12" class="fg-box"/>
+<text x="44" y="748.2" font-size="22" font-weight="600" class="fg-t">Count N</text>
+<text x="44" y="797.2" font-size="19" class="fg-t2">eggs counted in the area read;</text>
+<text x="44" y="822.3" font-size="19" class="fg-t2">replicate readings are pooled</text>
+<line x1="44" y1="832.3" x2="350.7" y2="832.3" class="fg-grid"/>
+<text x="44" y="859.4" font-size="19" font-weight="600" class="fg-ta">E04: N = 6, whole chamber, <tspan font-style="italic">T.</tspan></text>
+<text x="44" y="884.5" font-size="19" font-weight="600" class="fg-ta"><tspan font-style="italic">canis</tspan>, dog</text>
+<rect x="430.7" y="711.3" width="338.7" height="215.6" rx="12" class="fg-box-acc"/>
+<text x="446.7" y="748.2" font-size="22" font-weight="600" class="fg-t">Nominal EPG = N × f</text>
+<text x="446.7" y="797.2" font-size="19" class="fg-t2">exact Poisson interval: counting</text>
+<text x="446.7" y="822.3" font-size="19" class="fg-t2">error only, no egg loss</text>
+<line x1="446.7" y1="832.3" x2="753.3" y2="832.3" class="fg-grid"/>
+<text x="446.7" y="859.4" font-size="19" font-weight="600" class="fg-ta">90 (33.0 to 195.9); f = 15</text>
+<rect x="833.3" y="711.3" width="338.7" height="215.6" rx="12" class="fg-box-acc"/>
+<text x="849.3" y="748.2" font-size="22" font-weight="600" class="fg-t">Corrected EPG = N × f / r</text>
+<text x="849.3" y="797.2" font-size="19" class="fg-t2">interval: Poisson counts if k is</text>
+<text x="849.3" y="822.3" font-size="19" class="fg-t2">infinite; otherwise negative</text>
+<text x="849.3" y="847.4" font-size="19" class="fg-t2">binomial counts, variance = mean +</text>
+<text x="849.3" y="872.5" font-size="19" class="fg-t2">mean²/k</text>
+<line x1="849.3" y1="882.5" x2="1156" y2="882.5" class="fg-grid"/>
+<text x="849.3" y="909.6" font-size="19" font-weight="600" class="fg-ta">276 (80 to 1249); factor 46, k = 4.4</text>
+<path d="M370.7 757.3 L421.3 757.3" class="fg-flow"/>
+<path d="M426.7 757.3 L417.7 762.2 L417.7 752.3 Z" class="fg-head"/>
+<text x="398.7" y="745.3" font-size="19" text-anchor="middle" font-weight="600" class="fg-ta">× f</text>
+<path d="M773.3 757.3 L823.9 757.3" class="fg-flow"/>
+<path d="M829.3 757.3 L820.3 762.2 L820.3 752.3 Z" class="fg-head"/>
+<text x="801.3" y="745.3" font-size="19" text-anchor="middle" font-weight="600" class="fg-ta">÷ r</text>
+<rect x="833.3" y="982.9" width="338.7" height="165.4" rx="12" class="fg-box-soft"/>
+<text x="849.3" y="1019.8" font-size="22" font-weight="600" class="fg-t">LOD = f × m(k) / r</text>
+<text x="849.3" y="1068.8" font-size="19" class="fg-t2">m(k): mean count at which P(count</text>
+<text x="849.3" y="1093.9" font-size="19" class="fg-t2">≥ 1) is 0.5 or 0.95</text>
+<line x1="849.3" y1="1103.9" x2="1156" y2="1103.9" class="fg-grid"/>
+<text x="849.3" y="1131" font-size="19" font-weight="600" class="fg-ta">LOD50 25 EPG, LOD95 154 EPG</text>
+<path d="M1002.7 930.9 L1002.7 974.1" class="fg-line"/>
+<path d="M1002.7 978.9 L998.3 970.9 L1007.1 970.9 Z" class="fg-mark-fill"/>
+<text x="1014.7" y="960.9" font-size="19" class="fg-tm">same f, r and k</text>
+<text x="28" y="1009.9" font-size="19" class="fg-tm">Whole chamber of a built-in combination: the published factor (46 (<tspan font-style="italic">T. canis</tspan>), 28 (<tspan font-style="italic">Trichuris</tspan></text>
+<text x="28" y="1034.9" font-size="19" class="fg-tm">spp.), 21 (<tspan font-style="italic">A. suum</tspan>)) takes the place of f / r.</text>
+</svg>
