@@ -785,9 +785,9 @@ files.
 
 ## How to cite
 
-Kochanowski M, Dąbrowska J. mcmaster-epg, version 1.0.1. Zenodo; 2026.
-https://doi.org/10.5281/zenodo.24662027 (all versions:
-https://doi.org/10.5281/zenodo.24662026). See `CITATION.cff`.
+Kochanowski M, Dąbrowska J. mcmaster-epg, version 1.1.0. Zenodo; 2026.
+https://doi.org/10.5281/zenodo.24662026 (concept DOI; resolves to the latest
+version). See `CITATION.cff`.
 
 Kochanowski M, Dąbrowska J, Karamon J, Cencek T, Osiński Z. Analysis of the
 accuracy and precision of the McMaster method in detection of the eggs of
