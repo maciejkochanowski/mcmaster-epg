@@ -9,7 +9,10 @@ description = "Eggs per gram for the McMaster method, for samples and herds: exa
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Maciej Kochanowski", email = "maciej.kochanowski@piwet.pulawy.pl" }]
+authors = [
+    { name = "Maciej Kochanowski", email = "maciej.kochanowski@piwet.pulawy.pl" },
+    { name = "Joanna Dąbrowska" },
+]
 keywords = ["McMaster", "faecal egg count", "eggs per gram", "parasitology", "veterinary", "limit of detection", "prevalence", "partial identification", "method validation", "calibration"]
 classifiers = [
     "Programming Language :: Python :: 3",

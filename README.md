@@ -410,7 +410,7 @@ in 16 of 16.
 
 ## How to cite
 
-Kochanowski M. mcmaster-epg, version 1.0.1. Zenodo; 2026.
+Kochanowski M, Dąbrowska J. mcmaster-epg, version 1.0.1. Zenodo; 2026.
 https://doi.org/10.5281/zenodo.24662027 (all versions:
 https://doi.org/10.5281/zenodo.24662026). See `CITATION.cff`.
 
