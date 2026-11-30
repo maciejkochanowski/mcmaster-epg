@@ -575,18 +575,15 @@ def need_steps(doc, ids):
 # ====================================================================== figure 1
 def fig1(doc, wide):
     st = Style(wide)
-    need_steps(doc, ["A1", "A2", "A3", "A4", "A5", "A6", "B1", "B2", "B3", "B4", "G1", "G2", "G3"])
+    need_steps(doc, ["A1", "A2", "A3", "A4", "B1", "B2", "B3", "B4", "G1", "G2", "G3"])
     bench = [
-        ("Faeces and flotation solution",
-         f"{par('faeces_g')} of faeces in {par('flotation_ml')} of saturated MgSO₄ solution "
-         f"(specific gravity {par('solution_sg')}): {par('suspension_ml')} of suspension", ("A1",)),
-        ("Fill the McMaster chamber", f"read after {par('wait_chamber_min')}", ("A2",)),
-        ("Count eggs in one variant",
-         f"one grid, two grids or the whole chamber, at {par('magnification')} magnification", ("A3",)),
-        ("Flotation slide, if used",
-         f"{par('tube_ml')} tube with cover slip, read after {par('wait_slide_min')}", ("A4",)),
-        ("Record stage and raw count",
-         "replicates are independent preparations, not re-readings", ("A5", "A6")),
+        ("Bench work: see P1",
+         "suspension, two-cell chamber, reading and record of the raw counts", ()),
+        ("Take the inputs",
+         "counting variant or stage, raw count per egg type, readings, host and egg type",
+         ("A1", "A2")),
+        ("Replicates", "independent preparations, not re-readings", ("A3",)),
+        ("Check the method profile", "variant, dilution and factor of the procedure", ("A4",)),
     ]
     software = [
         ("Choose the method profile", "", ("B4",),
@@ -602,11 +599,11 @@ def fig1(doc, wide):
         ("Export the result", "JSON, TXT or CSV; printable report", ("G1",)),
         ("Keep a reproducibility record", "package version, profile file, command line, seed",
          ("G2",)),
-        ("Cite", "software, method paper and this protocol", ("G3",)),
+        ("Cite", "P1, software, method paper and this protocol", ("G3",)),
     ]
     first_b = (section_steps(doc, "B") or ["B"])[0]
     last_f = (section_steps(doc, "F") or ["F"])[-1]
-    lanes = [("At the bench", "steps " + step_range(doc, "A"), [(t, b, g, ()) for t, b, g in bench]),
+    lanes = [("From the bench (P1)", "steps " + step_range(doc, "A"), [(t, b, g, ()) for t, b, g in bench]),
              ("In mcmaster-epg", f"steps {first_b} to {last_f}",
               [(t, b, g, c) for t, b, g, c in software]),
              ("Report", "steps " + step_range(doc, "G"), [(t, b, g, ()) for t, b, g in report])]

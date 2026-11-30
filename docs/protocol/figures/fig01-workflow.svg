@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 930.7" width="1200" height="930.7" role="img" aria-labelledby="f1w-title f1w-desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 779.8" width="1200" height="779.8" role="img" aria-labelledby="f1w-title f1w-desc">
 <title id="f1w-title">Workflow from sample to report</title>
-<desc id="f1w-desc">Flow diagram in three lanes, bench, software and report, connecting the steps of this protocol from sample preparation to citation.</desc>
+<desc id="f1w-desc">Flow diagram in three lanes, bench (P1), software and report, connecting the raw counts of the laboratory protocol with the steps of this protocol up to citation.</desc>
 <style>
 svg{font-family:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif}
 .fg-h{font-family:"Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif}
@@ -120,51 +120,40 @@ svg{font-family:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, A
   .fg-halo-paper{paint-order:stroke;stroke:#0d1413;stroke-width:5px;stroke-linejoin:round}
 }
 </style>
-<rect x="0" y="0" width="1200" height="930.7" class="fg-bg"/>
-<rect x="28" y="28" width="372" height="874.7" rx="16" class="fg-lane"/>
-<text x="46" y="62" font-size="28" font-weight="600" class="fg-t fg-h">At the bench</text>
-<text x="46" y="92" font-size="19" class="fg-tm">steps A1 to A6</text>
-<rect x="42" y="108" width="344" height="170.2" rx="10" class="fg-box"/>
-<text x="58" y="144.9" font-size="22" font-weight="600" class="fg-t">Faeces and flotation</text>
-<text x="58" y="173.5" font-size="22" font-weight="600" class="fg-t">solution</text>
-<rect x="337.2" y="121" width="32.8" height="29" rx="14.5" class="fg-tag"/>
-<text x="353.6" y="141.9" font-size="19" text-anchor="middle" class="fg-ta fg-mono">A1</text>
-<text x="58" y="203.2" font-size="19" class="fg-t2">2 g of faeces in 28 ml of saturated</text>
-<text x="58" y="228.9" font-size="19" class="fg-t2">MgSO₄ solution (specific gravity</text>
-<text x="58" y="254.6" font-size="19" class="fg-t2">1.28): 30 ml of suspension</text>
-<rect x="42" y="312.1" width="344" height="90.2" rx="10" class="fg-box"/>
-<text x="58" y="349" font-size="22" font-weight="600" class="fg-t">Fill the McMaster chamber</text>
-<rect x="337.2" y="325.1" width="32.8" height="29" rx="14.5" class="fg-tag"/>
-<text x="353.6" y="346" font-size="19" text-anchor="middle" class="fg-ta fg-mono">A2</text>
-<text x="58" y="378.8" font-size="19" class="fg-t2">read after 3 min</text>
-<path d="M214 280.1 L214 304.8" class="fg-flow"/>
-<path d="M214 310.1 L209.1 301.1 L218.9 301.1 Z" class="fg-head"/>
-<rect x="42" y="436.4" width="344" height="115.9" rx="10" class="fg-box"/>
-<text x="58" y="473.3" font-size="22" font-weight="600" class="fg-t">Count eggs in one variant</text>
-<rect x="337.2" y="449.4" width="32.8" height="29" rx="14.5" class="fg-tag"/>
-<text x="353.6" y="470.3" font-size="19" text-anchor="middle" class="fg-ta fg-mono">A3</text>
-<text x="58" y="503.1" font-size="19" class="fg-t2">one grid, two grids or the whole</text>
-<text x="58" y="528.7" font-size="19" class="fg-t2">chamber, at 100× magnification</text>
-<path d="M214 404.4 L214 429" class="fg-flow"/>
-<path d="M214 434.4 L209.1 425.4 L218.9 425.4 Z" class="fg-head"/>
-<rect x="42" y="586.3" width="344" height="115.9" rx="10" class="fg-box"/>
-<text x="58" y="623.2" font-size="22" font-weight="600" class="fg-t">Flotation slide, if used</text>
-<rect x="337.2" y="599.3" width="32.8" height="29" rx="14.5" class="fg-tag"/>
-<text x="353.6" y="620.2" font-size="19" text-anchor="middle" class="fg-ta fg-mono">A4</text>
-<text x="58" y="652.9" font-size="19" class="fg-t2">14 ml tube with cover slip, read</text>
-<text x="58" y="678.6" font-size="19" class="fg-t2">after 20 min</text>
-<path d="M214 554.3 L214 578.9" class="fg-flow"/>
-<path d="M214 584.3 L209.1 575.3 L218.9 575.3 Z" class="fg-head"/>
-<rect x="42" y="736.2" width="344" height="144.5" rx="10" class="fg-box"/>
-<text x="58" y="773.1" font-size="22" font-weight="600" class="fg-t">Record stage and raw</text>
-<text x="58" y="801.7" font-size="22" font-weight="600" class="fg-t">count</text>
-<rect x="303" y="749.2" width="67" height="29" rx="14.5" class="fg-tag"/>
-<text x="336.5" y="770.1" font-size="19" text-anchor="middle" class="fg-ta fg-mono">A5 A6</text>
-<text x="58" y="831.4" font-size="19" class="fg-t2">replicates are independent</text>
-<text x="58" y="857.1" font-size="19" class="fg-t2">preparations, not re-readings</text>
-<path d="M214 704.2 L214 728.8" class="fg-flow"/>
-<path d="M214 734.2 L209.1 725.2 L218.9 725.2 Z" class="fg-head"/>
-<rect x="446" y="28" width="372" height="874.7" rx="16" class="fg-lane"/>
+<rect x="0" y="0" width="1200" height="779.8" class="fg-bg"/>
+<rect x="28" y="28" width="372" height="723.8" rx="16" class="fg-lane"/>
+<text x="46" y="62" font-size="28" font-weight="600" class="fg-t fg-h">From the bench (P1)</text>
+<text x="46" y="92" font-size="19" class="fg-tm">steps A1 to A4</text>
+<rect x="42" y="108" width="344" height="115.9" rx="10" class="fg-box"/>
+<text x="58" y="144.9" font-size="22" font-weight="600" class="fg-t">Bench work: see P1</text>
+<text x="58" y="174.7" font-size="19" class="fg-t2">suspension, two-cell chamber,</text>
+<text x="58" y="200.3" font-size="19" class="fg-t2">reading and record of the raw counts</text>
+<rect x="42" y="257.9" width="344" height="141.6" rx="10" class="fg-box"/>
+<text x="58" y="294.8" font-size="22" font-weight="600" class="fg-t">Take the inputs</text>
+<rect x="303" y="270.9" width="67" height="29" rx="14.5" class="fg-tag"/>
+<text x="336.5" y="291.8" font-size="19" text-anchor="middle" class="fg-ta fg-mono">A1 A2</text>
+<text x="58" y="324.6" font-size="19" class="fg-t2">counting variant or stage, raw count</text>
+<text x="58" y="350.2" font-size="19" class="fg-t2">per egg type, readings, host and egg</text>
+<text x="58" y="375.9" font-size="19" class="fg-t2">type</text>
+<path d="M214 225.9 L214 250.5" class="fg-flow"/>
+<path d="M214 255.9 L209.1 246.9 L218.9 246.9 Z" class="fg-head"/>
+<rect x="42" y="433.4" width="344" height="115.9" rx="10" class="fg-box"/>
+<text x="58" y="470.3" font-size="22" font-weight="600" class="fg-t">Replicates</text>
+<rect x="337.2" y="446.4" width="32.8" height="29" rx="14.5" class="fg-tag"/>
+<text x="353.6" y="467.3" font-size="19" text-anchor="middle" class="fg-ta fg-mono">A3</text>
+<text x="58" y="500.1" font-size="19" class="fg-t2">independent preparations, not</text>
+<text x="58" y="525.8" font-size="19" class="fg-t2">re-readings</text>
+<path d="M214 401.4 L214 426.1" class="fg-flow"/>
+<path d="M214 431.4 L209.1 422.4 L218.9 422.4 Z" class="fg-head"/>
+<rect x="42" y="583.4" width="344" height="115.9" rx="10" class="fg-box"/>
+<text x="58" y="620.2" font-size="22" font-weight="600" class="fg-t">Check the method profile</text>
+<rect x="337.2" y="596.4" width="32.8" height="29" rx="14.5" class="fg-tag"/>
+<text x="353.6" y="617.2" font-size="19" text-anchor="middle" class="fg-ta fg-mono">A4</text>
+<text x="58" y="650" font-size="19" class="fg-t2">variant, dilution and factor of the</text>
+<text x="58" y="675.6" font-size="19" class="fg-t2">procedure</text>
+<path d="M214 551.4 L214 576" class="fg-flow"/>
+<path d="M214 581.4 L209.1 572.4 L218.9 572.4 Z" class="fg-head"/>
+<rect x="446" y="28" width="372" height="723.8" rx="16" class="fg-lane"/>
 <text x="464" y="62" font-size="28" font-weight="600" class="fg-t fg-h">In mcmaster-epg</text>
 <text x="464" y="92" font-size="19" class="fg-tm">steps B1 to F5</text>
 <rect x="460" y="108" width="344" height="185.6" rx="10" class="fg-box"/>
@@ -203,7 +192,7 @@ svg{font-family:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, A
 <text x="476" y="706.1" font-size="19" class="fg-t2">herd fractions, survey size</text>
 <path d="M632 556.2 L632 580.8" class="fg-flow"/>
 <path d="M632 586.2 L627 577.2 L637 577.2 Z" class="fg-head"/>
-<rect x="864" y="28" width="308" height="874.7" rx="16" class="fg-lane"/>
+<rect x="864" y="28" width="308" height="723.8" rx="16" class="fg-lane"/>
 <text x="882" y="62" font-size="28" font-weight="600" class="fg-t fg-h">Report</text>
 <text x="882" y="92" font-size="19" class="fg-tm">steps G1 to G3</text>
 <rect x="878" y="108" width="280" height="115.9" rx="10" class="fg-box"/>
@@ -226,13 +215,13 @@ svg{font-family:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, A
 <text x="894" y="501.9" font-size="22" font-weight="600" class="fg-t">Cite</text>
 <rect x="1109.2" y="478" width="32.8" height="29" rx="14.5" class="fg-tag"/>
 <text x="1125.6" y="498.9" font-size="19" text-anchor="middle" class="fg-ta fg-mono">G3</text>
-<text x="894" y="531.6" font-size="19" class="fg-t2">software, method paper and</text>
-<text x="894" y="557.3" font-size="19" class="fg-t2">this protocol</text>
+<text x="894" y="531.6" font-size="19" class="fg-t2">P1, software, method paper</text>
+<text x="894" y="557.3" font-size="19" class="fg-t2">and this protocol</text>
 <path d="M1018 433 L1018 457.6" class="fg-flow"/>
 <path d="M1018 463 L1013 454 L1023 454 Z" class="fg-head"/>
-<path d="M388 808.4 L423 808.4 L423 134 L452.6 134" class="fg-flow"/>
+<path d="M388 641.3 L423 641.3 L423 134 L452.6 134" class="fg-flow"/>
 <path d="M458 134 L449 138.9 L449 129.1 Z" class="fg-head"/>
-<text x="423" y="471.2" font-size="19" text-anchor="middle" dy="-8" transform="rotate(-90 423 471.2)" class="fg-tm fg-halo">stage and count</text>
+<text x="423" y="387.7" font-size="19" text-anchor="middle" dy="-8" transform="rotate(-90 423 387.7)" class="fg-tm fg-halo">stage and count</text>
 <path d="M806 659 L841 659 L841 134 L870.6 134" class="fg-flow"/>
 <path d="M876 134 L867 138.9 L867 129.1 Z" class="fg-head"/>
 <text x="841" y="396.5" font-size="19" text-anchor="middle" dy="-8" transform="rotate(-90 841 396.5)" class="fg-tm fg-halo">result and profile</text>
