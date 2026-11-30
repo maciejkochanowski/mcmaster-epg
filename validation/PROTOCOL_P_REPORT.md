@@ -132,8 +132,8 @@ Data: `validation/literature/data/` (studies.csv, levels.csv). Direct share: egg
 | Bosco 2018 | sf_he | recovery ratio 0.3 r_grid / r_chamber | 0.3179 | 0.2589 to 0.3824 | independent bootstraps (2000); grids and chamber on separate sets |
 | Bosco 2018 | sf_se | recovery ratio 0.3 r_grid / r_chamber | 0.3220 | 0.2632 to 0.3828 | independent bootstraps (2000); grids and chamber on separate sets |
 | Grandi 2025 | B_mm | none | - | - | grids only, no chamber reading: no information on p |
-| Reference | factors | f2 / f1 | 0.3000 | - | nominal factors 15 / 50 |
-| Reference | volume | given | 0.2000 | - | given by the user; derivation not in the repository |
+| Reference | nominal factors: 15/50 | package constants | 0.3000 | - | NOMINAL_COUNTED_ML["two_grids"] / NOMINAL_COUNTED_ML["whole_chamber"] = 0.30 / 1.0 (= whole-chamber factor / two-grid factor; the factor 15 implies 1.0 ml counted) |
+| Reference | geometric (volume): two grids 0.30 ml / chamber 1.5 ml | package constants | 0.2000 | - | NOMINAL_COUNTED_ML["two_grids"] / CHAMBER_ML = 0.30 / 1.5 (eggs spread evenly over the chamber); kept by the user as a reference value |
 
 - Smallest and largest literature point estimate that gives a p: 0.3072 and 0.3240.
 
@@ -148,10 +148,10 @@ Rule: p_rec = pA when pA lies in the bootstrap interval of route B, else (pA + p
 | A. suum, dog | 0.4093 | 0.3774 | 0.4093 | 0.3005 to 0.4803 | 0.3005 to 0.4803 | - | 0.3289 to 0.4963 |
 | A. suum, pig | 0.4088 | 0.3779 | 0.4088 | 0.3059 to 0.4827 | 0.3059 to 0.4827 | - | 0.3326 to 0.4914 |
 
-- T. canis, dog: the derived p lies outside the route-B interval, so the midpoint of the two routes is recommended; recommended p 0.3634 (factor reference 0.3, volume reference 0.2), range 0.2808 to 0.5032 from the 2013 data and 0.2808 to 0.5032 with the literature.
-- Trichuris, dog: route B agrees with the derived p; recommended p 0.3451 (factor reference 0.3, volume reference 0.2), range 0.2592 to 0.4059 from the 2013 data and 0.2592 to 0.4059 with the literature.
-- A. suum, dog: route B agrees with the derived p; recommended p 0.4093 (factor reference 0.3, volume reference 0.2), range 0.3005 to 0.4803 from the 2013 data and 0.3005 to 0.4803 with the literature.
-- A. suum, pig: route B agrees with the derived p; recommended p 0.4088 (factor reference 0.3, volume reference 0.2), range 0.3059 to 0.4827 from the 2013 data and 0.3059 to 0.4827 with the literature.
+- T. canis, dog: the derived p lies outside the route-B interval, so the midpoint of the two routes is recommended; recommended p 0.3634 (references: nominal factors: 15/50 0.3000; geometric (volume): two grids 0.30 ml / chamber 1.5 ml 0.2000), range 0.2808 to 0.5032 from the 2013 data and 0.2808 to 0.5032 with the literature.
+- Trichuris, dog: route B agrees with the derived p; recommended p 0.3451 (references: nominal factors: 15/50 0.3000; geometric (volume): two grids 0.30 ml / chamber 1.5 ml 0.2000), range 0.2592 to 0.4059 from the 2013 data and 0.2592 to 0.4059 with the literature.
+- A. suum, dog: route B agrees with the derived p; recommended p 0.4093 (references: nominal factors: 15/50 0.3000; geometric (volume): two grids 0.30 ml / chamber 1.5 ml 0.2000), range 0.3005 to 0.4803 from the 2013 data and 0.3005 to 0.4803 with the literature.
+- A. suum, pig: route B agrees with the derived p; recommended p 0.4088 (references: nominal factors: 15/50 0.3000; geometric (volume): two grids 0.30 ml / chamber 1.5 ml 0.2000), range 0.3059 to 0.4827 from the 2013 data and 0.3059 to 0.4827 with the literature.
 
 ## 4. Calibration of the bootstrap intervals
 
@@ -471,6 +471,7 @@ Mean width at p_true = recommended p:
 - Jackknife: leave-one-level-out over the 5 levels of Amadesi 2020 (levels as clusters, which allows heterogeneity between levels), p_pooled +/- t(0.975, 4) sqrt(4/5 sum (p_(-i) - mean)^2).
 - Exact coverage: all records with probability >= 1e-12 at the truth enumerated with scipy.stats; the true value lies in [value, value + omitted mass]; largest omitted mass 9.67e-12.
 - Average coverage under the sampling distribution of p: the bootstrap sample of a route, centred at its estimate, stands in for the distribution of the true p given the estimate; the coverage is interpolated linearly between the p_true points (constant beyond the ends).
-- Limits: the pairing assumes the grids and the chamber were read on the same fillings (stated for 2013, inferred for Amadesi 2020); the truth of the coverage study keeps (rC, kC, rS, kS) at their built-in point values; the literature data come from other egg types and laboratories; the volume-based value 0.2 is given by the user and not derived in the repository.
+- Limits: the pairing assumes the grids and the chamber were read on the same fillings (stated for 2013, inferred for Amadesi 2020); the truth of the coverage study keeps (rC, kC, rS, kS) at their built-in point values; the literature data come from other egg types and laboratories.
+- Reference values of p, computed from the package constants in `mcmaster_epg.factors`: nominal factors: 15/50 = NOMINAL_COUNTED_ML["two_grids"] / NOMINAL_COUNTED_ML["whole_chamber"] = 0.30 / 1.0 = 0.3000 (the same as the whole-chamber factor over the two-grid factor; the factor 15 implies 1.0 ml counted although the chamber holds 1.5 ml); geometric (volume): two grids 0.30 ml / chamber 1.5 ml = NOMINAL_COUNTED_ML["two_grids"] / CHAMBER_ML = 0.30 / 1.5 = 0.2000 (the share of the chamber volume in the two grids when the eggs are spread evenly over the chamber). The user keeps the geometric value 0.2 as a reference value.
 - Seeds: SeedSequence([2030, route, combination, replicate]) with route 1 (A1), 2 (B), 3 (B'); calibration [2030, 4, combination, route (0 A, 1 B), outer replicate], inner replicates continue that generator; A3 seeds 2030 + 1 + combination (grids) and 2030 + 11 + combination (chamber); literature seeds 2030 + 100 + data set index. SIM_SCALE 4.
 
