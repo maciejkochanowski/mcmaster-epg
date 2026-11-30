@@ -123,6 +123,7 @@ def registry():
     add("E22", script("figure_data.py"), suffix=".json")
     # illustrative replicate readings of one sample (not data of the laboratory protocol)
     add("E23", cli("epg", 6, 4, 9, "--variant", "whole_chamber", "--species", "toxocara_canis"))
+    add("E24", script("profile_p.py"))
     add("T01", cli("epg", 3), exit_code=2)
     add("T02", cli("epg", 3, "--variant", "two_grids", "--species", "toxocara_canis",
                    "--recovery", "0.5"), exit_code=2)

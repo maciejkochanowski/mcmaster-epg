@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1176.3" width="1200" height="1176.3" role="img" aria-labelledby="f2w-title f2w-desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1524" width="1200" height="1524" role="img" aria-labelledby="f2w-title f2w-desc">
 <title id="f2w-title">Counting variants as a statistical model</title>
 <desc id="f2w-desc">Diagram of the four counting variants as sampling fractions, with volume read, nominal factor, recovery and dispersion, and of the path from a count to the nominal and corrected EPG, their intervals and the limits of detection.</desc>
 <style>
@@ -120,7 +120,7 @@ svg{font-family:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, A
   .fg-halo-paper{paint-order:stroke;stroke:#0d1413;stroke-width:5px;stroke-linejoin:round}
 }
 </style>
-<rect x="0" y="0" width="1200" height="1176.3" class="fg-bg"/>
+<rect x="0" y="0" width="1200" height="1524" class="fg-bg"/>
 <text x="28" y="44" font-size="30" font-weight="700" class="fg-t fg-h">A</text>
 <text x="64" y="44" font-size="25" font-weight="600" class="fg-t fg-h">Counting variants as sampling fractions</text>
 <rect x="1046" y="18" width="117.2" height="57.8" rx="7" class="fg-slide"/>
@@ -130,122 +130,120 @@ svg{font-family:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, A
 <rect x="1123" y="38.1" width="17.5" height="17.5" class="fg-grid-fill"/>
 <text x="1034" y="40" font-size="19" text-anchor="end" class="fg-tm">two-cell chamber:</text>
 <text x="1034" y="64.7" font-size="19" text-anchor="end" class="fg-tm">counting areas in P1, Fig. 2</text>
-<rect x="28" y="150" width="268" height="395.6" rx="12" class="fg-box"/>
-<text x="44" y="189" font-size="23" font-weight="600" class="fg-t">One grid</text>
-<text x="44" y="218.1" font-size="19" class="fg-tm">the engraved grid of one</text>
-<text x="44" y="243.2" font-size="19" class="fg-tm">cell</text>
-<text x="44" y="278.2" font-size="19" font-weight="600" class="fg-t2">Volume read</text>
-<rect x="44" y="288.2" width="236" height="18" rx="3" class="fg-unread"/>
-<rect x="44" y="288.2" width="23.6" height="18" rx="3" class="fg-read"/>
-<text x="44" y="333.2" font-size="19" font-weight="600" class="fg-t">0.15 ml</text>
-<line x1="44" y1="343.2" x2="280" y2="343.2" class="fg-grid"/>
-<text x="44" y="366" font-size="19" class="fg-t2">Nominal factor f</text>
-<text x="280" y="366" font-size="23" text-anchor="end" font-weight="600" class="fg-t">100</text>
-<line x1="44" y1="407.3" x2="280" y2="407.3" class="fg-grid"/>
-<text x="44" y="430.1" font-size="19" class="fg-t2">Recovery r</text>
-<text x="280" y="430.1" font-size="23" text-anchor="end" font-weight="600" class="fg-t">0.436</text>
-<text x="280" y="455.2" font-size="19" text-anchor="end" class="fg-tm">95% range 0.344 to 0.533</text>
-<line x1="44" y1="471.5" x2="280" y2="471.5" class="fg-grid"/>
-<text x="44" y="494.3" font-size="19" class="fg-t2">Dispersion k</text>
-<text x="280" y="494.3" font-size="23" text-anchor="end" font-weight="600" class="fg-t">12.8</text>
-<text x="280" y="519.4" font-size="19" text-anchor="end" class="fg-tm">95% range 1.82 to inf</text>
-<rect x="320" y="150" width="268" height="395.6" rx="12" class="fg-box"/>
-<text x="336" y="189" font-size="23" font-weight="600" class="fg-t">Two grids</text>
-<text x="336" y="218.1" font-size="19" class="fg-tm">one grid in each cell</text>
-<text x="336" y="278.2" font-size="19" font-weight="600" class="fg-t2">Volume read</text>
-<rect x="336" y="288.2" width="236" height="18" rx="3" class="fg-unread"/>
-<rect x="336" y="288.2" width="47.2" height="18" rx="3" class="fg-read"/>
-<text x="336" y="333.2" font-size="19" font-weight="600" class="fg-t">0.30 ml</text>
-<line x1="336" y1="343.2" x2="572" y2="343.2" class="fg-grid"/>
-<text x="336" y="366" font-size="19" class="fg-t2">Nominal factor f</text>
-<text x="572" y="366" font-size="23" text-anchor="end" font-weight="600" class="fg-t">50</text>
-<line x1="336" y1="407.3" x2="572" y2="407.3" class="fg-grid"/>
-<text x="336" y="430.1" font-size="19" class="fg-t2">Recovery r</text>
-<text x="572" y="430.1" font-size="23" text-anchor="end" font-weight="600" class="fg-t">0.423</text>
-<text x="572" y="455.2" font-size="19" text-anchor="end" class="fg-tm">95% range 0.354 to 0.494</text>
-<line x1="336" y1="471.5" x2="572" y2="471.5" class="fg-grid"/>
-<text x="336" y="494.3" font-size="19" class="fg-t2">Dispersion k</text>
-<text x="572" y="494.3" font-size="23" text-anchor="end" font-weight="600" class="fg-t">7.85</text>
-<text x="572" y="519.4" font-size="19" text-anchor="end" class="fg-tm">95% range 2.34 to inf</text>
-<rect x="612" y="150" width="268" height="395.6" rx="12" class="fg-box"/>
-<text x="628" y="189" font-size="23" font-weight="600" class="fg-t">Whole chamber</text>
-<text x="628" y="218.1" font-size="19" class="fg-tm">whole area of both cells</text>
-<text x="628" y="278.2" font-size="19" font-weight="600" class="fg-t2">Volume read</text>
-<rect x="628" y="288.2" width="236" height="18" rx="3" class="fg-unread"/>
-<rect x="628" y="288.2" width="157.3" height="18" rx="3" class="fg-read"/>
-<text x="628" y="333.2" font-size="19" font-weight="600" class="fg-t">1.0 ml</text>
-<line x1="628" y1="343.2" x2="864" y2="343.2" class="fg-grid"/>
-<text x="628" y="366" font-size="19" class="fg-t2">Nominal factor f</text>
-<text x="864" y="366" font-size="23" text-anchor="end" font-weight="600" class="fg-t">15</text>
-<line x1="628" y1="407.3" x2="864" y2="407.3" class="fg-grid"/>
-<text x="628" y="430.1" font-size="19" class="fg-t2">Recovery r</text>
-<text x="864" y="430.1" font-size="23" text-anchor="end" font-weight="600" class="fg-t">0.396</text>
-<text x="864" y="455.2" font-size="19" text-anchor="end" class="fg-tm">95% range 0.347 to 0.443</text>
-<line x1="628" y1="471.5" x2="864" y2="471.5" class="fg-grid"/>
-<text x="628" y="494.3" font-size="19" class="fg-t2">Dispersion k</text>
-<text x="864" y="494.3" font-size="23" text-anchor="end" font-weight="600" class="fg-t">4.36</text>
-<text x="864" y="519.4" font-size="19" text-anchor="end" class="fg-tm">95% range 2.62 to 10.1</text>
-<rect x="904" y="150" width="268" height="395.6" rx="12" class="fg-box"/>
-<text x="920" y="189" font-size="23" font-weight="600" class="fg-t">Flotation slide</text>
-<text x="920" y="218.1" font-size="19" class="fg-tm">a separate preparation: the</text>
-<text x="920" y="243.2" font-size="19" class="fg-tm">cover slip of the tube</text>
-<text x="920" y="278.2" font-size="19" font-weight="600" class="fg-t2">Volume read</text>
-<rect x="920" y="288.2" width="236" height="18" rx="3" class="fg-unread"/>
-<text x="920" y="333.2" font-size="19" class="fg-tm">not defined by a volume</text>
-<line x1="920" y1="343.2" x2="1156" y2="343.2" class="fg-grid"/>
-<text x="920" y="366" font-size="19" class="fg-t2">Nominal factor f</text>
-<text x="1156" y="366" font-size="23" text-anchor="end" font-weight="600" class="fg-t">7</text>
-<line x1="920" y1="407.3" x2="1156" y2="407.3" class="fg-grid"/>
-<text x="920" y="430.1" font-size="19" class="fg-t2">Recovery r</text>
-<text x="1156" y="430.1" font-size="23" text-anchor="end" font-weight="600" class="fg-t">0.161</text>
-<text x="1156" y="455.2" font-size="19" text-anchor="end" class="fg-tm">95% range 0.135 to 0.187</text>
-<line x1="920" y1="471.5" x2="1156" y2="471.5" class="fg-grid"/>
-<text x="920" y="494.3" font-size="19" class="fg-t2">Dispersion k</text>
-<text x="1156" y="494.3" font-size="23" text-anchor="end" font-weight="600" class="fg-t">1.72</text>
-<text x="1156" y="519.4" font-size="19" text-anchor="end" class="fg-tm">95% range 1.14 to 2.97</text>
-<path d="M454 146 L454 128 L746 128 L746 141.2" class="fg-line"/>
-<path d="M746 146 L741.6 138 L750.4 138 Z" class="fg-mark-fill"/>
-<text x="600" y="118" font-size="19" text-anchor="middle" font-weight="600" class="fg-t">p = 0.4088: share of the chamber's eggs on the two grids (<tspan font-style="italic">A. suum</tspan>, pig faeces; E19)</text>
-<text x="28" y="579.6" font-size="19" class="fg-tm">r and k: built-in profiles of <tspan font-style="italic">Toxocara canis</tspan> in dog faeces (E10a to E10d); egg loss = 1 − r; volume read on the scale of the chamber</text>
-<text x="28" y="604.7" font-size="19" class="fg-tm">(1.5 ml)</text>
-<text x="28" y="677.3" font-size="30" font-weight="700" class="fg-t fg-h">B</text>
-<text x="64" y="677.3" font-size="25" font-weight="600" class="fg-t fg-h">From count to estimate and interval</text>
-<rect x="28" y="711.3" width="338.7" height="215.6" rx="12" class="fg-box"/>
-<text x="44" y="748.2" font-size="22" font-weight="600" class="fg-t">Count N</text>
-<text x="44" y="797.2" font-size="19" class="fg-t2">eggs counted in the area read;</text>
-<text x="44" y="822.3" font-size="19" class="fg-t2">replicate readings are pooled</text>
-<line x1="44" y1="832.3" x2="350.7" y2="832.3" class="fg-grid"/>
-<text x="44" y="859.4" font-size="19" font-weight="600" class="fg-ta">E04: N = 6, whole chamber, <tspan font-style="italic">T.</tspan></text>
-<text x="44" y="884.5" font-size="19" font-weight="600" class="fg-ta"><tspan font-style="italic">canis</tspan>, dog</text>
-<rect x="430.7" y="711.3" width="338.7" height="215.6" rx="12" class="fg-box-acc"/>
-<text x="446.7" y="748.2" font-size="22" font-weight="600" class="fg-t">Nominal EPG = N × f</text>
-<text x="446.7" y="797.2" font-size="19" class="fg-t2">exact Poisson interval: counting</text>
-<text x="446.7" y="822.3" font-size="19" class="fg-t2">error only, no egg loss</text>
-<line x1="446.7" y1="832.3" x2="753.3" y2="832.3" class="fg-grid"/>
-<text x="446.7" y="859.4" font-size="19" font-weight="600" class="fg-ta">90 (33.0 to 195.9); f = 15</text>
-<rect x="833.3" y="711.3" width="338.7" height="215.6" rx="12" class="fg-box-acc"/>
-<text x="849.3" y="748.2" font-size="22" font-weight="600" class="fg-t">Corrected EPG = N × f / r</text>
-<text x="849.3" y="797.2" font-size="19" class="fg-t2">interval: Poisson counts if k is</text>
-<text x="849.3" y="822.3" font-size="19" class="fg-t2">infinite; otherwise negative</text>
-<text x="849.3" y="847.4" font-size="19" class="fg-t2">binomial counts, variance = mean +</text>
-<text x="849.3" y="872.5" font-size="19" class="fg-t2">mean²/k</text>
-<line x1="849.3" y1="882.5" x2="1156" y2="882.5" class="fg-grid"/>
-<text x="849.3" y="909.6" font-size="19" font-weight="600" class="fg-ta">276 (80 to 1249); factor 46, k = 4.4</text>
-<path d="M370.7 757.3 L421.3 757.3" class="fg-flow"/>
-<path d="M426.7 757.3 L417.7 762.2 L417.7 752.3 Z" class="fg-head"/>
-<text x="398.7" y="745.3" font-size="19" text-anchor="middle" font-weight="600" class="fg-ta">× f</text>
-<path d="M773.3 757.3 L823.9 757.3" class="fg-flow"/>
-<path d="M829.3 757.3 L820.3 762.2 L820.3 752.3 Z" class="fg-head"/>
-<text x="801.3" y="745.3" font-size="19" text-anchor="middle" font-weight="600" class="fg-ta">÷ r</text>
-<rect x="833.3" y="982.9" width="338.7" height="165.4" rx="12" class="fg-box-soft"/>
-<text x="849.3" y="1019.8" font-size="22" font-weight="600" class="fg-t">LOD = f × m(k) / r</text>
-<text x="849.3" y="1068.8" font-size="19" class="fg-t2">m(k): mean count at which P(count</text>
-<text x="849.3" y="1093.9" font-size="19" class="fg-t2">≥ 1) is 0.5 or 0.95</text>
-<line x1="849.3" y1="1103.9" x2="1156" y2="1103.9" class="fg-grid"/>
-<text x="849.3" y="1131" font-size="19" font-weight="600" class="fg-ta">LOD50 25 EPG, LOD95 154 EPG</text>
-<path d="M1002.7 930.9 L1002.7 974.1" class="fg-line"/>
-<path d="M1002.7 978.9 L998.3 970.9 L1007.1 970.9 Z" class="fg-mark-fill"/>
-<text x="1014.7" y="960.9" font-size="19" class="fg-tm">same f, r and k</text>
-<text x="28" y="1009.9" font-size="19" class="fg-tm">Whole chamber of a built-in combination: the published factor (46 (<tspan font-style="italic">T. canis</tspan>), 28 (<tspan font-style="italic">Trichuris</tspan></text>
-<text x="28" y="1034.9" font-size="19" class="fg-tm">spp.), 21 (<tspan font-style="italic">A. suum</tspan>)) takes the place of f / r.</text>
+<rect x="28" y="186" width="268" height="395.6" rx="12" class="fg-box"/>
+<text x="44" y="225" font-size="23" font-weight="600" class="fg-t">One grid</text>
+<text x="44" y="254.1" font-size="19" class="fg-tm">the engraved grid of one</text>
+<text x="44" y="279.2" font-size="19" class="fg-tm">cell</text>
+<text x="44" y="314.2" font-size="19" font-weight="600" class="fg-t2">Volume read</text>
+<rect x="44" y="324.2" width="236" height="18" rx="3" class="fg-unread"/>
+<rect x="44" y="324.2" width="23.6" height="18" rx="3" class="fg-read"/>
+<text x="44" y="369.2" font-size="19" font-weight="600" class="fg-t">0.15 ml</text>
+<line x1="44" y1="379.2" x2="280" y2="379.2" class="fg-grid"/>
+<text x="44" y="402" font-size="19" class="fg-t2">Nominal factor f</text>
+<text x="280" y="402" font-size="23" text-anchor="end" font-weight="600" class="fg-t">100</text>
+<line x1="44" y1="443.3" x2="280" y2="443.3" class="fg-grid"/>
+<text x="44" y="466.1" font-size="19" class="fg-t2">Recovery r</text>
+<text x="280" y="466.1" font-size="23" text-anchor="end" font-weight="600" class="fg-t">0.436</text>
+<text x="280" y="491.2" font-size="19" text-anchor="end" class="fg-tm">95% range 0.344 to 0.533</text>
+<line x1="44" y1="507.5" x2="280" y2="507.5" class="fg-grid"/>
+<text x="44" y="530.3" font-size="19" class="fg-t2">Dispersion k</text>
+<text x="280" y="530.3" font-size="23" text-anchor="end" font-weight="600" class="fg-t">12.8</text>
+<text x="280" y="555.4" font-size="19" text-anchor="end" class="fg-tm">95% range 1.82 to ∞</text>
+<rect x="320" y="186" width="268" height="395.6" rx="12" class="fg-box"/>
+<text x="336" y="225" font-size="23" font-weight="600" class="fg-t">Two grids</text>
+<text x="336" y="254.1" font-size="19" class="fg-tm">one grid in each cell</text>
+<text x="336" y="314.2" font-size="19" font-weight="600" class="fg-t2">Volume read</text>
+<rect x="336" y="324.2" width="236" height="18" rx="3" class="fg-unread"/>
+<rect x="336" y="324.2" width="47.2" height="18" rx="3" class="fg-read"/>
+<text x="336" y="369.2" font-size="19" font-weight="600" class="fg-t">0.30 ml</text>
+<line x1="336" y1="379.2" x2="572" y2="379.2" class="fg-grid"/>
+<text x="336" y="402" font-size="19" class="fg-t2">Nominal factor f</text>
+<text x="572" y="402" font-size="23" text-anchor="end" font-weight="600" class="fg-t">50</text>
+<line x1="336" y1="443.3" x2="572" y2="443.3" class="fg-grid"/>
+<text x="336" y="466.1" font-size="19" class="fg-t2">Recovery r</text>
+<text x="572" y="466.1" font-size="23" text-anchor="end" font-weight="600" class="fg-t">0.423</text>
+<text x="572" y="491.2" font-size="19" text-anchor="end" class="fg-tm">95% range 0.354 to 0.494</text>
+<line x1="336" y1="507.5" x2="572" y2="507.5" class="fg-grid"/>
+<text x="336" y="530.3" font-size="19" class="fg-t2">Dispersion k</text>
+<text x="572" y="530.3" font-size="23" text-anchor="end" font-weight="600" class="fg-t">7.85</text>
+<text x="572" y="555.4" font-size="19" text-anchor="end" class="fg-tm">95% range 2.34 to ∞</text>
+<rect x="612" y="186" width="268" height="395.6" rx="12" class="fg-box"/>
+<text x="628" y="225" font-size="23" font-weight="600" class="fg-t">Whole chamber</text>
+<text x="628" y="254.1" font-size="19" class="fg-tm">whole area of both cells</text>
+<text x="628" y="314.2" font-size="19" font-weight="600" class="fg-t2">Volume read</text>
+<rect x="628" y="324.2" width="236" height="18" rx="3" class="fg-unread"/>
+<rect x="628" y="324.2" width="157.3" height="18" rx="3" class="fg-read"/>
+<text x="628" y="369.2" font-size="19" font-weight="600" class="fg-t">1.0 ml</text>
+<line x1="628" y1="379.2" x2="864" y2="379.2" class="fg-grid"/>
+<text x="628" y="402" font-size="19" class="fg-t2">Nominal factor f</text>
+<text x="864" y="402" font-size="23" text-anchor="end" font-weight="600" class="fg-t">15</text>
+<line x1="628" y1="443.3" x2="864" y2="443.3" class="fg-grid"/>
+<text x="628" y="466.1" font-size="19" class="fg-t2">Recovery r</text>
+<text x="864" y="466.1" font-size="23" text-anchor="end" font-weight="600" class="fg-t">0.396</text>
+<text x="864" y="491.2" font-size="19" text-anchor="end" class="fg-tm">95% range 0.347 to 0.443</text>
+<line x1="628" y1="507.5" x2="864" y2="507.5" class="fg-grid"/>
+<text x="628" y="530.3" font-size="19" class="fg-t2">Dispersion k</text>
+<text x="864" y="530.3" font-size="23" text-anchor="end" font-weight="600" class="fg-t">4.36</text>
+<text x="864" y="555.4" font-size="19" text-anchor="end" class="fg-tm">95% range 2.62 to 10.1</text>
+<rect x="904" y="186" width="268" height="395.6" rx="12" class="fg-box"/>
+<text x="920" y="225" font-size="23" font-weight="600" class="fg-t">Flotation slide</text>
+<text x="920" y="254.1" font-size="19" class="fg-tm">a separate preparation: the</text>
+<text x="920" y="279.2" font-size="19" class="fg-tm">cover slip of the tube</text>
+<text x="920" y="314.2" font-size="19" font-weight="600" class="fg-t2">Volume read</text>
+<rect x="920" y="324.2" width="236" height="18" rx="3" class="fg-unread"/>
+<text x="920" y="369.2" font-size="19" class="fg-tm">not defined by a volume</text>
+<line x1="920" y1="379.2" x2="1156" y2="379.2" class="fg-grid"/>
+<text x="920" y="402" font-size="19" class="fg-t2">Nominal factor f</text>
+<text x="1156" y="402" font-size="23" text-anchor="end" font-weight="600" class="fg-t">7</text>
+<line x1="920" y1="443.3" x2="1156" y2="443.3" class="fg-grid"/>
+<text x="920" y="466.1" font-size="19" class="fg-t2">Recovery r</text>
+<text x="1156" y="466.1" font-size="23" text-anchor="end" font-weight="600" class="fg-t">0.161</text>
+<text x="1156" y="491.2" font-size="19" text-anchor="end" class="fg-tm">95% range 0.135 to 0.187</text>
+<line x1="920" y1="507.5" x2="1156" y2="507.5" class="fg-grid"/>
+<text x="920" y="530.3" font-size="19" class="fg-t2">Dispersion k</text>
+<text x="1156" y="530.3" font-size="23" text-anchor="end" font-weight="600" class="fg-t">1.72</text>
+<text x="1156" y="555.4" font-size="19" text-anchor="end" class="fg-tm">95% range 1.14 to 2.97</text>
+<path d="M454 182 L454 164 L746 164 L746 177.2" class="fg-line"/>
+<path d="M746 182 L741.6 174 L750.4 174 Z" class="fg-mark-fill"/>
+<text x="600" y="124" font-size="19" text-anchor="middle" font-weight="600" class="fg-t">p: share of the chamber's eggs on the two grids</text>
+<text x="600" y="150" font-size="19" text-anchor="middle" font-weight="600" class="fg-t">p = (f<tspan baseline-shift="-4.8" font-size="19">whole</tspan> / f<tspan baseline-shift="-4.8" font-size="19">grids</tspan>) × (r<tspan baseline-shift="-4.8" font-size="19">grids</tspan> / r<tspan baseline-shift="-4.8" font-size="19">whole</tspan>) = 0.3203 (E24)</text>
+<text x="28" y="615.6" font-size="19" class="fg-tm">r and k: built-in profiles of <tspan font-style="italic">Toxocara canis</tspan> in dog faeces (E10a to E10d); egg loss = 1 − r; volume read on the scale of the chamber</text>
+<text x="28" y="640.7" font-size="19" class="fg-tm">(1.5 ml)</text>
+<text x="28" y="713.3" font-size="30" font-weight="700" class="fg-t fg-h">B</text>
+<text x="64" y="713.3" font-size="25" font-weight="600" class="fg-t fg-h">From count to estimate and interval</text>
+<rect x="28" y="747.3" width="300" height="223.5" rx="12" class="fg-box"/>
+<text x="44" y="784.2" font-size="22" font-weight="600" class="fg-t">Count N</text>
+<text x="44" y="835.9" font-size="21" class="fg-t2">eggs counted in the area</text>
+<text x="44" y="863.6" font-size="21" class="fg-t2">read; replicate readings are</text>
+<text x="44" y="891.3" font-size="21" class="fg-t2">pooled</text>
+<line x1="44" y1="901.3" x2="312" y2="901.3" class="fg-grid"/>
+<text x="44" y="928.4" font-size="19" font-weight="600" class="fg-ta">E04: N = 6, whole chamber,</text>
+<text x="44" y="953.5" font-size="19" font-weight="600" class="fg-ta"><tspan font-style="italic">T. canis</tspan>, dog</text>
+<rect x="438" y="747.3" width="734" height="143" rx="12" class="fg-box-acc"/>
+<text x="454" y="784.2" font-size="22" font-weight="600" class="fg-t">Nominal EPG = N × f</text>
+<text x="454" y="835.9" font-size="21" class="fg-t2">Interval: exact Poisson; counting error only, no egg loss.</text>
+<line x1="454" y1="845.9" x2="1156" y2="845.9" class="fg-grid"/>
+<text x="454" y="873" font-size="19" font-weight="600" class="fg-ta">90 (33.0 to 195.9); f = 15</text>
+<rect x="438" y="914.3" width="734" height="274.9" rx="12" class="fg-box-acc"/>
+<text x="454" y="951.2" font-size="22" font-weight="600" class="fg-t">Corrected EPG = N × f<tspan baseline-shift="-4.8" font-size="19">c</tspan></text>
+<text x="454" y="1015.1" font-size="21" class="fg-t2">f<tspan baseline-shift="-4.8" font-size="19">c</tspan> = f / r, except for the whole chamber of a built-in profile, where f<tspan baseline-shift="-4.8" font-size="19">c</tspan> is</text>
+<text x="454" y="1055" font-size="21" class="fg-t2">the published factor: 46 (<tspan font-style="italic">T. canis</tspan>), 28 (<tspan font-style="italic">Trichuris</tspan> spp.), 21 (<tspan font-style="italic">A. suum</tspan>).</text>
+<text x="454" y="1094.9" font-size="21" class="fg-t2">Interval: exact Poisson, or negative binomial with dispersion k; it does not</text>
+<text x="454" y="1134.8" font-size="21" class="fg-t2">include the uncertainty of r or k.</text>
+<line x1="454" y1="1144.8" x2="1156" y2="1144.8" class="fg-grid"/>
+<text x="454" y="1171.9" font-size="19" font-weight="600" class="fg-ta">276 (80 to 1249); f<tspan baseline-shift="-4.8" font-size="19">c</tspan> = 46 (published factor), k = 4.4</text>
+<path d="M332 793.3 L428.6 793.3" class="fg-flow"/>
+<path d="M434 793.3 L425 798.2 L425 788.3 Z" class="fg-head"/>
+<text x="397" y="781.3" font-size="21" text-anchor="middle" font-weight="600" class="fg-ta">× f</text>
+<path d="M332 853.3 L356 853.3 L356 960.3 L428.6 960.3" class="fg-flow"/>
+<path d="M434 960.3 L425 965.2 L425 955.3 Z" class="fg-head"/>
+<text x="397" y="948.3" font-size="21" text-anchor="middle" font-weight="600" class="fg-ta">× f<tspan baseline-shift="-4.8" font-size="19">c</tspan></text>
+<rect x="28" y="1221.2" width="1144" height="274.9" rx="12" class="fg-box-soft"/>
+<text x="44" y="1258.1" font-size="22" font-weight="600" class="fg-t">Limits of detection LOD<tspan baseline-shift="-4.8" font-size="19">p</tspan>: the EPG detected with probability p (0.5 or 0.95) in a single examination</text>
+<text x="44" y="1322" font-size="21" class="fg-t2">Entered profiles: LOD<tspan baseline-shift="-4.8" font-size="19">p</tspan> = f × m<tspan baseline-shift="-4.8" font-size="19">p</tspan>(k) / r, with m<tspan baseline-shift="-4.8" font-size="19">p</tspan>(k) = k[(1 − p)<tspan baseline-shift="8" font-size="19">−1/k</tspan> − 1].</text>
+<text x="44" y="1361.9" font-size="21" class="fg-t2">Calibrated profiles: the same model fitted to the raw counts.</text>
+<text x="44" y="1401.8" font-size="21" class="fg-t2">Built-in profiles: a detection curve with shape s, fitted to the published share of positive samples: LOD<tspan baseline-shift="-4.8" font-size="19">p</tspan> = LOD50 ×</text>
+<text x="44" y="1441.7" font-size="21" class="fg-t2">(−ln(1 − p) / ln 2)<tspan baseline-shift="8" font-size="19">1/s</tspan>.</text>
+<line x1="44" y1="1451.7" x2="1156" y2="1451.7" class="fg-grid"/>
+<text x="44" y="1478.7" font-size="19" font-weight="600" class="fg-ta">Built-in profile, fitted detection curve: LOD50 25 EPG, LOD95 154 EPG</text>
 </svg>

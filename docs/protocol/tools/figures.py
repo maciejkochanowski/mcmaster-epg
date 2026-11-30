@@ -203,7 +203,7 @@ def runs(text):
 
 
 def plain(text):
-    return text.replace("*", "")
+    return SCRIPT_RE.sub(lambda m: m.group(2), text.replace("*", ""))
 
 
 def wrap(text, size, width, serif=False):
@@ -234,16 +234,41 @@ def wrap(text, size, width, serif=False):
     return fixed
 
 
-def tspans(text):
-    """Text content with italic runs as <tspan font-style="italic">."""
+SCRIPT_RE = re.compile(r"([_^])\{([^{}]*)\}")
+
+
+def scripts(text, size):
+    """Escaped text with _{sub} and ^{sup} runs as shifted tspans of the given size."""
+    out = []
+    pos = 0
+    for m in SCRIPT_RE.finditer(text):
+        out.append(esc(text[pos:m.start()]))
+        shift = fmt_n(-0.25 * size if m.group(1) == "_" else 0.42 * size)
+        out.append(f'<tspan baseline-shift="{shift}" font-size="{fmt_n(size)}">{esc(m.group(2))}</tspan>')
+        pos = m.end()
+    out.append(esc(text[pos:]))
+    return "".join(out)
+
+
+def spacing(lines, lh):
+    """Line spacing (in units of the text size): wrapped lines with sub- or superscripts
+    need more room."""
+    if len(lines) > 1 and any(SCRIPT_RE.search(line) for line in lines):
+        return max(lh, 1.9)
+    return lh
+
+
+def tspans(text, script_size=None):
+    """Text content with italic runs as <tspan font-style="italic">, and _{sub}, ^{sup}
+    in script_size."""
     out = []
     for i, part in enumerate(re.split(r"\*", text)):
         if not part:
             continue
         if i % 2:
-            out.append(f'<tspan font-style="italic">{esc(part)}</tspan>')
+            out.append(f'<tspan font-style="italic">{scripts(part, script_size)}</tspan>')
         else:
-            out.append(esc(part))
+            out.append(scripts(part, script_size))
     return "".join(out)
 
 
@@ -288,12 +313,18 @@ class Svg:
         wgt = f' font-weight="{weight}"' if weight else ""
         it = ' font-style="italic"' if italic else ""
         self.add(f'<text x="{fmt_n(x)}" y="{fmt_n(y)}" font-size="{fmt_n(size)}"{a}{wgt}{it} '
-                 f'class="{c}">{tspans(s)}</text>')
+                 f'class="{c}">{tspans(s, self.script_size(size))}</text>')
+
+    def script_size(self, size):
+        """Sub- and superscripts: smaller than the text, never below the smallest size of the
+        layout (see Style)."""
+        return max(19 if self.w >= 1200 else 27, round(size * 0.8))
 
     def para(self, x, y, text, size, width, cls="fg-t", anchor="start", weight=None,
              serif=False, lh=1.32):
         """Wrapped text; y is the first baseline. Returns the y below the last line."""
         lines = wrap(text, size, width, serif)
+        lh = spacing(lines, lh)
         for i, line in enumerate(lines):
             self.text(x, y + i * size * lh, line, size, cls, anchor, weight, serif)
         return y + (len(lines) - 1) * size * lh + size * 0.45
@@ -450,6 +481,11 @@ PLIM_RE = re.compile(r"^LOD50 (?P<l50>[\d.]+) EPG \((?P<a>[\d.]+) to (?P<b>[\d.]
                      r"LOD95 (?P<l95>[\d.]+) EPG \((?P<c>[\d.]+) to (?P<d>[\d.]+)\)$")
 SPECIES_NAME = {"toxocara_canis": "*Toxocara canis*", "trichuris": "*Trichuris* spp.",
                 "ascaris_suum": "*Ascaris suum*"}
+
+
+def infinity(text):
+    """The program prints an infinite bound as "inf"; figures show the infinity sign."""
+    return re.sub(r"\binf\b", "∞", text)
 
 
 def profiles_table():
@@ -781,19 +817,22 @@ def variant_card(svg, st, x, y, w, v, chamber, dry=False, area_n=None):
         svg.text(x + w - pad, yy, value, st.f + 2, "fg-t", anchor="end", weight=600)
         yy += st.fs * 1.32
         if rng:
-            svg.text(x + w - pad, yy, f"95% range {rng}", st.fs, "fg-tm", anchor="end")
+            svg.text(x + w - pad, yy, f"95% range {infinity(rng)}", st.fs, "fg-tm", anchor="end")
         yy += row_h - 6 - st.fs * 1.2 - st.fs * 1.32
     return h
 
 
 def flow_box(svg, st, x, y, w, title, lines, example, cls="fg-box", dry=False, height=None):
-    """A box of the estimation flow: title, formula lines, worked example."""
+    """A box of the estimation flow: title, formula lines (body text), worked example."""
     pad = st.pad
-    lh = st.fs * 1.32
+    bs = st.f
     t_lines = wrap(title, st.f + 1, w - 2 * pad)
-    body = [ln for item in lines for ln in wrap(item, st.fs, w - 2 * pad)]
-    ex = wrap(example, st.fs, w - 2 * pad) if example else []
-    h = (pad + len(t_lines) * (st.f + 1) * 1.25 + 6 + len(body) * lh + (10 + len(ex) * lh if ex else 0)
+    body = [ln for item in lines for ln in wrap(item, bs, w - 2 * pad)]
+    ex = [ln for item in example for ln in wrap(item, st.fs, w - 2 * pad)]
+    lh = bs * spacing(body, 1.32)
+    elh = st.fs * spacing(ex, 1.32)
+    tlh = (st.f + 1) * spacing(t_lines, 1.25)
+    h = (pad + len(t_lines) * tlh + 6 + len(body) * lh + (10 + len(ex) * elh if ex else 0)
          + pad + st.f * 0.7)
     if dry:
         return h
@@ -802,50 +841,71 @@ def flow_box(svg, st, x, y, w, title, lines, example, cls="fg-box", dry=False, h
     yy = y + pad + (st.f + 1) * 0.95
     for line in t_lines:
         svg.text(x + pad, yy, line, st.f + 1, "fg-t", weight=600)
-        yy += (st.f + 1) * 1.25
-    yy += 6 - (st.f + 1) * 0.25
+        yy += tlh
+    yy += 6 - (tlh - (st.f + 1))
     for line in body:
         yy += lh
-        svg.text(x + pad, yy - 4, line, st.fs, "fg-t2")
+        svg.text(x + pad, yy - 4, line, bs, "fg-t2")
     if ex:
         yy += 10
         svg.line(x + pad, yy - 4, x + w - pad, yy - 4, "fg-grid")
         for line in ex:
-            yy += lh
+            yy += elh
             svg.text(x + pad, yy - 2, line, st.fs, "fg-ta", weight=600)
     return h
 
 
+def profile_p():
+    """Share p of the chamber's eggs on the two grids, T. canis in dog faeces (E24)."""
+    for stmt, value in session_values(read_output("E24.txt")):
+        if stmt == "dog.p, dog.factors":
+            return literal(value)[0]
+    raise FigureError("E24.txt does not have the statement dog.p, dog.factors")
+
+
+NB = "\u00a0"   # no break inside a formula
+
+
 def flow_data():
+    """Boxes of panel B: (title, formula lines, example lines). Values of example E04."""
     d = read_json("E04.json")
-    seq = sequential_data()
+    if d["correction_source"] != "published factor":
+        raise FigureError("E04: the corrected EPG is expected to use the published factor")
     k = d["dispersion_k"]
-    nom = (f"{d['epg_nominal']:.0f} ({d['epg_nominal_ci'][0]:.1f} to {d['epg_nominal_ci'][1]:.1f})")
-    cor = (f"{d['epg_corrected']:.0f} ({d['epg_corrected_ci'][0]:.0f} to {d['epg_corrected_ci'][1]:.0f})")
-    boxes = [
-        ("Count N", ["eggs counted in the area read; replicate readings are pooled"],
-         f"E04: N = {d['total_count']}, whole chamber, *T. canis*, dog"),
-        ("Nominal EPG = N × f", ["exact Poisson interval: counting error only, no egg loss"],
-         f"{nom}; f = {fmt_n(d['factor_nominal'])}"),
-        ("Corrected EPG = N × f / r", [
-            "interval: Poisson counts if k is infinite; otherwise negative binomial counts, "
-            "variance = mean + mean²/k"],
-         f"{cor}; factor {fmt_n(d['factor_corrected'])}, k = {k:.1f}"),
-        ("LOD = f × m(k) / r", ["m(k): mean count at which P(count ≥ 1) is 0.5 or 0.95"],
-         f"LOD50 {d['lod50']:.0f} EPG, LOD95 {d['lod95']:.0f} EPG"),
-    ]
-    note = (f"Whole chamber of a built-in combination: the published factor ({par('empirical_wc')}) "
-            "takes the place of f / r.")
-    return boxes, seq["p"], note
+    nom = f"{d['epg_nominal']:.0f} ({d['epg_nominal_ci'][0]:.1f} to {d['epg_nominal_ci'][1]:.1f})"
+    cor = f"{d['epg_corrected']:.0f} ({d['epg_corrected_ci'][0]:.0f} to {d['epg_corrected_ci'][1]:.0f})"
+    count = ("Count N", ["eggs counted in the area read; replicate readings are pooled"],
+             [f"E04: N = {d['total_count']}, whole chamber, *T.{NB}canis*, dog"])
+    nominal = ("Nominal EPG = N × f",
+               ["Interval: exact Poisson; counting error only, no egg loss."],
+               [f"{nom}; f = {fmt_n(d['factor_nominal'])}"])
+    corrected = ("Corrected EPG = N × f_{c}", [
+        "f_{c} = f / r, except for the whole chamber of a built-in profile, where f_{c} is the "
+        f"published factor: {par('empirical_wc').replace('. ', '.' + NB)}.",
+        "Interval: exact Poisson, or negative binomial with dispersion k; it does not include "
+        "the uncertainty of r or k."],
+        [f"{cor}; f_{{c}} = {fmt_n(d['factor_corrected'])} (published factor), k = {k:.1f}"])
+    lod = ("Limits of detection LOD_{p}: the EPG detected with probability p (0.5 or 0.95) in a single "
+           "examination", [
+        "Entered profiles: LOD_{p} = f × m_{p}(k) / r, with m_{p}(k) = "
+        f"k[(1{NB}−{NB}p)^{{−1/k}}{NB}−{NB}1].",
+        "Calibrated profiles: the same model fitted to the raw counts.",
+        "Built-in profiles: a detection curve with shape s, fitted to the published share of "
+        "positive samples: "
+        f"LOD_{{p}} = LOD50 × (−ln(1{NB}−{NB}p){NB}/{NB}ln{NB}2)^{{1/s}}."],
+        [f"Built-in profile, fitted detection curve: LOD50 {d['lod50']:.0f} EPG, "
+         f"LOD95 {d['lod95']:.0f} EPG"])
+    return count, nominal, corrected, lod
 
 
 def fig2(doc, wide):
     st = Style(wide)
     title, desc = title_desc(doc, 2, "Counting variants as a statistical model")
     variants, chamber = variant_model_data()
-    boxes, p, note_b = flow_data()
-    p_text = (f"p = {p:.4f}: share of the chamber's eggs on the two grids "
-              f"(*A. suum*, pig faeces; E19)")
+    count, nominal, corrected, lod = flow_data()
+    p = profile_p()
+    p_lines = ["p: share of the chamber's eggs on the two grids",
+               f"p = (f_{{whole}} / f_{{grids}}) × (r_{{grids}} / r_{{whole}}) = {p:.4f} (E24)"]
     note = ("r and k: built-in profiles of *Toxocara canis* in dog faeces (E10a to E10d); "
             f"egg loss = 1 − r; volume read on the scale of the chamber ({par('chamber_ml')})")
     if wide:
@@ -861,7 +921,7 @@ def fig2(doc, wide):
                  anchor="end")
         gap = 24
         cw = (1200 - 2 * m - 3 * gap) / 4
-        top = 150
+        top = 186
         area_n = max(len(wrap(v["area"], st.fs, cw - 2 * st.pad)) for v in variants)
         hmax = max(variant_card(None, st, 0, 0, cw, v, chamber, dry=True, area_n=area_n) for v in variants)
         xs = [m + i * (cw + gap) for i in range(4)]
@@ -871,31 +931,37 @@ def fig2(doc, wide):
         c3 = xs[2] + cw / 2
         svg.arrow([(c2, top - 4), (c2, top - 22), (c3, top - 22), (c3, top - 4)],
                   cls="fg-line", head="fg-mark-fill", size=8)
-        svg.text((c2 + c3) / 2, top - 32, p_text, st.fs, "fg-t", anchor="middle", weight=600)
+        svg.text((c2 + c3) / 2, top - 62, p_lines[0], st.fs, "fg-t", anchor="middle", weight=600)
+        svg.text((c2 + c3) / 2, top - 36, p_lines[1], st.fs, "fg-t", anchor="middle", weight=600)
         y = svg.para(m, top + hmax + 34, note, st.fs, 1200 - 2 * m, "fg-tm")
         # panel B: from count to estimate
         yb = y + 64
         svg.text(m, yb, "B", st.fp, "fg-t", serif=True, weight=700)
         svg.text(m + 36, yb, "From count to estimate and interval", st.fh, "fg-t", serif=True, weight=600)
         top_b = yb + 34
-        g2 = 64
-        bw = (1200 - 2 * m - 2 * g2) / 3
-        bx = [m + i * (bw + g2) for i in range(3)]
-        hb = max(flow_box(None, st, 0, 0, bw, *b, dry=True) for b in boxes[:3])
-        for i, (x, b) in enumerate(zip(bx, boxes[:3])):
-            flow_box(svg, st, x, top_b, bw, *b, cls="fg-box" if i == 0 else "fg-box-acc", height=hb)
-        mid = top_b + 46
-        for i, op in enumerate(("× f", "÷ r")):
-            svg.arrow([(bx[i] + bw + 4, mid), (bx[i + 1] - 4, mid)])
-            svg.text((bx[i] + bw + bx[i + 1]) / 2, mid - 12, op, st.fs, "fg-ta", anchor="middle", weight=600)
-        # limits of detection: the same factor, recovery and k
-        ly = top_b + hb + 56
-        hl = flow_box(svg, st, bx[2], ly, bw, *boxes[3], cls="fg-box-soft")
-        svg.arrow([(bx[2] + bw / 2, top_b + hb + 4), (bx[2] + bw / 2, ly - 4)],
-                  cls="fg-line", head="fg-mark-fill", size=8)
-        svg.text(bx[2] + bw / 2 + 12, top_b + hb + 34, "same f, r and k", st.fs, "fg-tm")
-        yn = svg.para(m, ly + st.fs + 8, note_b, st.fs, bx[2] - m - 40, "fg-tm")
-        svg.h = max(ly + hl, yn) + m
+        cw0 = 300
+        g2 = 110
+        bx = m + cw0 + g2
+        bw = 1200 - m - bx
+        h_nom = flow_box(None, st, 0, 0, bw, *nominal, dry=True)
+        h_cor = flow_box(None, st, 0, 0, bw, *corrected, dry=True)
+        vgap = 24
+        h_cnt = flow_box(svg, st, m, top_b, cw0, *count)
+        flow_box(svg, st, bx, top_b, bw, *nominal, cls="fg-box-acc")
+        y_cor = top_b + h_nom + vgap
+        flow_box(svg, st, bx, y_cor, bw, *corrected, cls="fg-box-acc")
+        # both estimates start from the count: N × f and N × f_c
+        y1 = top_b + 46
+        y2 = min(top_b + h_cnt - 40, y1 + 60)
+        xm = m + cw0 + 28
+        svg.arrow([(m + cw0 + 4, y1), (bx - 4, y1)])
+        svg.text((xm + bx) / 2, y1 - 12, "× f", st.f, "fg-ta", anchor="middle", weight=600)
+        svg.arrow([(m + cw0 + 4, y2), (xm, y2), (xm, y_cor + 46), (bx - 4, y_cor + 46)])
+        svg.text((xm + bx) / 2, y_cor + 46 - 12, "× f_{c}", st.f, "fg-ta", anchor="middle", weight=600)
+        # limits of detection: a property of the method profile, not of the count
+        ly = top_b + h_nom + vgap + h_cor + 32
+        hl = flow_box(svg, st, m, ly, 1200 - 2 * m, *lod, cls="fg-box-soft")
+        svg.h = ly + hl + m
         return svg
     # narrow
     svg = Svg(600, 10, "f2n", title, desc)
@@ -912,25 +978,30 @@ def fig2(doc, wide):
         h = variant_card(svg, st, m, y, w, v, chamber)
         y += h + 16
         if i == 1:
-            y = svg.para(m, y + st.fs, p_text, st.fs, w, "fg-t", weight=600) + 24
+            y = svg.para(m, y + st.fs, p_lines[0], st.fs, w, "fg-t", weight=600)
+            y = svg.para(m, y + st.fs + 8, p_lines[1], st.fs, w, "fg-t", weight=600) + 24
     y = svg.para(m, y + st.fs, note, st.fs, w, "fg-tm") + 56
     svg.text(m, y, "B", st.fp, "fg-t", serif=True, weight=700)
     y = svg.para(m + 44, y, "From count to estimate and interval", st.fh, w - 90, "fg-t", serif=True,
                  weight=600) + 26
-    ops = ["× f", "÷ r", ""]
-    for i, b in enumerate(boxes):
-        cls = "fg-box-acc" if i in (1, 2) else ("fg-box" if i == 0 else "fg-box-soft")
-        h = flow_box(svg, st, m, y, w, *b, cls=cls)
-        y += h
-        if i < len(boxes) - 1:
-            if ops[i]:
-                svg.arrow([(m + 60, y + 2), (m + 60, y + 46)])
-                svg.text(m + 76, y + 32, ops[i], st.fs, "fg-ta", weight=600)
-            else:
-                svg.arrow([(m + 60, y + 2), (m + 60, y + 46)], cls="fg-line", head="fg-mark-fill", size=8)
-            y += 48
-    y = svg.para(m, y + st.fs + 20, note_b, st.fs, w, "fg-tm")
-    svg.h = y + m
+    # both estimates start from the count: a trunk on the left feeds the two boxes,
+    # whose titles carry the factor (N × f, N × f_c)
+    h = flow_box(svg, st, m, y, w, *count)
+    y += h
+    y_count = y
+    x_line = m + 16
+    ind = 44
+    ends = []
+    y += 30
+    for b in (nominal, corrected):
+        h = flow_box(svg, st, m + ind, y, w - ind, *b, cls="fg-box-acc")
+        ends.append(y + 46)
+        y += h + 24
+    svg.arrow([(x_line, y_count + 2), (x_line, ends[0]), (m + ind - 4, ends[0])])
+    svg.arrow([(x_line, ends[0]), (x_line, ends[1]), (m + ind - 4, ends[1])])
+    y += 16
+    h = flow_box(svg, st, m, y, w, *lod, cls="fg-box-soft")
+    svg.h = y + h + m
     return svg
 
 

@@ -1,0 +1,4 @@
+>>> from mcmaster_epg import SequentialProtocol
+>>> dog = SequentialProtocol(species="toxocara_canis", matrix="dog")
+>>> dog.p, dog.factors
+(0.3202660520022896, (50.0, 15.0, 7.0))

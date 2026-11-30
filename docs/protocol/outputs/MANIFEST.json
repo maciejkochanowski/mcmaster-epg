@@ -1097,6 +1097,16 @@
       ],
       "sha256": "6d71b9a203cfd52b8930fd4401e659d9d898d589c959e82f49ee123367698354"
     },
+    "E24": {
+      "file": "E24.txt",
+      "commands": [
+        {
+          "display": "python docs/protocol/tools/profile_p.py",
+          "exit": 0
+        }
+      ],
+      "sha256": "2d4edd37af2a21ef545e54e78053277412fbe414045aa5a86603979c47936d7d"
+    },
     "T01": {
       "file": "T01.txt",
       "commands": [
