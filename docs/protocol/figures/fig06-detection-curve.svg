@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 624" width="1200" height="624" role="img" aria-labelledby="f6w-title f6w-desc">
-<title id="f6w-title">Figure 6. Probability of detection</title>
+<title id="f6w-title">Probability of detection</title>
 <desc id="f6w-desc">Rising detection curve against EPG on a logarithmic axis, with LOD50 and LOD95 markers for one grid, two grids, whole chamber and flotation slide.</desc>
 <style>
 svg{font-family:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif}

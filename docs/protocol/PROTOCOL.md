@@ -105,7 +105,7 @@ Terms are used in the following sense throughout the protocol, the package and i
 - **Eggs per gram (EPG)**: Number of eggs of a parasite per gram of faeces of the sample: the quantity this protocol estimates. *Nominal EPG* is count × nominal factor; *corrected EPG* accounts for egg loss.
 - **Suspension**: Faeces mixed with flotation solution. In Raynaud's modification 2 g of faeces and 28 ml of saturated magnesium sulphate solution (MgSO<sub>4</sub>) give 30 ml, that is 15 ml per gram of faeces.
 - **McMaster chamber**: The counting slide of the reference study is the FiBL McMaster chamber: the chamber has two halves, left and right; each half (24 mm × 21 mm) carries one engraved grid of 10 mm × 10 mm and the field of that half outside the grid. One grid is the engraved grid of one half; two grids are the engraved grids of both halves; the whole chamber is every field of both halves, inside and outside the grids. The whole chamber holds 1.5 ml [\[1\]](#references). Chambers of other makes differ in size and volume; the built-in profiles describe this chamber only.
-- **Counting variant**: The part of the preparation that is read: *one grid*, *two grids*, *whole chamber* or *flotation slide* (package values `one_grid`, `two_grids`, `whole_chamber`, `flotation_slide`; see G4 and Fig. 2).
+- **Counting variant**: The part of the preparation that is read: *one grid*, *two grids*, *whole chamber* or *flotation slide* (package values `one_grid`, `two_grids`, `whole_chamber`, `flotation_slide`; see G4 and Fig. 3).
 - **Flotation slide**: The cover slip placed on a 14 ml tube filled with the suspension to a convex meniscus, read after 20 min. It is a separate preparation of the suspension, not a part of the chamber.
 - **Volume read**: The volume of suspension whose eggs are counted. The nominal factors imply 0.15 ml for one grid, 0.30 ml for two grids and 1.0 ml for the whole chamber.
 - **Multiplication factor (f)**: The EPG represented by one egg counted. *Nominal factor*: Raynaud's factors 100, 50, 15, 7. *Geometric factor*: (faeces mass + flotation volume) / (faeces mass × volume read). *Empirical whole-chamber factor*: 1/slope of the regression of eggs counted on eggs added in spiked samples, 46 (*T. canis*), 28 (*Trichuris* spp.), 21 (*A. suum*) [\[1\]](#references).
@@ -127,7 +127,7 @@ Terms are used in the following sense throughout the protocol, the package and i
 
 ### G4. Counting variants
 
-The counting variants of Raynaud's modification as used by Kochanowski et al. [\[1\]](#references) and implemented in the package (Fig. 2). The variant fixes the nominal factor and selects the method profile.
+The counting variants of Raynaud's modification as used by Kochanowski et al. [\[1\]](#references) and implemented in the package (Fig. 3). The variant fixes the nominal factor and selects the method profile.
 
 **Table 1.** Counting variants.
 
@@ -285,7 +285,7 @@ The software is a research and teaching tool. Its results are only as good as th
 
 ## 4. Before start
 
-1. **Define the question.** Use the decision guide below (Fig. 4) to match the question to a task, a command and the steps of this protocol.
+1. **Define the question.** Use the decision guide below (Fig. 2) to match the question to a task, a command and the steps of this protocol.
 2. **Fix the method completely and record it.** Mass of faeces, volume and type of flotation solution, chamber, counting variant and reading rule (one variant, or the sequential protocol). The method profile must describe exactly this method.
 3. **Choose the route to a method profile.** Built in only if the method equals the 2013 procedure (steps A1 to A4, FiBL chamber, a validated egg type in dog or pig faeces); otherwise entered from a publication (step B2) or calibrated from your own spiked samples (step B3).
 4. **Install or open the software.** Install with `pip install mcmaster-epg` and check the version with `python -c "import mcmaster_epg; print(mcmaster_epg.__version__)"`, which should print `1.1.0`. Alternatively open the browser application and wait until its buttons read *Calculate*.
@@ -298,7 +298,7 @@ Find the question, then follow the step. Commands are shown in general form: rep
 
 ![Decision tree leading from typical questions to the commands epg, batch, lod, plan, profile, calibrate, sequential, herd and survey.](figures/fig04-decision-tree.svg)
 
-**Figure 4.** *Choosing a task.* From the question to the command, the form of the browser application and the steps of this protocol (see the decision guide).
+**Figure 2.** *Choosing a task.* From the question to the command, the form of the browser application and the steps of this protocol (see the decision guide).
 
 **Table 5.** Decision guide: from the question to the task.
 
@@ -357,13 +357,13 @@ Steps A1 to A6 follow the procedure of the reference study, in which 28 ml of sa
 **Expected result.** One non-negative integer per reading, together with the variant read.
 
 > [!NOTE]
-> The variant fixes the nominal factor and the method profile (G4, Fig. 2). Counting rules for eggs on the grid lines and identification criteria: follow your laboratory SOP; not specified by the package or the reference study.
+> The variant fixes the nominal factor and the method profile (G4, Fig. 3). Counting rules for eggs on the grid lines and identification criteria: follow your laboratory SOP; not specified by the package or the reference study.
 
 **Source.** Magnification and chamber dimensions: Kochanowski et al. 2013, Materials and Methods and Fig. 1 (p. 265); factors: Discussion (p. 270) and package `RAYNAUD_FACTORS`.
 
 ![Schematic of a McMaster chamber with two halves, each with an engraved grid, showing the areas read as one grid, two grids and whole chamber, and a separate flotation tube with a cover slip.](figures/fig02-chamber.svg)
 
-**Figure 2.** *McMaster chamber and counting variants.* Schematic, not to scale, redrawn from the description in Kochanowski et al. [\[1\]](#references) and the package. (A) The FiBL McMaster chamber has two halves; each half (24 mm × 21 mm) carries one engraved grid (10 mm × 10 mm) and the field of that half outside the grid; the whole chamber holds 1.5 ml. One grid is the grid of one half (nominal factor 100), two grids are the grids of both halves (50), and the whole chamber is every field of both halves, inside and outside the grids (15). p is the share of the chamber's eggs that lie on the two grids. (B) Flotation slide: a 14 ml tube filled to a convex meniscus, with a cover slip on top (nominal factor 7).
+**Figure 3.** *McMaster chamber and counting variants.* Schematic, not to scale, redrawn from the description in Kochanowski et al. [\[1\]](#references) and the package. (A) The FiBL McMaster chamber has two halves; each half (24 mm × 21 mm) carries one engraved grid (10 mm × 10 mm) and the field of that half outside the grid; the whole chamber holds 1.5 ml. One grid is the grid of one half (nominal factor 100), two grids are the grids of both halves (50), and the whole chamber is every field of both halves, inside and outside the grids (15). p is the share of the chamber's eggs that lie on the two grids. (B) Flotation slide: a 14 ml tube filled to a convex meniscus, with a cover slip on top (nominal factor 7).
 
 ### A4. Read a flotation slide (optional variant)
 
@@ -693,7 +693,7 @@ In the JSON record (step G1) read also `correction_source` (`published factor` f
 
 ![Interval plot on a logarithmic EPG axis comparing the nominal and the corrected EPG of one sample, with markers for LOD50 and LOD95.](figures/fig05-interval-plot.svg)
 
-**Figure 5.** *Result for one sample.* A whole-chamber count of 6 *Toxocara canis* eggs in dog faeces (example E04): the nominal EPG with its exact Poisson interval and the corrected EPG with its negative binomial interval, which includes egg loss and the variation between preparations, on a logarithmic axis; LOD50 and LOD95 of the profile are marked.
+**Figure 4.** *Result for one sample.* A whole-chamber count of 6 *Toxocara canis* eggs in dog faeces (example E04): the nominal EPG with its exact Poisson interval and the corrected EPG with its negative binomial interval, which includes egg loss and the variation between preparations, on a logarithmic axis; LOD50 and LOD95 of the profile are marked.
 
 Open in the web app: [Open the One sample form](https://maciejkochanowski.github.io/mcmaster-epg/#epg)
 
@@ -732,7 +732,7 @@ Here the readings vary far more than counting error explains, and the output sta
 
 **Action.** Compare the result with LOD50 and LOD95 of the profile and report the interval, not the point estimate alone. Report a negative reading as *no eggs seen*, together with the LOD95 of the profile: the EPG that would be detected in 95% of single examinations.
 
-**In the web app.** Browser application → One sample (`#epg`) → result card: interval plot with the LOD50 and LOD95 markers (Fig. 5).
+**In the web app.** Browser application → One sample (`#epg`) → result card: interval plot with the LOD50 and LOD95 markers (Fig. 4).
 
 **Expected result.** A report of the form *EPG x (95% CI a to b); LOD50 c, LOD95 d EPG*, or *no eggs seen; LOD95 d EPG*, with the profile named.
 
@@ -865,7 +865,7 @@ The limits fall as the volume read grows, from one grid to the whole chamber. Th
 
 ![Rising detection curve against EPG on a logarithmic axis, with LOD50 and LOD95 markers for one grid, two grids, whole chamber and flotation slide.](figures/fig06-detection-curve.svg)
 
-**Figure 6.** *Probability of detection.* Probability that a single whole-chamber examination finds at least one egg of *Ascaris suum* in pig faeces, against the true EPG on a logarithmic axis, from the built-in profile (examples E08a to E08g). Markers show LOD50 and LOD95 of the four counting variants (examples E08h to E08k).
+**Figure 5.** *Probability of detection.* Probability that a single whole-chamber examination finds at least one egg of *Ascaris suum* in pig faeces, against the true EPG on a logarithmic axis, from the built-in profile (examples E08a to E08g). Markers show LOD50 and LOD95 of the four counting variants (examples E08h to E08k).
 
 Open in the web app: [Open the Detection limit form](https://maciejkochanowski.github.io/mcmaster-epg/#lod)
 
@@ -918,7 +918,7 @@ Some laboratories read a sample in stages and stop at the first stage with eggs.
 
 ![Flow chart of the three reading stages, two grids, whole chamber and flotation slide, with example records and their EPG intervals.](figures/fig03-sequential-flow.svg)
 
-**Figure 3.** *Sequential reading protocol.* The two grids are read first (stage 1); if they hold no eggs, the whole chamber of the same filling (stage 2); if it holds none, a flotation slide (stage 3). The EPG and its exact interval are computed from the record (stage, count) and use the zeros of the earlier stages. The example boxes show records of example E19, analysed with the built-in profiles of *Ascaris suum* in pig faeces.
+**Figure 6.** *Sequential reading protocol.* The two grids are read first (stage 1); if they hold no eggs, the whole chamber of the same filling (stage 2); if it holds none, a flotation slide (stage 3). The EPG and its exact interval are computed from the record (stage, count) and use the zeros of the earlier stages. The example boxes show records of example E19, analysed with the built-in profiles of *Ascaris suum* in pig faeces.
 
 Open in the web app: [Open the Sequential reading form](https://maciejkochanowski.github.io/mcmaster-epg/#sequential)
 
@@ -995,14 +995,14 @@ Open in the web app: [Open the Sequential reading form](https://maciejkochanowsk
 
 **In the web app.** Browser application → Sequential reading → What to compute: Detection limits of the protocol, or Detection at a given EPG → True EPG values → Calculate.
 
-**Expected result.** In the output of step E2, `protocol_lod` gives the LOD50 and LOD95 of the protocol, and the pair printed after `protocol_detection` compares the whole protocol with the two grids read alone at 25 EPG: the protocol detects eggs in a much larger share of samples. The stage probabilities at the same EPG sum to one with the negative share. Figure 8 shows these shares over the range of EPG.
+**Expected result.** In the output of step E2, `protocol_lod` gives the LOD50 and LOD95 of the protocol, and the pair printed after `protocol_detection` compares the whole protocol with the two grids read alone at 25 EPG: the protocol detects eggs in a much larger share of samples. The stage probabilities at the same EPG sum to one with the negative share. Figure 7 shows these shares over the range of EPG.
 
 > [!NOTE]
 > The limits of detection of the protocol use the count model, not a detection curve fitted to the protocol; the grids are part of the chamber and do not enter them.
 
 ![Stacked shares of the three stages and of negative results against EPG, with a line for detection by the two grids alone.](figures/fig08-sequential-detection.svg)
 
-**Figure 8.** *Detection by the sequential protocol.* Share of samples that stop at stage 1 (two grids), stage 2 (whole chamber) or stage 3 (flotation slide), or remain negative, against the true EPG, for the built-in profiles of *Ascaris suum* in pig faeces (example E22). The line shows detection by the two grids read alone.
+**Figure 7.** *Detection by the sequential protocol.* Share of samples that stop at stage 1 (two grids), stage 2 (whole chamber) or stage 3 (flotation slide), or remain negative, against the true EPG, for the built-in profiles of *Ascaris suum* in pig faeces (example E22). The line shows detection by the two grids read alone.
 
 ### E4. Assess stored values: bias and record checks
 
@@ -1103,7 +1103,7 @@ Open in the web app: [Open the Herd form](https://maciejkochanowski.github.io/mc
 
 **Gamma aggregation model.** Estimates and intervals of the same quantities, narrower but valid only as far as the model holds.
 
-**In the web app.** Browser application → Herd → Show tables → Calculate; the result card draws the ranges and the model intervals (Fig. 7).
+**In the web app.** Browser application → Herd → Show tables → Calculate; the result card draws the ranges and the model intervals (Fig. 8).
 
 **Expected result.** The limits without assumptions are wide because one McMaster count cannot place an animal near the threshold on one side of it. The gamma-model intervals lie inside them when the model fits. Without assumptions infection has no upper limit, and under the model its interval often extends to all animals (step F4).
 
@@ -1112,7 +1112,7 @@ Open in the web app: [Open the Herd form](https://maciejkochanowski.github.io/mc
 
 ![Chart of herd results: apparent prevalence, mean EPG, and for two EPG thresholds the wide ranges without assumptions beside the narrower gamma-model intervals.](figures/fig07-herd.svg)
 
-**Figure 7.** *Herd result.* A synthetic herd of thirty animals, one whole-chamber count each, analysed with the built-in profile of *Ascaris suum* in pig faeces (example E16): apparent prevalence and mean EPG with their intervals, and the share of animals at or above 50 and 150 EPG, as limits without assumptions (ranges) and under the gamma aggregation model (estimates with intervals).
+**Figure 8.** *Herd result.* A synthetic herd of thirty animals, one whole-chamber count each, analysed with the built-in profile of *Ascaris suum* in pig faeces (example E16): apparent prevalence and mean EPG with their intervals, and the share of animals at or above 50 and 150 EPG, as limits without assumptions (ranges) and under the gamma aggregation model (estimates with intervals).
 
 ### F4. Check the model and the warnings
 

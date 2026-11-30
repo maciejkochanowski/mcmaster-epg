@@ -46,7 +46,9 @@ columns, rows}, after, note, warning, important, figures, notes, paragraphs, and
 examples = ["E10a", ..., "E10p"] (the table of built-in profiles).
 
 Inline markup: `code`, *italic*, **bold**, [text](url), ^sup^, ~sub~, \\ escapes, and
-{{out:ID}} (captured output, a block of its own), {{fig:N}} (figure with caption),
+{{out:ID}} (captured output, a block of its own), {{fig:N}} (figure with caption;
+figures are numbered in the order of their first placement, and "Fig. N" or "Figure N"
+in the text is renumbered with them),
 {{ref:KEY}} (citation number), {{par:KEY}} and {{paper:KEY}} (registers). Anything
 else, a missing output, an unused figure or reference, or a broken anchor stops the
 build.
@@ -179,6 +181,8 @@ def plain_inline(nodes):
             out.append(f"[{nd[1]}]")
         elif k == "range":
             out.append(f" ({nd[1]})")
+        elif k == "figref":
+            out.append(f"{nd[1]} {nd[2]}")
         elif k == "par":
             out.append(plain_inline(nd[2]))
         else:
@@ -689,10 +693,82 @@ def build_model(doc):
     undefined = [n for n in F.FIGURES if n not in ctx.figs]
     if undefined:
         raise BuildError("figures without a [[figure]] entry: " + ", ".join(str(n) for n in undefined))
-    if ctx.fig_seen != sorted(ctx.fig_seen):
-        print("build_protocol: note: figures appear in the order "
-              + ", ".join(str(n) for n in ctx.fig_seen), file=sys.stderr)
+    # Figures are numbered in the order in which they are first placed in the text; the
+    # numbers of protocol.toml ([[figure]] number, {{fig:N}}, "Fig. N" in the prose) only
+    # identify the drawing.
+    ctx.display = {n: i + 1 for i, n in enumerate(ctx.fig_seen)}
+    renumber_parts(parts, ctx.display)
     return ctx, parts
+
+
+FIG_REF = re.compile(r"\b(Fig\.|Figure) ([1-9])\b")
+
+
+def renumber_inline(nodes, display):
+    """Inline nodes with "Fig. N" and "Figure N" of the prose as references to figure N."""
+    out = []
+    for nd in nodes:
+        k = nd[0]
+        if k == "text":
+            pos = 0
+            for m in FIG_REF.finditer(nd[1]):
+                n = int(m.group(2))
+                if n not in display:
+                    raise BuildError(f"the text names {m.group(0)}, which is not placed")
+                if m.start() > pos:
+                    out.append(("text", nd[1][pos:m.start()]))
+                out.append(("figref", m.group(1), display[n]))
+                pos = m.end()
+            if pos < len(nd[1]):
+                out.append(("text", nd[1][pos:]))
+        elif k in ("em", "strong", "sup", "sub"):
+            out.append((k, renumber_inline(nd[1], display)))
+        elif k == "link":
+            out.append((k, nd[1], renumber_inline(nd[2], display)))
+        else:  # code, ref, par (register values), src (sources name the paper's figures)
+            out.append(nd)
+    return out
+
+
+def renumber_blocks(blocks, display):
+    for b in blocks:
+        t = b["t"]
+        if t == "p":
+            b["c"] = renumber_inline(b["c"], display)
+        elif t in ("ul", "ol", "notes"):
+            b["items"] = [renumber_inline(it, display) for it in b["items"]]
+        elif t == "dl":
+            b["items"] = [(renumber_inline(term, display), renumber_blocks(bb, display))
+                          for term, bb in b["items"]]
+        elif t == "checklist":
+            for it in b["items"]:
+                if it["title"]:
+                    it["title"] = renumber_inline(it["title"], display)
+                renumber_blocks(it["blocks"], display)
+        elif t == "table":
+            skip = {i for i, hd in enumerate(b["head"]) if plain_inline(hd).strip() == "Source"}
+            b["rows"] = [[c if i in skip else renumber_inline(c, display) for i, c in enumerate(r)]
+                         for r in b["rows"]]
+            if b["caption"]:
+                b["caption"] = renumber_inline(b["caption"], display)
+        elif t == "alert":
+            renumber_blocks(b["blocks"], display)
+        elif t == "fig":
+            b["display"] = display[b["n"]]
+            b["caption"] = renumber_inline(b["caption"], display)
+    return blocks
+
+
+def renumber_parts(parts, display):
+    for p in parts:
+        renumber_blocks(p["blocks"], display)
+        for c in p["children"]:
+            if c.get("kind") == "step":
+                c["fields"] = [(label, bl if label == "Source" else renumber_blocks(bl, display))
+                               for label, bl in c["fields"]]
+                renumber_blocks(c["figures"], display)
+            else:
+                renumber_blocks(c["blocks"], display)
 
 
 def keywords(doc):
@@ -855,6 +931,8 @@ def md_inline(nodes, table=False):
             out.append("(source: " + md_inline(nd[1], table) + ")")
         elif k == "range":
             out.append(f" ({nd[1]})")
+        elif k == "figref":
+            out.append(f"{nd[1]} {nd[2]}")
     return "".join(out)
 
 
@@ -1072,7 +1150,7 @@ class MdWriter:
         if t == "fig":
             n = b["n"]
             alt = b["alt"] or plain_inline(b["title"])
-            cap = f"**Figure {n}.** *{md_inline(b['title'])}*"
+            cap = f"**Figure {b['display']}.** *{md_inline(b['title'])}*"
             if b["caption"]:
                 cap += " " + md_inline(b["caption"])
             return [f"![{md_esc(alt)}](figures/{F.file_name(n)})", "", cap, ""]
@@ -1151,9 +1229,6 @@ class HtmlWriter:
         s = re.sub(r"\b(steps? )([A-G][1-9]\d?(?:(?:, | to | and | or )[A-G][1-9]\d?)*)", steps, s)
         s = re.sub(r"\b(Section) ([A-G])\b",
                    lambda m: f'{m.group(1)} <a href="#section-{m.group(2).lower()}">{m.group(2)}</a>', s)
-        s = re.sub(r"\b(Fig\.|Figure) ([1-9])\b",
-                   lambda m: f'<a href="#figure-{m.group(2)}">{m.group(1)} {m.group(2)}</a>'
-                   if int(m.group(2)) in self.ctx.figs else m.group(0), s)
         return s
 
     def inline(self, nodes, links=True):
@@ -1190,6 +1265,9 @@ class HtmlWriter:
                 out.append(f'<span class="src">Source: {self.inline(nd[1], links)}</span>')
             elif k == "range":
                 out.append(f'<span class="cell-range">{h(nd[1])}</span>')
+            elif k == "figref":
+                text = f"{nd[1]} {nd[2]}"
+                out.append(f'<a href="#figure-{nd[2]}">{h(text)}</a>' if links else h(text))
         return "".join(out)
 
     def render(self):
@@ -1477,10 +1555,10 @@ class HtmlWriter:
         if t == "fig":
             n = b["n"]
             wide, narrow = F.inline(n, self.ctx.doc)
-            fid = self.uid(f"figure-{n}")
+            fid = self.uid(f"figure-{b['display']}")
             return (f'<figure class="plate" id="{fid}">'
                     f'<div class="plate-art">\n{wide}{narrow}</div>'
-                    f'<figcaption><span class="plate-num">Figure {n}.</span> '
+                    f'<figcaption><span class="plate-num">Figure {b["display"]}.</span> '
                     f'<span class="plate-title">{self.inline(b["title"])}</span> {self.inline(b["caption"])} '
                     f'<a class="plate-file" href="https://github.com/maciejkochanowski/mcmaster-epg/blob/main/docs/protocol/figures/{F.file_name(n)}" rel="noopener">SVG file</a></figcaption></figure>')
         if t == "refs":
@@ -1571,6 +1649,8 @@ def txt_inline(nodes):
             out.append("(source: " + txt_inline(nd[1]) + ")")
         elif k == "range":
             out.append(f" ({nd[1]})")
+        elif k == "figref":
+            out.append(f"{nd[1]} {nd[2]}")
         else:
             out.append(txt_inline(nd[1]))
     return "".join(out)
@@ -1613,8 +1693,8 @@ def txt_blocks(blocks, indent=""):
             out.append(indent + f"Output of example {b['id']}:")
             out += [indent + "    " + ln for ln in out_text(b).rstrip("\n").split("\n")]
         elif t == "fig":
-            out.append(indent + f"Figure {b['n']}. {txt_inline(b['title'])} {txt_inline(b['caption'])}".rstrip()
-                       + f" (file figures/{png_name(b['n'])})")
+            out.append(indent + f"Figure {b['display']}. {txt_inline(b['title'])} {txt_inline(b['caption'])}".rstrip()
+                       + f" (file figures/{png_name(b['display'], b['n'])})")
         elif t == "refs":
             for i, it in enumerate(b["items"], 1):
                 line = f"{indent}{i}. {txt_inline(it['text'])}"
@@ -1625,8 +1705,9 @@ def txt_blocks(blocks, indent=""):
     return out
 
 
-def png_name(n):
-    return F.file_name(n)[:-4] + ".png"
+def png_name(display, n):
+    """PNG of the deposit: the displayed number and the name of the drawing."""
+    return f"fig{display:02d}-{F.slug(n)}.png"
 
 
 def step_texts(ctx, doc, parts):
@@ -1723,9 +1804,9 @@ def build_deposit(out_dir, doc, ctx, parts):
     # figures: standalone SVG rendered to PNG (light, white, 2x)
     with tempfile.TemporaryDirectory() as tmp:
         svgs = []
-        for fname, text in F.all_files(doc).items():
-            p = Path(tmp) / fname
-            p.write_text(text, encoding="utf-8")
+        for n in sorted(ctx.display, key=ctx.display.get):
+            p = Path(tmp) / (png_name(ctx.display[n], n)[:-4] + ".svg")
+            p.write_text(F.standalone(n, doc), encoding="utf-8")
             svgs.append(p)
         try:
             pngs = render_png.render(svgs, folder / "figures")
@@ -1787,9 +1868,10 @@ def deposit_metadata(doc, ctx, parts, steps, folder):
             abstract = "\n\n".join(txt_blocks(p["blocks"])).strip()
     figs = []
     where = figure_steps(parts)
-    for n in sorted(ctx.figs):
+    for n in sorted(ctx.figs, key=ctx.display.get):
         f = ctx.figs[n]
-        figs.append({"number": n, "file": "figures/" + png_name(n),
+        figs.append({"number": ctx.display[n], "file": "figures/" + png_name(ctx.display[n], n),
+                     "svg": f"docs/protocol/figures/{F.file_name(n)}",
                      "title": plain_inline(inl(f.get("title", ""), ctx, "figure")),
                      "caption": txt_inline(inl(f.get("caption", ""), ctx, "figure")),
                      "alt": f.get("alt", ""), "placed_in": where.get(n, [])})
@@ -1847,8 +1929,8 @@ def deposit_readme(doc, ctx, parts, steps):
         "",
         "Figures and where they belong",
     ]
-    for n in sorted(ctx.figs):
-        lines.append(f"  figures/{png_name(n)}  ->  {', '.join(where.get(n, []))}")
+    for n in sorted(ctx.figs, key=ctx.display.get):
+        lines.append(f"  figures/{png_name(ctx.display[n], n)}  ->  {', '.join(where.get(n, []))}")
     lines += ["",
               "Publication and the protocols.io DOI only after the authors have checked the draft and",
               "confirmed it. The DOI then replaces [to be assigned on publication] in protocol.toml.",
@@ -1962,6 +2044,8 @@ def build_docx(path, doc, ctx, parts, figdir):
                 runs(paragraph, nd[2], fmt)
             elif k == "range":
                 r = paragraph.add_run(f" ({nd[1]})")
+            elif k == "figref":
+                paragraph.add_run(f"{nd[1]} {nd[2]}")
             elif k == "src":
                 r = paragraph.add_run("(source: " + txt_inline(nd[1]) + ")")
                 r.italic = True
@@ -2065,10 +2149,10 @@ def build_docx(path, doc, ctx, parts, figdir):
                 para([("text", f"Output of example {b['id']}:")], style="Protocol Small")
                 code_block(out_text(b))
             elif t == "fig":
-                png = figdir / png_name(b["n"])
+                png = figdir / png_name(b["display"], b["n"])
                 d.add_picture(str(png), width=Cm(16))
                 cap = d.add_paragraph()
-                r = cap.add_run(f"Figure {b['n']}. ")
+                r = cap.add_run(f"Figure {b['display']}. ")
                 r.bold = True
                 runs(cap, b["title"], {"strong": True})
                 cap.add_run(" ")

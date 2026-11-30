@@ -536,7 +536,7 @@ def figure_meta(doc, n):
 
 def title_desc(doc, n, default_title):
     meta = figure_meta(doc, n)
-    title = f"Figure {n}. " + plain(meta.get("title", default_title))
+    title = plain(meta.get("title", default_title))
     desc = plain(meta.get("alt", default_title))
     return title, desc
 
