@@ -625,7 +625,13 @@ Full chain with estimated profiles (`validation/PROTOCOL_CHAIN_REPORT.md`,
 in the 2013 design, 240 for each built-in combination, the rest for two
 stress cases and grids read on separate fillings; each study fitted as the
 built-in profiles are, with 1000 bootstrap refits per profile; true EPG 10 to
-400, conf 0.90, 0.95 and 0.975):
+400, conf 0.90, 0.95 and 0.975). The spiking studies and the field samples
+are simulated from the same count model that is fitted (negative binomial
+counts in the chamber and on the slide, the grid count a binomial share of
+the chamber count), so the results hold under that model. They cover six
+true EPG values (10, 25, 50, 100, 200 and 400), the parameter values of the
+four built-in combinations and two stress cases (dispersion k = 1, and
+Poisson counts):
 
 - all hard checks pass, among them the equality of the study's interval with
   `sequential_epg` and the agreement of exact and simulated coverage;
@@ -637,16 +643,30 @@ built-in profiles are, with 1000 bootstrap refits per profile; true EPG 10 to
   that with known parameters for *A. suum* in pig faeces, 1.51 to 1.75 for
   *Trichuris* and *A. suum* in dog faeces and 2.35 to 2.97 for *T. canis*;
 - less conservative variants were evaluated in the study only, against a
-  rule fixed before the run (coverage at least conf - 0.01, conf - 0.02 at
-  10 EPG; stages with at least 20% of the samples at least conf - 0.05; mean
-  width at most 0.90 of the current). Larger tails with narrower parameter
-  ranges than the current split of 1 - conf (mean width 0.61 to 0.70 of the
-  current at conf 0.95), the plug-in interval without parameter ranges (0.50)
-  and a Wilks interval with the current split (0.69) met the rule at all three
-  levels; a Wilks interval at the full level with ranges at level
-  1 - 2(1 - conf) did not. The rule ranks the plug-in interval first. This
-  is a finding of the study, not a change of the package; the plug-in
-  interval ignores the uncertainty of the parameters by construction.
+  rule fixed before the run (mean coverage minus two standard errors at
+  least conf - 0.01, conf - 0.02 at 10 EPG; stages with at least 20% of the
+  samples at least conf - 0.05; mean width at most 0.90 of the current, the
+  mean taken over all six cases and EPG values). Larger tails with narrower
+  parameter ranges than the current split of 1 - conf (E2 to E4), the
+  plug-in interval without parameter ranges (E5) and a Wilks interval with
+  the current split (W0) met the rule at all three levels; a Wilks interval
+  at the full level with ranges at level 1 - 2(1 - conf) did not;
+- widths relative to the current interval at conf 0.95, as the mean of the
+  ratios in section 6 of the report over the six EPG values and the four
+  built-in combinations: E2 0.77, E3 0.73, E4 0.68, E5 0.57, W0 0.77 (E3
+  0.59 for *T. canis* and 0.76 to 0.79 for the others, E5 0.37 and 0.62 to
+  0.66). The report's summary over all six cases (E2 to E4 0.61 to 0.70, E5
+  0.50, W0 0.69) is lower because of the stress case with k = 1, where the
+  current interval is very wide and the mean ratios are 0.06 to 0.25;
+- the rule ranks the plug-in interval E5 first. This ranking is a result of
+  the study under its rule, not a recommendation, and the package keeps its
+  interval. E5 ignores the uncertainty of the parameters and of p by
+  construction; in the chain the fitted p stays close to the true one
+  (standard deviation 0.0149 to 0.0202 for the four combinations), while
+  with known parameters a wrong p gives a coverage of 0.872 to 0.894 at
+  200 EPG in the examples under "Sequential reading protocol", and the
+  lowest mean coverage
+  of E5 is 0.9539 at conf 0.95 (*T. canis*, 400 EPG).
 
 The chain report was made with the scripts as they were before the later
 changes to the likelihood-ratio functions of the shared module; the chain
@@ -661,14 +681,14 @@ The share p of the chamber's eggs in the two grids
   derived p, with a bootstrap of the paired 2013 design), from the grid
   positives among the chamber-positive fillings of the 2013 data (the
   chamber refitted in each bootstrap replicate), and from the literature
-  data in `validation/literature/data/`: the share of grid eggs among the
+  data in `validation/literature/data/` (gastrointestinal nematode eggs in
+  cattle, sheep and horse faeces): the share of grid eggs among the
   chamber eggs in Amadesi et al. (2020) is 0.3156 (0.2780 to 0.3551) and
   0.3240 (0.2859 to 0.3640), the recovery ratios of Amadesi et al. (2020) and
   Bosco et al. (2018) 0.3072 to 0.3220; Grandi et al. (2025) read only the
   grids and say nothing about p;
 - recommended p and range per combination (range: the bootstrap intervals of
-  both 2013 estimates together; the literature estimates lie inside every
-  range):
+  both 2013 estimates together):
 
   | Combination | Derived p | p from grid positives | Recommended p | Range |
   | --- | --- | --- | --- | --- |
@@ -683,7 +703,12 @@ The share p of the chamber's eggs in the two grids
   constants in `mcmaster_epg.factors`: nominal factors 15/50, 0.3 (the
   factor 15 implies 1.0 ml counted, the two grids 0.30 ml); geometric
   (volume), two grids 0.30 ml in a chamber of 1.5 ml with the eggs spread
-  evenly, 0.2, below every range;
+  evenly, 0.2, below every range. The 2013 estimates in the table (0.3193
+  to 0.4093) exceed both references; 0.3 lies inside the ranges for
+  *T. canis* and *Trichuris* and below those for *A. suum*. The literature
+  values (0.3072 to 0.3240) lie inside every range, but for *A. suum* they
+  are below the 2013 estimates (0.3774 to 0.4093), by about 0.09 at the
+  recommended p;
 - the bootstrap intervals of p contain the true value in 0.9000 to 0.9625 of
   simulated studies (nominal 0.95);
 - with the parameter ranges of the built-in profiles and conf 0.95, the
@@ -721,10 +746,12 @@ lowest coverage is 0.95):
   and 0.9177 at a corner; tuned to a lowest coverage of 0.95 over the point
   values and four corners, Ec is 0.654 to 0.796 of the width of E and Wc
   0.803 to 0.895;
-- the LR grid ends at 59890.2 EPG; only for *T. canis* in dog faeces with
-  ranges do some records (58, largest probability 7.82e-06) reach it, so
-  their upper limit is censored there (a lower bound); the coverage is not
-  affected.
+- the LR grid ends at 59890.2 EPG. For *T. canis* in dog faeces with ranges,
+  58 stage-1 records (largest probability 7.82e-06) have no finite upper
+  limit within the grid: it is censored at the grid end, so their upper
+  limit and width are only lower bounds, a practical drawback of LR there.
+  The coverage for true EPG up to 800 is not affected; no other protocol has
+  censored limits.
 
 `python validation/run_protocol_chain_validation.py`,
 `python validation/run_protocol_p_validation.py` and
