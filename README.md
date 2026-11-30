@@ -28,6 +28,12 @@ For faecal egg count reduction tests and hierarchical models use `eggCounts`,
 `bayescount` or fecrt.com; `mcmaster-epg` gives them the raw count and
 correction factor they expect (see [Output](#output)).
 
+**Protocol.** A laboratory and computational protocol, from the preparation
+of a sample to the reporting of results, with every analysis as a step and
+real output of the package: [docs/protocol/PROTOCOL.md](docs/protocol/PROTOCOL.md),
+also as a web page at https://maciejkochanowski.github.io/mcmaster-epg/protocol.html.
+Its protocols.io version will be linked here when published.
+
 ## Installation
 
 ```bash
@@ -802,6 +808,16 @@ accuracy and precision of the McMaster method in detection of the eggs of
 *Toxocara* and *Trichuris* species (Nematoda) in dog faeces. Folia
 Parasitologica 2013; 60(3): 264-272. https://doi.org/10.14411/fp.2013.030
 
+Protocol: Kochanowski M, Dąbrowska J. Eggs per gram by the McMaster method
+with exact confidence limits, correction for egg loss and herd-level
+estimation: a laboratory and computational protocol, version 1.0.
+[docs/protocol/PROTOCOL.md](docs/protocol/PROTOCOL.md); page
+https://maciejkochanowski.github.io/mcmaster-epg/protocol.html; protocols.io
+DOI [to be assigned on publication].
+
 ## Licence
 
-MIT
+Software: MIT (`LICENSE`).
+
+Protocol text and figures (`docs/protocol/`, `web/protocol.html`): CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/).

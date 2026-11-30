@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Web page on GitHub Pages (https://maciejkochanowski.github.io/mcmaster-epg/): the package runs in the browser with Pyodide, with one form per command (`epg`, `lod`, `plan`, `herd`, `survey`, `batch`, `calibrate`, `profile`) that builds the command-line arguments and shows the printed text, tables and the equivalent command, and a form for the sequential reading protocol. Nothing typed or uploaded leaves the browser. Sources in `web/`, deployment by `.github/workflows/pages.yml` from `main`; browser tests in `web/tests/`, outside the normal test run. The package itself is unchanged.
+- Protocol "Eggs per gram by the McMaster method with exact confidence limits, correction for egg loss and herd-level estimation: a laboratory and computational protocol", version 1.0 for mcmaster-epg 1.1.0, in `docs/protocol/`: sample preparation and counting as in Kochanowski et al. (2013), choice and calibration of the method profile, single samples, detection limits and replicate planning, the sequential reading protocol, herds, reporting, a decision guide, troubleshooting and anticipated results. One source (`docs/protocol/protocol.toml`) gives `docs/protocol/PROTOCOL.md`, the page `web/protocol.html` (https://maciejkochanowski.github.io/mcmaster-epg/protocol.html) and a deposit package for protocols.io; every example output is captured from a run of the package. Linked from the README. Protocol text and figures under CC BY 4.0; the software stays under MIT. The package itself is unchanged.
 
 ## 1.1.0 (2026-11-30)
 

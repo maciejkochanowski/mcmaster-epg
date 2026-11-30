@@ -1,0 +1,1448 @@
+# Single source of the protocol "Eggs per gram by the McMaster method with exact
+# confidence limits, correction for egg loss and herd-level estimation".
+#
+# PROTOCOL.md, web/protocol.html and the protocols.io deposit are built from this
+# file by docs/protocol/tools/build_protocol.py; do not edit those files by hand.
+#
+# Inline markup in every string: `code`, *italic*, **bold**, [text](url), ^sup^, ~sub~,
+# {{out:ID}} (captured output of example ID, docs/protocol/outputs/), {{fig:N}} (figure N
+# with its caption), {{ref:KEY}} (citation number of [[reference]] KEY), {{par:KEY}}
+# (parameter register: tools/registers.py plus [parameters] below), {{paper:KEY}} (paper
+# register: tools/registers.py plus [paper] below). Numbers that are results of the
+# package appear only inside {{out:}} blocks; laboratory and validation values only
+# through {{par:}} and {{paper:}}.
+#
+# Layout: [meta], [[authors]], [abstract], [guidelines.*] (G1 to G10), [materials],
+# [safety], [before_start], [decision_guide], [[section]] with [[section.step]],
+# [expected_results], [[troubleshooting]], [[reference]], [[figure]], [[changelog]],
+# [parameters], [paper].
+
+[meta]
+title = "Eggs per gram by the McMaster method with exact confidence limits, correction for egg loss and herd-level estimation: a laboratory and computational protocol"
+short_title = "McMaster EPG protocol with mcmaster-epg"
+version_protocol = "1.0"
+tool_version = "1.1.0"
+date = "2026-11-30"
+licence_content = "CC BY 4.0"
+licence_software = "MIT"
+doi_concept = "10.5281/zenodo.24662026"
+doi_protocol = "[to be assigned on publication]"
+corresponding_author = "Maciej Kochanowski"
+type = "Protocol"
+domain = "Veterinary parasitology; biostatistics"
+keywords = [
+  "McMaster",
+  "faecal egg count",
+  "eggs per gram",
+  "limit of detection",
+  "veterinary parasitology",
+  "prevalence",
+  "partial identification",
+  "method validation",
+  "calibration",
+  "sequential reading",
+  "herd survey",
+  "egg loss",
+]
+
+[meta.urls]
+pypi = "https://pypi.org/project/mcmaster-epg/"
+github = "https://github.com/maciejkochanowski/mcmaster-epg"
+app = "https://maciejkochanowski.github.io/mcmaster-epg/"
+protocol_page = "https://maciejkochanowski.github.io/mcmaster-epg/protocol.html"
+paper_doi = "https://doi.org/10.14411/fp.2013.030"
+software_doi = "https://doi.org/10.5281/zenodo.24662026"
+licence_content = "https://creativecommons.org/licenses/by/4.0/"
+licence_software = "https://github.com/maciejkochanowski/mcmaster-epg/blob/main/LICENSE"
+
+[[authors]]
+name = "Maciej Kochanowski"
+orcid = "0000-0002-9982-3028"
+affiliation = "Department of Bacteriology and Bacterial Animal Diseases, National Veterinary Research Institute, 57 Partyzantów Avenue, 24-100 Puławy, Poland"
+role = "corresponding author"
+
+[[authors]]
+name = "Joanna Dąbrowska"
+orcid = "0000-0003-2249-9829"
+affiliation = "Department of Virology and Viral Diseases of Animals, National Veterinary Research Institute, 57 Partyzantów Avenue, 24-100 Puławy, Poland"
+role = "author"
+
+[abstract]
+text = """
+The McMaster method estimates the number of helminth eggs per gram of faeces (EPG) from the eggs counted in a known volume of a flotation suspension. In routine use the count is multiplied by a fixed factor, which assumes that every egg of the sample is counted and states no uncertainty. This protocol joins the laboratory procedure of Raynaud's modification, as validated with spiked dog and pig faeces by Kochanowski et al. (2013), to the open-source package mcmaster-epg. A method profile records the multiplication factor, the recovery of eggs and the dispersion of counts between samples. From it the package gives exact confidence limits, EPG corrected for egg loss, the EPG detected in 50% and 95% of examinations (LOD50, LOD95), the number of replicate preparations for a target precision, an exact interval for a sequential reading of grids, whole chamber and flotation slide, herd-level estimates from one count per animal, and survey size. Profiles are built in for the validated combinations, entered from a publication or calibrated from one's own spiked samples. The package runs as a command-line tool, a Python library and a browser application without installation; its procedures were checked against the published spiking study and by simulation. The built-in profiles come from one laboratory and one chamber type.
+"""
+
+# ---------------------------------------------------------------- guidelines
+
+[guidelines.scope]
+id = "G1"
+title = "Scope and audience"
+text = """
+This protocol is intended for veterinary parasitology laboratories, researchers and teachers who count nematode eggs in faeces by the McMaster method and need each result with a stated uncertainty. It describes (i) the preparation and reading of a sample in Raynaud's modification as used in the validation study of Kochanowski et al. {{ref:kochanowski2013}}; (ii) the choice or construction of a method profile; (iii) the analysis of single samples, replicate preparations, a sequential reading protocol and herds with mcmaster-epg {{ref:software}}; and (iv) the reporting of results.
+
+The protocol does not cover the identification of eggs, faecal egg count reduction tests or hierarchical models; for these the package supplies the raw count and the correction factor that dedicated tools expect (step G1). Laboratory values are given only where the reference study or the package states them. Every other laboratory detail is marked *follow your laboratory SOP; not specified by the package or the reference study*.
+"""
+
+[guidelines.principle]
+id = "G2"
+title = "Principle"
+text = """
+**From count to EPG.** A McMaster examination counts the eggs that float in a defined part of a counting chamber filled with a suspension of faeces in a flotation solution of known dilution. The multiplication factor converts the count into EPG. With a mass m of faeces suspended in a volume V of flotation solution and a volume v read, the geometric factor is f = (m + V) / (m × v); the package assumes, as the nominal factors do, that one gram of faeces adds one millilitre to the suspension. The McMaster method (Gordon and Whitlock 1939, as cited by Kochanowski et al. {{ref:kochanowski2013}}) in Raynaud's modification {{ref:raynaud1970}} suspends {{par:faeces_g}} of faeces in {{par:flotation_ml}} of {{par:solution}} and uses the nominal factors {{par:factors}} for one grid, two grids, the whole chamber and the flotation slide, respectively.
+
+**Why the count is not the EPG.** Three sources of error separate the two. *Counting error*: eggs are discrete, so even a perfectly mixed suspension gives counts that scatter around their mean (Poisson variation). *Egg loss*: not every egg of the sample reaches the counted volume and is seen; in spiked samples the share recovered depended on the egg type and on the part of the preparation read {{ref:kochanowski2013}}. *Between-sample variation*: independently prepared portions of one sample differ more than counting error explains. The nominal product count × factor ignores the last two and carries no statement of uncertainty.
+
+**What the software adds.** mcmaster-epg describes a procedure by a method profile (factor, recovery, dispersion and their uncertainty) and treats a count as negative binomial with mean recovery × EPG / factor. From this single count model it derives exact confidence limits, the EPG corrected for egg loss, limits of detection, the number of replicates for a target precision, the interval of a sequential reading record, herd-level quantities and survey size. Figure 1 shows how the laboratory and computational steps of this protocol connect.
+
+{{fig:1}}
+"""
+
+[guidelines.definitions]
+id = "G3"
+title = "Definitions"
+text = """
+Terms are used in the following sense throughout the protocol, the package and its output.
+"""
+
+[[guidelines.definitions.items]]
+term = "Eggs per gram (EPG)"
+text = "Number of eggs of a parasite per gram of faeces of the sample: the quantity this protocol estimates. *Nominal EPG* is count × nominal factor; *corrected EPG* accounts for egg loss."
+
+[[guidelines.definitions.items]]
+term = "Suspension"
+text = "Faeces mixed with flotation solution. In Raynaud's modification {{par:faeces_g}} of faeces and {{par:flotation_ml}} of {{par:solution}} give {{par:suspension_ml}}, that is {{par:ml_per_g}} of faeces."
+
+[[guidelines.definitions.items]]
+term = "McMaster chamber"
+text = "The counting slide of the reference study is the FiBL McMaster chamber: {{paper:paper_geometry}}. The whole chamber holds {{par:chamber_ml}} {{ref:kochanowski2013}}. Chambers of other makes differ in size and volume; the built-in profiles describe this chamber only."
+
+[[guidelines.definitions.items]]
+term = "Counting variant"
+text = "The part of the preparation that is read: *one grid*, *two grids*, *whole chamber* or *flotation slide* (package values `one_grid`, `two_grids`, `whole_chamber`, `flotation_slide`; see G4 and Fig. 2)."
+
+[[guidelines.definitions.items]]
+term = "Flotation slide"
+text = "The cover slip placed on a {{par:tube_ml}} tube filled with the suspension to a convex meniscus, read after {{par:wait_slide_min}}. It is a separate preparation of the suspension, not a part of the chamber."
+
+[[guidelines.definitions.items]]
+term = "Volume read"
+text = "The volume of suspension whose eggs are counted. The nominal factors imply {{par:counted_one_grid}} for one grid, {{par:counted_two_grids}} for two grids and {{par:counted_whole_chamber}} for the whole chamber."
+
+[[guidelines.definitions.items]]
+term = "Multiplication factor (f)"
+text = "The EPG represented by one egg counted. *Nominal factor*: Raynaud's factors {{par:factors}}. *Geometric factor*: (faeces mass + flotation volume) / (faeces mass × volume read). *Empirical whole-chamber factor*: 1/slope of the regression of eggs counted on eggs added in spiked samples, {{par:empirical_wc}} {{ref:kochanowski2013}}."
+
+[[guidelines.definitions.items]]
+term = "Count, reading, replicate"
+text = "A *count* is the number of eggs seen in one *reading* of the chosen part of the preparation. A *replicate* is a reading of an independently prepared portion of the same sample (new portion, new suspension, new filling), not a second reading of the same filling."
+
+[[guidelines.definitions.items]]
+term = "Recovery (r) and egg loss"
+text = "Recovery is the expected share of the eggs of the sample that are counted, relative to the nominal factor: the mean count is r × EPG / f. Egg loss is 1 − r. Being relative to the nominal factor, r can exceed 1."
+
+[[guidelines.definitions.items]]
+term = "Corrected EPG"
+text = "The count multiplied by a factor corrected for egg loss. For the whole chamber of a built-in combination the package uses the published empirical factor; otherwise the nominal factor divided by the recovery of the count model. The output field `correction_source` names which."
+
+[[guidelines.definitions.items]]
+term = "Dispersion (k)"
+text = "Variation between independently prepared samples beyond counting error, in the negative binomial count model with variance = mean + mean^2^/k. k = ∞ (`inf`) means Poisson counts; a small k means large variation between preparations."
+
+[[guidelines.definitions.items]]
+term = "Method profile"
+text = "The description of one procedure that every calculation uses: factor, recovery, k, their uncertainty ranges and, where available, the spiked-sample data. A profile is *built in* (Kochanowski et al. 2013), *entered* by hand from a publication or *calibrated* from one's own spiked samples, and can be saved as a JSON file."
+
+[[guidelines.definitions.items]]
+term = "Nominal method"
+text = "The analysis without a profile: no egg loss (r = 1) and Poisson counts. It overestimates detection."
+
+[[guidelines.definitions.items]]
+term = "Positive sample"
+text = "A reading with at least one egg counted. The package assumes that there are no false positives."
+
+[[guidelines.definitions.items]]
+term = "LOD50 and LOD95"
+text = "The EPG detected (count ≥ 1) in 50% and in 95% of single examinations. Under the count model LOD~p~ = f × m~p~(k) / r, where m~p~(k) is the mean count at which P(count ≥ 1) = p. The *published LOD* of the reference study is a different quantity: the lowest spiking level at which eggs were found in at least half of the replicates of that level."
+
+[[guidelines.definitions.items]]
+term = "Quantitative range"
+text = "The range of spiking levels on which a published whole-chamber regression was fitted; the output field `within_quantitative_range` states whether a corrected EPG lies inside it."
+
+[[guidelines.definitions.items]]
+term = "Apparent prevalence"
+text = "The share of examined animals with a positive count, with an exact binomial confidence interval."
+
+[[guidelines.definitions.items]]
+term = "Fraction at or above a threshold"
+text = "The share of animals whose true EPG is at or above an EPG threshold t, for example a treatment threshold. It is estimated by limits without distributional assumptions and under the gamma aggregation model."
+
+[[guidelines.definitions.items]]
+term = "Aggregation model"
+text = "The usual model of uneven parasite burdens: a fraction of the animals is infected and their EPG follows a gamma distribution, so counts between animals are negative binomial. Its shape parameter measures aggregation."
+
+[[guidelines.definitions.items]]
+term = "Sequential reading protocol"
+text = "Reading in up to three stages, two grids, the whole chamber of the same filling and a flotation slide, stopping at the first stage with eggs. The record is the stage and the count."
+
+[[guidelines.definitions.items]]
+term = "Share p"
+text = "In the sequential protocol, the share of the eggs of one chamber filling that lie on the two grids."
+
+[[guidelines.definitions.items]]
+term = "Confidence level; exact interval"
+text = "The confidence level (conf; 0.95 unless changed) is the intended coverage of an interval. An interval is *exact* when, under the count model with known parameters, its coverage is at least conf for every true EPG; it is obtained by inverting the count distribution, not by a normal approximation. For the sequential protocol the guarantee holds over all records together, not for each stage separately."
+
+[guidelines.variants]
+id = "G4"
+title = "Counting variants"
+text = """
+The counting variants of Raynaud's modification as used by Kochanowski et al. {{ref:kochanowski2013}} and implemented in the package (Fig. 2). The variant fixes the nominal factor and selects the method profile.
+"""
+columns = [
+  "Variant (package value)",
+  "Part of the preparation read",
+  "Volume read implied by the nominal factor",
+  "Nominal factor",
+  "Published LOD, eggs/g: *T. canis* (dog) / *Trichuris* spp. (dog) / *A. suum* (dog) / *A. suum* (pig)",
+]
+rows = [
+  ["One grid (`one_grid`)", "the engraved grid of one half of the chamber", "{{par:counted_one_grid}}", "{{par:factor_one_grid}}", "{{par:published_lod_one_grid}}"],
+  ["Two grids (`two_grids`)", "the engraved grids of both halves", "{{par:counted_two_grids}}", "{{par:factor_two_grids}}", "{{par:published_lod_two_grids}}"],
+  ["Whole chamber (`whole_chamber`)", "every field of both halves, inside and outside the grids", "{{par:counted_whole_chamber}}; the chamber holds {{par:chamber_ml}}", "{{par:factor_whole_chamber}}", "{{par:published_lod_whole_chamber}}"],
+  ["Flotation slide (`flotation_slide`)", "the cover slip of the {{par:tube_ml}} flotation tube, a separate preparation", "not defined by a volume", "{{par:factor_flotation_slide}}", "{{par:published_lod_flotation_slide}}"],
+]
+notes = [
+  "Whole chamber: the nominal factor {{par:factor_whole_chamber}} implies {{par:counted_whole_chamber}} read, although the chamber holds {{par:chamber_ml}} (geometric factor {{par:geometric_wc}}). The spiked samples fit the nominal factor better than the geometric one, and the package keeps the nominal factor.",
+  "Flotation slide: the nominal factor {{par:factor_flotation_slide}} underestimates the EPG {{par:slide_underestimate}} in the spiked samples (effective factor {{par:slide_effective_factor}}); report the corrected EPG for this variant (step C2).",
+  "Published LOD: Table 4 of Kochanowski et al. {{ref:kochanowski2013}}, read from the grid of spiking levels ({{par:spiking_levels}}). It is not expected to equal the fitted LOD50 of the package.",
+]
+
+[guidelines.profiles]
+id = "G5"
+title = "Built-in method profiles"
+text = """
+The package holds one profile for each counting variant and each of the four combinations of egg type and faeces of the reference study: *Toxocara canis*, *Trichuris* spp. and *Ascaris suum* in dog faeces, and *A. suum* in pig faeces. The profiles were fitted to the published summary tables of the spiking study (levels {{par:spiking_levels}}; dog and pig faeces free of eggs). The table below is built from the output of `mcmaster-epg profile` for every combination (examples E10a to E10p): the nominal factor, the recovery with its 95% range, the dispersion k with its 95% range ("none (Poisson)" when no overdispersion was found), and LOD50 and LOD95 with their intervals.
+"""
+examples = [
+  "E10a", "E10b", "E10c", "E10d", "E10e", "E10f", "E10g", "E10h",
+  "E10i", "E10j", "E10k", "E10l", "E10m", "E10n", "E10o", "E10p",
+]
+notes = [
+  "The built-in profiles describe one laboratory, one chamber type (FiBL), three egg types and dog and pig faeces. For any other procedure enter or calibrate a profile (Section B).",
+  "The tables of Kochanowski et al. (2013) name the species *Trichuris ovis*; the title of the paper refers to *Trichuris* species. This protocol writes *Trichuris* spp.; the command-line value is `trichuris`.",
+]
+
+[guidelines.statistics]
+id = "G6"
+title = "Statistical basis"
+text = """
+Each procedure below is described as implemented in mcmaster-epg {{ref:software}}; the package README (section "Methods") gives the full account.
+"""
+
+[[guidelines.statistics.paragraphs]]
+title = "Nominal EPG and the exact Poisson interval"
+text = "The nominal EPG is the count times the factor. Its interval is the exact (Garwood) Poisson interval of the count, scaled by the factor. It covers counting error only and makes no correction for egg loss."
+
+[[guidelines.statistics.paragraphs]]
+title = "Negative binomial interval"
+text = "When the profile has a finite dispersion k (variance = mean + mean^2^/k), the interval of the corrected EPG is obtained by exact inversion of the negative binomial distribution, so it includes the variation between preparations. Replicate readings of one sample are pooled. The Poisson interval is too narrow when samples differ more than counting error explains."
+
+[[guidelines.statistics.paragraphs]]
+title = "Index of dispersion"
+text = "For two or more readings of one sample the package reports the Poisson index of dispersion and its p-value {{ref:torgerson2012}}. A small p means that the readings vary more than counting error explains and that the Poisson interval is too narrow."
+
+[[guidelines.statistics.paragraphs]]
+title = "Count model"
+text = "Counts are negative binomial with mean recovery × EPG / factor and dispersion k (Poisson when k is infinite). For the built-in profiles the model was fitted to the published mean and standard deviation of ln(count + 1) {{ref:kochanowski2013}}."
+
+[[guidelines.statistics.paragraphs]]
+title = "Calibration"
+text = "Counts of spiked samples are fitted by maximum likelihood. Recovery, k and the limits of detection receive profile-likelihood intervals, the other parameter profiled out; the parameter ranges that the herd calculations need are stored in the profile together with the calibration data. Proportionality of the mean count to the level is tested against log mean = a + b log level (likelihood ratio, b = 1), overdispersion against Poisson counts (likelihood ratio, half the chi-square tail at the boundary). Entered 95% intervals are converted to other levels assuming a normal distribution of the logarithm of the parameter."
+
+[[guidelines.statistics.paragraphs]]
+title = "Limits of detection"
+text = "LOD~p~ = f × m~p~(k) / r, with m~p~(k) the mean count at which P(count ≥ 1) = p. Calibrated profiles take the limits from the count model fitted to the raw counts (profile likelihood); built-in profiles from the detection curve fitted to the published share of positive spiked samples; entered profiles from the count model with the entered recovery and k. Without a profile, `lod` gives the Poisson limit of the nominal method, which is lower than the observed one."
+
+[[guidelines.statistics.paragraphs]]
+title = "Detection curve"
+text = "POD = 1 − exp(−ln 2 × (EPG / LOD50)^slope^), fitted by binomial maximum likelihood with profile-likelihood intervals. Slope 1 is the complementary log-log model of Wilrich and Wilrich {{ref:wilrich2009}} used in ISO 16140-2; the spiked samples require a slope below 1 in most combinations. In a calibration the curve is fitted to the share of positive samples only and is reported as an independent check, with a parametric-bootstrap goodness-of-fit test."
+
+[[guidelines.statistics.paragraphs]]
+title = "Herd limits without assumptions"
+text = "For a count c let q~c~ be the fraction of animals with a count of at least c and s~c~ the probability of such a count at the threshold EPG t. Because this probability rises with EPG, for every distribution of EPG among the animals the fraction at or above t lies between (q~c~ − s~c~)/(1 − s~c~) and q~c~/s~c~. The package combines several counts c, chosen from the design and not from the data, with exact binomial intervals for their q~c~ under a Bonferroni split, and solves a linear programme over all distributions of EPG consistent with them. Uncertainty of recovery and k enters through bootstrap percentiles; half of 1 − conf goes to the herd data and half to the parameters."
+
+[[guidelines.statistics.paragraphs]]
+title = "Gamma aggregation model"
+text = "A fraction of the animals is infected and their EPG follows a gamma distribution with free shape and mean; counts follow the count model of the profile. The model is fitted by maximum likelihood with profile-likelihood intervals, which in small herds are calibrated by a parametric bootstrap ({{par:herd_boot}}). A goodness-of-fit test (deviance of the counts in classes, with a p-value from the same bootstrap herds) checks the model in every herd."
+
+[[guidelines.statistics.paragraphs]]
+title = "Survey size"
+text = "Every animal at or above t is positive with probability at least s~1~(t), taken at the least favourable end of the 95% parameter range. Then n = ln(1 − conf) / ln(1 − fraction × s~1~(t)) animals give at least one positive with probability conf, whatever the other animals carry."
+
+[[guidelines.statistics.paragraphs]]
+title = "Replicate planning"
+text = "The coefficient of variation of the mean of n independent counts is sqrt((1/mean + 1/k) / n). With a profile the recovery and k of its count model are used."
+
+[[guidelines.statistics.paragraphs]]
+title = "Sequential interval"
+text = "The records of all three stages are ordered by their EPG estimate. A true EPG belongs to the interval of an observed record with estimate x when, at that EPG, both P(estimate ≥ x) and P(estimate ≤ x) exceed (1 − conf)/2; the set is found on a grid of log(EPG), its ends are refined by root finding, and the interval is its hull. With known parameters the coverage is at least conf for every true EPG over all records. With parameter ranges half of 1 − conf goes to the parameters and the limits are taken over the corners of the ranges."
+
+[guidelines.assumptions]
+id = "G7"
+title = "Assumptions"
+items = [
+  "The method profile describes the procedure actually used: chamber, dilution, flotation solution, counting variant, host faeces and egg type.",
+  "Counts follow the count model of the profile: negative binomial with mean recovery × EPG / factor and dispersion k between independently prepared samples.",
+  "Recovery does not depend on the EPG level; a calibration tests this.",
+  "Replicates and spiked calibration samples are prepared independently; this is assumed and cannot be tested from the counts.",
+  "Every positive count is an egg of the target parasite: there are no false positives.",
+  "Herds: one examination per animal, independent examinations, and animals whose egg loss resembles that of the spiked samples.",
+  "Gamma aggregation model: the EPG of infected animals follows a gamma distribution; the model check tests this.",
+  "Sequential protocol: the two grids see a share p of the eggs of the same chamber filling; the flotation slide is a separate preparation; the stages are read in the order grids, whole chamber, slide.",
+]
+
+[guidelines.limits]
+id = "G8"
+title = "Limitations"
+items = [
+  "The built-in profiles come from one laboratory, one chamber type, three egg types and dog and pig faeces, and were fitted to the published summary tables. For other procedures calibrate from your own spiked samples or enter published parameters.",
+  "Detection limits above the highest spiking level ({{par:max_level}} for the built-in profiles) are extrapolations; the output marks them.",
+  "The published whole-chamber factors are 1/slope of regressions with a positive intercept; as plain multipliers they overestimate, most at low counts.",
+  "Without `--recovery-ci` and `--k-ci`, entered parameters are treated as known and the intervals do not include their uncertainty.",
+  "The model check of the herd analysis detects strongly bimodal herds but not every departure from the gamma distribution. The limits without assumptions need no such check, but they are wide.",
+  "Prevalence of infection has no upper limit without assumptions: an animal with a very low EPG is almost always negative, so negative results never exclude that all animals are infected.",
+  "Sequential protocol: the package does not estimate p from data. The derived value follows from the recoveries of the profiles; if the grids hold a different share of the chamber's eggs in your laboratory, give p explicitly.",
+  "Sequential protocol: exactly three stages, in the order grids, chamber, slide. The grid profile enters only through p; counts on the grids follow the chamber's dispersion.",
+  "Sequential protocol: the limits of detection use the count model, not a detection curve fitted to the protocol.",
+  "Sequential protocol: the coverage of the interval holds over all records, not for each stage, and the estimate is biased upwards at low EPG; near the limit of detection read the interval, not the estimate alone.",
+  "Sequential protocol: with parameter ranges only the confidence levels stored in the profiles are available, namely {{par:conf_levels}}. The coverage inside the ranges was checked by simulation, not proved.",
+  "Sequential protocol: there is no command-line subcommand and there are no herd functions yet; use the Python library or the form of the browser application.",
+]
+
+[guidelines.validation]
+id = "G9"
+title = "Validation at a glance"
+text = """
+Main results of the validation reports of the package, as summarised in its README; each item names the report that holds the full results.
+"""
+
+[[guidelines.validation.items]]
+text = "The published tables are internally consistent: the Table 4 limits of detection are reproduced from Table 3 in {{par:val_tables}} combinations of egg type, faeces and counting variant."
+source = "`validation/REPORT.md`"
+
+[[guidelines.validation.items]]
+text = "The two-parameter detection curve is not rejected in {{par:val_curve}} combinations (parametric bootstrap of the deviance)."
+source = "`validation/REPORT.md`"
+
+[[guidelines.validation.items]]
+text = "The Poisson interval keeps its coverage only if counts are Poisson: at the dispersion found for *Toxocara canis* (k = {{par:k_tc}}) its mean coverage falls to {{par:val_poisson_cov}}, while the negative binomial interval keeps the nominal 95%."
+source = "`validation/REPORT.md`, section 6"
+
+[[guidelines.validation.items]]
+text = "Calibration in the spiking design of the reference study: the 95% intervals of recovery, k, LOD50 and LOD95 contain the true value in {{par:val_calib_cov}} of simulated studies."
+source = "`validation/CALIBRATION_REPORT.md`"
+
+[[guidelines.validation.items]]
+text = "Herd limits without assumptions contain the true fraction at or above the threshold in at least {{par:val_herd_cov}} of simulated herds in every scenario, including the least favourable distributions."
+source = "`validation/HERD_REPORT.md`"
+
+[[guidelines.validation.items]]
+text = "Sequential protocol: with known parameters the exact coverage of the interval of `sequential_epg` is at least {{par:val_protocol_cov}} at conf 0.95, for every true EPG examined."
+source = "`validation/PROTOCOL_REPORT.md`"
+
+[[guidelines.validation.items]]
+text = "The share p was estimated from the 2013 data and from published spiking studies of gastrointestinal nematode eggs in cattle, sheep and horse faeces {{ref:amadesi2020}} {{ref:bosco2018}}. The literature values ({{par:p_literature}}) lie inside the recommended range of every built-in combination, but below the 2013 estimates for *A. suum*. A third study read only the grids and gives no information on p {{ref:grandi2025}}."
+source = "`validation/PROTOCOL_P_REPORT.md`"
+
+[guidelines.licence]
+id = "G10"
+title = "Licence and reuse"
+text = """
+Text and figures of this protocol: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Software mcmaster-epg: MIT licence ([LICENSE](https://github.com/maciejkochanowski/mcmaster-epg/blob/main/LICENSE)). The protocol may be copied, adapted and redistributed with attribution (step G3).
+"""
+
+# ---------------------------------------------------------------- materials
+
+[materials]
+lab_text = """
+Values are those of the reference study {{ref:kochanowski2013}} or of the package; items for which neither states a value are marked accordingly.
+"""
+software_text = """
+The command line, the Python library and the browser application run the same package and give identical results.
+"""
+
+[[materials.lab]]
+item = "Faeces"
+spec = "Dog or pig faeces, {{par:faeces_g}} per sample. The validation study used faeces of solid consistence, free of parasite eggs as confirmed by double flotation according to Fülleborn (1921). Collection and storage of routine samples: follow your laboratory SOP; not specified by the package or the reference study."
+source = "Kochanowski et al. 2013, Materials and Methods; package constant `FAECES_G`"
+
+[[materials.lab]]
+item = "Flotation solution"
+spec = "{{par:solution}}, specific gravity {{par:solution_sg}}; {{par:flotation_ml}} per sample (faeces to solution {{par:ratio}}; suspension {{par:suspension_ml}}). In the reference study: {{paper:paper_sg}}. Preparation and density control: follow your laboratory SOP; not specified by the package or the reference study."
+source = "Kochanowski et al. 2013, Materials and Methods and Discussion; package `data.py` docstring"
+
+[[materials.lab]]
+item = "McMaster chamber"
+spec = "FiBL McMaster chamber (Research Institute of Organic Agriculture, Frick, Switzerland): two halves of {{par:half_mm}}, each with one engraved grid of {{par:grid_mm}}; whole chamber {{par:chamber_ml}}. The built-in profiles apply to this chamber."
+source = "Kochanowski et al. 2013, Materials and Methods and Fig. 1"
+
+[[materials.lab]]
+item = "Flotation tube and cover slips"
+spec = "Tube of {{par:tube_ml}}; cover slips placed on the convex meniscus (flotation slide variant). Slides for reading the cover slip: follow your laboratory SOP; not specified by the package or the reference study."
+source = "Kochanowski et al. 2013, Materials and Methods"
+
+[[materials.lab]]
+item = "Microscope"
+spec = "Used at {{par:magnification}} magnification."
+source = "Kochanowski et al. 2013, Materials and Methods"
+
+[[materials.lab]]
+item = "Timer"
+spec = "{{par:wait_chamber_min}} for the chamber, {{par:wait_slide_min}} for the tube."
+source = "Kochanowski et al. 2013, Materials and Methods"
+
+[[materials.lab]]
+item = "Balance and measuring vessels"
+spec = "For weighing the faeces and measuring the flotation solution. Type and accuracy: follow your laboratory SOP; not specified by the package or the reference study."
+source = "not specified"
+
+[[materials.lab]]
+item = "Gloves and protective equipment"
+spec = "As required by institutional biosafety rules (see Safety warnings)."
+source = "institutional rules"
+
+[[materials.lab]]
+item = "Spiking material (calibration only, step B3)"
+spec = "Faeces free of eggs; eggs of the target parasite suspended in physiological saline ({{par:saline}}) and stored at {{par:egg_storage}}; microscope slides on which each egg dose is counted individually."
+source = "Kochanowski et al. 2013, Materials and Methods"
+
+[[materials.lab]]
+item = "Items not described"
+spec = "Sieves or filters, homogeniser or mixer, centrifuge, pipettes or other devices for filling the chamber. In the reference study {{paper:paper_not_stated}}. Follow your laboratory SOP; not specified by the package or the reference study."
+source = "Kochanowski et al. 2013, Materials and Methods"
+
+[[materials.software]]
+item = "mcmaster-epg 1.1.0"
+spec = "Python package with the command `mcmaster-epg` and the Python library `mcmaster_epg`. Install with `pip install mcmaster-epg`. MIT licence; concept DOI 10.5281/zenodo.24662026."
+link = "https://pypi.org/project/mcmaster-epg/"
+
+[[materials.software]]
+item = "Python, NumPy, SciPy"
+spec = "Python {{par:python_min}} or later; NumPy {{par:numpy_min}} or later and SciPy {{par:scipy_min}} or later, installed with the package."
+link = "https://www.python.org/"
+
+[[materials.software]]
+item = "Optional extra `validation`"
+spec = "`pip install mcmaster-epg[validation]` (matplotlib, SciencePlots); needed only to reproduce the validation reports."
+link = "https://github.com/maciejkochanowski/mcmaster-epg"
+
+[[materials.software]]
+item = "Browser application"
+spec = "No installation: the same package runs in the browser (Pyodide, WebAssembly), with one form per command and a form for the sequential reading protocol. The first visit downloads the Python runtime. Run times: {{par:pyodide_time}}. Nothing typed or uploaded leaves the device; the page uses no cookies, analytics or local storage."
+link = "https://maciejkochanowski.github.io/mcmaster-epg/"
+
+[[materials.software]]
+item = "Bioconda"
+spec = "Recipe submitted; pending acceptance, not yet available."
+
+[[materials.software]]
+item = "Source code, example files and this protocol"
+spec = "GitHub repository; `examples/spiked_example.csv` (simulated spiked samples) and `docs/protocol/data/` (synthetic example files of this protocol)."
+link = "https://github.com/maciejkochanowski/mcmaster-epg"
+
+[[materials.software]]
+item = "Tools for reduction tests and hierarchical models"
+spec = "`eggCounts`, `bayescount` or fecrt.com; they take the raw count and correction factor that mcmaster-epg exports (step G1). Not required for this protocol."
+
+# ---------------------------------------------------------------- safety
+
+[safety]
+text = """
+Eggs of *Toxocara* and *Ascaris* can be infective and are zoonotic. Wear gloves when handling faeces and egg suspensions, keep good hand hygiene, and follow your institution's biosafety and waste rules. Disinfect surfaces and equipment according to your laboratory SOP.
+
+The software is a research and teaching tool. Its results are only as good as the method profile and the counts; they do not replace the judgement of the laboratory.
+"""
+
+# ---------------------------------------------------------------- before start
+
+[[before_start.items]]
+title = "Define the question"
+text = "Use the decision guide below (Fig. 4) to match the question to a task, a command and the steps of this protocol."
+
+[[before_start.items]]
+title = "Fix the method completely and record it"
+text = "Mass of faeces, volume and type of flotation solution, chamber, counting variant and reading rule (one variant, or the sequential protocol). The method profile must describe exactly this method."
+
+[[before_start.items]]
+title = "Choose the route to a method profile"
+text = "Built in only if the method equals the 2013 procedure (steps A1 to A4, FiBL chamber, a validated egg type in dog or pig faeces); otherwise entered from a publication (step B2) or calibrated from your own spiked samples (step B3)."
+
+[[before_start.items]]
+title = "Install or open the software"
+text = "Install with `pip install mcmaster-epg` and check the version with `python -c \"import mcmaster_epg; print(mcmaster_epg.__version__)\"`, which should print `1.1.0`. Alternatively open the browser application and wait until its buttons read *Calculate*."
+
+[[before_start.items]]
+title = "Prepare the record sheet"
+text = "Columns: sample, variant or stage, count, replicate (step A5)."
+
+[[before_start.items]]
+title = "For herds"
+text = "Plan one count per animal from independent examinations (step F1)."
+
+# ---------------------------------------------------------------- decision guide
+
+[decision_guide]
+title = "Decision guide"
+text = """
+Find the question, then follow the step. Commands are shown in general form: replace the capitals by values. Each task has a form of the same name in the browser application.
+
+{{fig:4}}
+"""
+columns = ["Question", "Task", "Command or function", "Browser form", "Steps"]
+
+[[decision_guide.rows]]
+question = "What is the EPG of one sample, and how certain is it?"
+task = "epg"
+command = "`mcmaster-epg epg COUNT --variant V [--species S]`"
+anchor = "https://maciejkochanowski.github.io/mcmaster-epg/#epg"
+step = "C1, C2"
+
+[[decision_guide.rows]]
+question = "Do several readings of one sample agree?"
+task = "epg with replicates"
+command = "`mcmaster-epg epg N1 N2 ... --variant V`"
+anchor = "https://maciejkochanowski.github.io/mcmaster-epg/#epg"
+step = "C3"
+
+[[decision_guide.rows]]
+question = "How do I analyse many samples at once?"
+task = "batch"
+command = "`mcmaster-epg batch FILE.csv`"
+anchor = "https://maciejkochanowski.github.io/mcmaster-epg/#batch"
+step = "C5"
+
+[[decision_guide.rows]]
+question = "What is the smallest EPG that the method detects?"
+task = "lod"
+command = "`mcmaster-epg lod --variant V [--species S] --probability 0.5` (or `0.95`)"
+anchor = "https://maciejkochanowski.github.io/mcmaster-epg/#lod"
+step = "D1"
+
+[[decision_guide.rows]]
+question = "How many replicate preparations give the precision I need?"
+task = "plan"
+command = "`mcmaster-epg plan EPG --variant V --cv CV [--species S]`"
+anchor = "https://maciejkochanowski.github.io/mcmaster-epg/#plan"
+step = "D2"
+
+[[decision_guide.rows]]
+question = "My procedure is not the 2013 procedure."
+task = "profile, calibrate"
+command = "`mcmaster-epg profile ... --out FILE.json`; `mcmaster-epg calibrate SPIKED.csv --multiplier F`"
+anchor = "https://maciejkochanowski.github.io/mcmaster-epg/#calibrate"
+step = "B2, B3, B4"
+
+[[decision_guide.rows]]
+question = "I read the grids first, then the whole chamber, then a slide."
+task = "sequential"
+command = "`sequential_epg(stage, count, protocol)` (Python)"
+anchor = "https://maciejkochanowski.github.io/mcmaster-epg/#sequential"
+step = "E1 to E5"
+
+[[decision_guide.rows]]
+question = "Herd: what are the mean EPG and the share of animals above a treatment threshold?"
+task = "herd"
+command = "`mcmaster-epg herd COUNTS --variant V --species S --threshold T`"
+anchor = "https://maciejkochanowski.github.io/mcmaster-epg/#herd"
+step = "F1 to F4"
+
+[[decision_guide.rows]]
+question = "Herd: how many animals must I examine to find infection?"
+task = "survey"
+command = "`mcmaster-epg survey --variant V --species S --prevalence P --threshold T`"
+anchor = "https://maciejkochanowski.github.io/mcmaster-epg/#survey"
+step = "F5"
+
+[[decision_guide.rows]]
+question = "How do I pass the data to eggCounts or a reduction test?"
+task = "epg --json"
+command = "`mcmaster-epg epg ... --json` (fields `total_count`, `cf_total`)"
+anchor = "https://maciejkochanowski.github.io/mcmaster-epg/#epg"
+step = "G1"
+
+# ================================================================ section A
+
+[[section]]
+id = "A"
+title = "Sample preparation and counting"
+intro = """
+Steps A1 to A6 follow the procedure of the reference study, in which {{paper:paper_prep}} {{ref:kochanowski2013}}. Values come from the paper or the package. Where both are silent the step says so; follow your laboratory SOP there.
+"""
+
+[[section.step]]
+id = "A1"
+title = "Prepare the suspension"
+purpose = "Produce a suspension of fixed dilution, on which every multiplication factor of this protocol rests."
+action = "Weigh {{par:faeces_g}} of faeces and add {{par:flotation_ml}} of {{par:solution}}, specific gravity {{par:solution_sg}} {{ref:kochanowski2013}}. This is the ratio of faeces to flotation solution of Raynaud's modification ({{par:ratio}}). Homogenisation, mixing, sieving or filtering: follow your laboratory SOP; not specified by the package or the reference study."
+expected = "A suspension of {{par:suspension_ml}}, that is {{par:ml_per_g}} of faeces."
+note = "Every factor used later assumes this dilution. For another mass or volume give `--faeces-g` and `--flotation-ml` together with `--counted-ml`, or calibrate a profile for the procedure (step B3). The validation study used faeces of solid consistence, free of parasite eggs as confirmed by double flotation according to Fülleborn (1921). Collection, handling and storage of routine samples: follow your laboratory SOP; not specified by the package or the reference study."
+warning = "Faeces may contain infective parasite stages; wear gloves (see Safety warnings)."
+source = "Faeces mass, flotation volume and solution: Kochanowski et al. 2013, Materials and Methods (p. 265); specific gravity and ratio: Discussion (p. 271); suspension volume and volume per gram: package, `geometric_factor` docstring."
+
+[[section.step]]
+id = "A2"
+title = "Fill the chamber and wait"
+purpose = "Give the eggs, which are lighter than the flotation solution, time to float before the reading."
+action = "Fill the McMaster chamber with the suspension and examine it after {{par:wait_chamber_min}} {{ref:kochanowski2013}}. Filling technique (mixing immediately before filling, the device used, avoidance of air bubbles): follow your laboratory SOP; not specified by the package or the reference study."
+expected = "A filled chamber, both halves, ready to be read at the stated time."
+warning = "In the reference study the eggs of all species tended to accumulate in the central part of the chamber, in the grids {{ref:kochanowski2013}}. The nominal factors assume eggs spread evenly through the chamber; the method profile of each counting variant carries its own recovery, so read the variant that the profile describes."
+source = "Waiting time: Kochanowski et al. 2013, Materials and Methods (p. 265); accumulation in the grids: Discussion (p. 271); specific gravity of the eggs: Discussion (p. 271)."
+
+[[section.step]]
+id = "A3"
+title = "Count the eggs in one counting variant"
+purpose = "Obtain an integer count from a defined part of the chamber; the part read fixes the factor and the method profile."
+action = "Count the eggs at {{par:magnification}} magnification in the chosen part of the chamber {{ref:kochanowski2013}}. The FiBL McMaster chamber has two halves, each of {{par:half_mm}} and each carrying one engraved grid of {{par:grid_mm}}; the rest of a half is the field outside its grid. Read one of: **one grid**, the engraved grid of one half (nominal factor {{par:factor_one_grid}}); **two grids**, the engraved grids of both halves ({{par:factor_two_grids}}); **whole chamber**, every field of both halves, inside and outside the grids ({{par:factor_whole_chamber}}). Record the variant with the count."
+expected = "One non-negative integer per reading, together with the variant read."
+note = "The variant fixes the nominal factor and the method profile (G4, Fig. 2). Counting rules for eggs on the grid lines and identification criteria: follow your laboratory SOP; not specified by the package or the reference study."
+figures = [2]
+source = "Magnification and chamber dimensions: Kochanowski et al. 2013, Materials and Methods and Fig. 1 (p. 265); factors: Discussion (p. 270) and package `RAYNAUD_FACTORS`."
+
+[[section.step]]
+id = "A4"
+title = "Read a flotation slide (optional variant)"
+purpose = "Read a separate preparation of the suspension: as a variant of its own, or as the third stage of the sequential protocol (Section E)."
+action = "Fill the {{par:tube_ml}} tube with the suspension until a convex meniscus forms, place a cover slip on top, and count the eggs on the cover slip after {{par:wait_slide_min}} at {{par:magnification}} magnification (flotation slide, nominal factor {{par:factor_flotation_slide}}) {{ref:kochanowski2013}}. No centrifugation is described for the tube. Transfer of the cover slip and any further handling: follow your laboratory SOP; not specified by the package or the reference study."
+expected = "An integer count for the flotation slide."
+warning = "The nominal factor {{par:factor_flotation_slide}} underestimates the EPG {{par:slide_underestimate}} in the spiked samples (effective factor {{par:slide_effective_factor}}); report the corrected EPG for this variant (step C2). In the reference study the tube gave the lowest numbers of *Trichuris* eggs, which the authors relate to the high specific gravity of these eggs {{ref:kochanowski2013}}."
+source = "Tube volume, meniscus, cover slip and waiting time: Kochanowski et al. 2013, Materials and Methods (p. 265); observation on *Trichuris*: Discussion (p. 270); effective factor: package README, Flotation slide."
+
+[[section.step]]
+id = "A5"
+title = "Record the stage and the raw count"
+purpose = "Keep the information that the analyses need; the product count × factor discards it."
+action = "For every reading record the sample identifier, the counting variant (in the sequential protocol: the stage at which the reading stopped), the raw count and the replicate number. Do not store only the product count × factor."
+expected = "A record sheet with one row per reading: sample, variant or stage, count, replicate."
+note = "The interval of the sequential protocol (step E2) and the checks of stored values (step E4) need the stage and the count. In the sequential protocol a stored product overstates low EPG, because a sample with one egg on the grids is stored with the large factor while a sample without eggs there is read further (README, Sequential reading protocol)."
+source = "Package README, Sequential reading protocol."
+
+[[section.step]]
+id = "A6"
+title = "Prepare replicates independently"
+purpose = "Capture the variation between preparations, not only counting error."
+action = "When a sample is examined more than once, prepare each replicate independently: a new portion of faeces, a new suspension and a new filling. A second reading of the same filling is not a replicate."
+expected = "Independent counts of one sample, for `epg` (step C3) or for replicate planning (step D2)."
+note = "The dispersion k of a profile describes variation between independently prepared samples. The negative binomial intervals and replicate planning rely on that definition."
+source = "Package README, Replicate planning and Your own method."
+
+# ================================================================ section B
+
+[[section]]
+id = "B"
+title = "Choose the method profile"
+intro = """
+A method profile describes one procedure completely: factor, recovery, dispersion and their uncertainty. Choose the route in this order: *built in* if the procedure is the 2013 procedure in every respect (B1); *entered* if a publication gives recovery and dispersion for your procedure (B2); *calibrated* if you can spike faeces with known numbers of eggs (B3). Every command then uses the profile in the same way (B4).
+"""
+
+[[section.step]]
+id = "B1"
+title = "Use a built-in profile"
+purpose = "Apply the parameters estimated from the spiked samples of the reference study when the procedure is identical."
+action = "Print the profile for the counting variant, egg type and faeces you use; add `--out FILE.json` to save it. `--matrix pig` is accepted only with `--species ascaris_suum`."
+commands = [
+  { id = "E10o", show = "mcmaster-epg profile --variant whole_chamber --species ascaris_suum --matrix pig" },
+]
+click_path = "Browser application → Method profile (`#profile`) → Counting factor: Counting variant, Area read: whole chamber (factor 15) → Egg loss and dispersion: Built-in parasite and faeces, Parasite: Ascaris suum, Faeces: pig → Calculate → Download profile (JSON)."
+expected = """
+Two lines: the profile name with the factor, the recovery with its 95% range and the dispersion k with its 95% range; then LOD50 and LOD95 with their intervals.
+
+{{out:E10o}}
+
+Here the dispersion is "none (Poisson)": no overdispersion was found for this combination, and the upper end of the range of k is infinite.
+"""
+warning = "A built-in profile is valid only for the procedure of steps A1 to A4. Combinations that the reference study did not validate stop with an error (Troubleshooting, T03)."
+software_link = { label = "Open the Method profile form", url = "https://maciejkochanowski.github.io/mcmaster-epg/#profile" }
+
+[[section.step]]
+id = "B2"
+title = "Enter parameters from a publication"
+purpose = "Describe a procedure validated elsewhere by its factor, recovery and dispersion."
+action = "Give the factor (`--variant`, `--multiplier` or `--counted-ml`), the recovery with its 95% interval (`--recovery`, `--recovery-ci LOW HIGH`) and k with its 95% interval (`--k`, `--k-ci LOW HIGH`; `inf` is allowed as the upper limit). Save them with `profile --out`, or pass them directly to any command."
+commands = [
+  { id = "E11", show = "mcmaster-epg profile --multiplier 50 --recovery 0.6 --recovery-ci 0.5 0.7 --k 6 --out paper.json\nmcmaster-epg epg 3 --multiplier 50 --recovery 0.6 --recovery-ci 0.5 0.7 --k 6" },
+]
+click_path = "Browser application → One sample (`#epg`) → Egg loss and dispersion: Entered by hand → Recovery with its lower and upper limit, k → Calculate."
+expected = """
+The first command describes and saves the profile; the second applies the same parameters to a count. The corrected factor is factor / recovery, marked "entered recovery", and the interval includes k.
+
+{{out:E11}}
+"""
+note = "Without `--recovery-ci` and `--k-ci` the parameters are treated as known, and the intervals omit their uncertainty. Entered 95% intervals are converted to other levels assuming a normal distribution of the logarithm of the parameter. When no interval of k is given, its range collapses to the point value, as the first line of the output shows."
+software_link = { label = "Open the One sample form", url = "https://maciejkochanowski.github.io/mcmaster-epg/#epg" }
+
+[[section.step]]
+id = "B3"
+title = "Calibrate from spiked samples"
+purpose = "Estimate recovery, dispersion and limits of detection for your own procedure: any chamber, dilution, flotation solution, host and parasite."
+action = """
+**Design.** Spike faeces free of eggs with known numbers of eggs at several levels, with more levels near the expected limit of detection. Precision of the recovery, from the package README: {{par:calib_design}}.
+
+**Doses.** Count the eggs of each dose individually. In the reference study {{paper:paper_dose}} {{ref:kochanowski2013}}.
+
+**Preparation.** Prepare and read every spiked sample independently and exactly as a routine sample, one reading per sample.
+
+**Data file.** One row per sample with the columns `sample,level,count` (`level`: eggs per gram added; `count`: eggs counted in one reading). Comma, semicolon or tab separated; decimal comma accepted.
+
+**Fit.** Run `calibrate` with the factor of the reading and a name for the method.
+
+**Check.** Read the report before using the profile (see Expected result).
+"""
+commands = [
+  { id = "E12", show = 'mcmaster-epg calibrate examples/spiked_example.csv --multiplier 50 --name "example lab, two grids" --out lab.json --report lab.md' },
+]
+click_path = "Browser application → Calibrate (`#calibrate`) → Spiked samples (CSV file): choose a file, or Load the example file → Counting factor of the reading: Multiplication factor 50 → Method name → Calculate → Download profile (JSON), Download report (Markdown), or Use this profile in the other tools."
+expected = """
+The command writes the profile `lab.json` and the report `lab.md`, and prints the profile:
+
+{{out:E12}}
+
+The report (`lab.md`) gives the estimates with profile-likelihood intervals, the checks and observed against predicted values at every level:
+
+{{out:E12b}}
+
+Before using the profile, read the three checks. *Linearity*: the slope of log mean count on log level should be close to 1, and the test of slope 1 should give no evidence against proportionality. *Overdispersion*: a small p shows that counts vary more than Poisson counts, so a finite k is needed. *Detection curve*: an independent fit to the share of positive samples; its goodness of fit should not reject it. In the levels table, observed and predicted means and shares of positive samples should agree within the variation expected from the number of samples per level.
+"""
+warning = "Counts must come from independently prepared samples, not from re-reading one chamber: the calibration assumes this and cannot test it."
+note = "The example file is simulated ({{par:calib_example}}) and shows only the format (`examples/README.md`). In this draw the 95% interval of k does not contain the value used in the simulation, as a 95% interval fails to do in about one study in twenty; the other intervals contain their true values."
+software_link = { label = "Open the Calibrate form", url = "https://maciejkochanowski.github.io/mcmaster-epg/#calibrate" }
+
+[[section.step]]
+id = "B4"
+title = "Use and share the profile"
+purpose = "Apply the calibrated or entered parameters to every analysis and keep them with the results."
+action = "Pass the file with `--profile` to `epg`, `lod`, `plan`, `herd`, `survey` or `batch`. The profile contains its own factor; leave out `--variant`, `--multiplier` and `--counted-ml`."
+commands = [
+  { id = "E13", show = "mcmaster-epg epg 3 --profile lab.json" },
+]
+click_path = "Browser application → after Calibrate: Use this profile in the other tools; or in any form: Egg loss and dispersion → Method profile file → A file on this device."
+expected = """
+The corrected EPG now uses the calibrated factor ("calibrated recovery"), its interval includes the calibrated k, and the limits of detection come from the count model fitted to the spiked samples.
+
+{{out:E13}}
+"""
+note = "The JSON file holds the factor, the parameters with their ranges and the calibration data. Archive it with the results and name it in reports (step G2). In the browser a profile from the calibration is kept only until the page is reloaded; download it to keep it."
+
+# ================================================================ section C
+
+[[section]]
+id = "C"
+title = "Single samples"
+intro = """
+Every command takes the method in the same way: a factor (`--variant`, `--multiplier`, or `--counted-ml` with `--faeces-g` and `--flotation-ml`) and, optionally, one source of egg loss and dispersion (`--profile`, `--species` with `--matrix`, or `--recovery` and `--k` with their intervals). Without a source of egg loss the nominal method is used.
+"""
+
+[[section.step]]
+id = "C1"
+title = "EPG with exact confidence limits"
+purpose = "Convert a count into EPG with an exact confidence interval for counting error."
+action = "Give the count and the counting variant. For another set-up give the volume read with the faeces mass and flotation volume instead of the variant. In Python, `epg` and `epg_ci` give the same values."
+commands = [
+  { id = "E01", show = "mcmaster-epg epg 7 --variant whole_chamber" },
+  { id = "E05", show = "mcmaster-epg epg 7 --counted-ml 1.0 --faeces-g 2 --flotation-ml 28" },
+  { id = "E20", show = "python docs/protocol/tools/api_example.py" },
+]
+click_path = "Browser application → One sample (`#epg`) → Eggs counted → Counting factor: Counting variant (or Volume read, Faeces, Flotation solution) → Egg loss and dispersion: None → Calculate."
+expected = """
+The nominal EPG with its exact (Garwood) 95% interval:
+
+{{out:E01}}
+
+The factor computed from the volumes gives the same result:
+
+{{out:E05}}
+
+The Python library gives the same values; the session also shows the Poisson limit of detection, replicate planning, the fitted limits of a built-in profile, a factor from volumes and an entered profile:
+
+{{out:E20}}
+"""
+note = "This is the nominal method: no egg loss and Poisson counts. The interval covers counting error only. It is too narrow when preparations differ more than counting error explains (step C3), and it does not correct for egg loss (step C2)."
+software_link = { label = "Open the One sample form", url = "https://maciejkochanowski.github.io/mcmaster-epg/#epg" }
+
+[[section.step]]
+id = "C2"
+title = "Correct for egg loss"
+purpose = "Estimate the EPG of the sample rather than that of the counted volume, with the variation between preparations in the interval."
+action = "Add one source of egg loss and dispersion: `--species` (built in, with `--matrix` for pig faeces), `--profile FILE` or `--recovery` and `--k`. Add `--json` for the full record (step G1)."
+commands = [
+  { id = "E02", show = "mcmaster-epg epg 6 --variant whole_chamber --species toxocara_canis" },
+]
+click_path = "Browser application → One sample (`#epg`) → Egg loss and dispersion: Built-in parasite and faeces → Parasite, Faeces → Calculate."
+expected = """
+Four lines: the nominal EPG; the corrected EPG with its interval, the corrected factor and its source; the dispersion included in that interval; LOD50 and LOD95 of the profile with the published LOD.
+
+{{out:E02}}
+
+In the JSON record (step G1) read also `correction_source` (`published factor` for the whole chamber of a built-in combination, otherwise `count model`), `within_quantitative_range` (whether the corrected EPG lies in the range of levels on which the published regression was fitted) and `lod95_extrapolated` (LOD95 above the highest spiking level).
+"""
+note = "For the whole chamber of a built-in combination the correction uses the published empirical factor: {{par:empirical_wc}}. These factors are 1/slope of regressions with a positive intercept and, as plain multipliers, overestimate most at low counts. For the other variants the corrected factor is the nominal factor divided by the recovery of the count model."
+figures = [5]
+software_link = { label = "Open the One sample form", url = "https://maciejkochanowski.github.io/mcmaster-epg/#epg" }
+
+[[section.step]]
+id = "C3"
+title = "Combine replicate readings"
+purpose = "Pool independent readings of one sample and test whether they agree within counting error."
+action = "Give all counts of the sample, separated by spaces; they are pooled. With two or more readings the index of dispersion is printed {{ref:torgerson2012}}."
+commands = [
+  { id = "E03", show = "mcmaster-epg epg 0 0 0 40 --variant one_grid" },
+]
+click_path = "Browser application → One sample (`#epg`) → Eggs counted: several numbers separated by spaces or commas → Calculate."
+expected = """
+The pooled EPG with its interval, then the index of dispersion with its p-value:
+
+{{out:E03}}
+
+Here the readings vary far more than counting error explains, and the output states that the interval is too narrow.
+"""
+note = "A small p means that the Poisson interval is too narrow. Analyse with a profile that includes k (step C2), and check whether the preparations were made in the same way (step A6)."
+
+[[section.step]]
+id = "C4"
+title = "Interpret a result near the limit of detection"
+purpose = "Avoid over-reading low counts and negative results."
+action = "Compare the result with LOD50 and LOD95 of the profile and report the interval, not the point estimate alone. Report a negative reading as *no eggs seen*, together with the LOD95 of the profile: the EPG that would be detected in 95% of single examinations."
+click_path = "Browser application → One sample (`#epg`) → result card: interval plot with the LOD50 and LOD95 markers (Fig. 5)."
+expected = "A report of the form *EPG x (95% CI a to b); LOD50 c, LOD95 d EPG*, or *no eggs seen; LOD95 d EPG*, with the profile named."
+note = "A negative count is not proof of absence: a sample at the LOD95 is still negative in one examination in twenty, and below LOD50 most examinations are negative. The published LOD of Table 4 is a different quantity (G3) and is not expected to equal the fitted LOD50."
+
+[[section.step]]
+id = "C5"
+title = "Analyse many samples"
+purpose = "Analyse a series of samples in one run, with the same rules as `epg`."
+action = "Prepare a CSV file with the columns `sample_id,counts` and, optionally, `variant,species,matrix`; separate replicate readings of one sample by `;`. Give the method either in the file (per row) or on the command line (for all rows), never both. Redirect the output to keep it (`> results.csv`)."
+commands = [
+  { id = "E18", show = "mcmaster-epg batch docs/protocol/data/samples_example.csv" },
+]
+click_path = "Browser application → Batch (CSV) (`#batch`) → Samples (CSV file): choose a file, or Load example file → Counting factor: None: use the variant column of the file → Calculate → Download results.csv."
+expected = """
+One CSV row per sample with every field of `epg --json`:
+
+{{out:E18}}
+
+The row without a species uses the nominal method, so its corrected columns are empty; the row with two readings carries the index of dispersion.
+"""
+note = "The example file is synthetic (`docs/protocol/data/README.md`). If the file has a `variant` column, do not add method options on the command line (Troubleshooting, T04)."
+software_link = { label = "Open the Batch form", url = "https://maciejkochanowski.github.io/mcmaster-epg/#batch" }
+
+# ================================================================ section D
+
+[[section]]
+id = "D"
+title = "Detection limits and replicate planning"
+intro = """
+Limits of detection state what a negative result can exclude; replicate planning states how much work a given precision requires.
+"""
+
+[[section.step]]
+id = "D1"
+title = "Determine LOD50 and LOD95"
+purpose = "State the smallest EPG that the procedure detects in half and in 95% of single examinations."
+action = "Run `lod` with the counting variant and the profile; `--probability` selects the level (0.5 unless given). Compare the counting variants for the same egg type and faeces."
+commands = [
+  { id = "E06", show = "mcmaster-epg lod --variant one_grid --probability 0.95" },
+  { id = "E07", show = "mcmaster-epg lod --variant whole_chamber --species toxocara_canis" },
+  { id = "E08h", show = "mcmaster-epg lod --variant one_grid --species ascaris_suum --matrix pig --probability 0.5\nmcmaster-epg lod --variant one_grid --species ascaris_suum --matrix pig --probability 0.95" },
+  { id = "E08i", show = "mcmaster-epg lod --variant two_grids --species ascaris_suum --matrix pig --probability 0.5\nmcmaster-epg lod --variant two_grids --species ascaris_suum --matrix pig --probability 0.95" },
+  { id = "E08j", show = "mcmaster-epg lod --variant whole_chamber --species ascaris_suum --matrix pig --probability 0.5\nmcmaster-epg lod --variant whole_chamber --species ascaris_suum --matrix pig --probability 0.95" },
+  { id = "E08k", show = "mcmaster-epg lod --variant flotation_slide --species ascaris_suum --matrix pig --probability 0.5\nmcmaster-epg lod --variant flotation_slide --species ascaris_suum --matrix pig --probability 0.95" },
+]
+click_path = "Browser application → Detection limit (`#lod`) → Counting factor → Egg loss and dispersion → Probability of detection → Draw the detection curve → Calculate."
+expected = """
+Without a profile, the Poisson limit of the nominal method:
+
+{{out:E06}}
+
+With a built-in profile, the limit from the detection curve fitted to the spiked samples, with its interval and the published LOD:
+
+{{out:E07}}
+
+The four counting variants for *Ascaris suum* in pig faeces, at probabilities 0.5 and 0.95:
+
+{{out:E08h}}
+
+{{out:E08i}}
+
+{{out:E08j}}
+
+{{out:E08k}}
+
+The limits fall as the volume read grows, from one grid to the whole chamber. The LOD95 of one grid lies above the highest spiking level and is marked "(extrapolated)".
+"""
+note = "The Poisson limit assumes no egg loss and is lower than the observed one. Built-in profiles take the limits from the detection curve fitted to the share of positive spiked samples; calibrated profiles from the count model fitted to the raw counts; entered parameters from the count model with the entered recovery and k. Limits above {{par:max_level}} are extrapolations."
+figures = [6]
+software_link = { label = "Open the Detection limit form", url = "https://maciejkochanowski.github.io/mcmaster-epg/#lod" }
+
+[[section.step]]
+id = "D2"
+title = "Plan replicates for a target precision"
+purpose = "Determine how many independent preparations give the coefficient of variation (CV) you need at the expected EPG."
+action = "Give the expected EPG, the counting variant, the target CV and the profile."
+commands = [
+  { id = "E09", show = "mcmaster-epg plan 150 --variant whole_chamber --cv 0.2 --species toxocara_canis" },
+]
+click_path = "Browser application → Replicates (`#plan`) → Expected EPG → Counting factor → Target coefficient of variation → Egg loss and dispersion → Calculate."
+expected = """
+The number of replicate counts, with the recovery and k of the count model used:
+
+{{out:E09}}
+
+The number follows from CV = sqrt((1/mean + 1/k) / n), with the mean count recovery × EPG / factor.
+"""
+note = "The replicates are separate preparations (step A6). Without a profile the plan assumes Poisson counts and no egg loss, and then gives fewer replicates than needed when eggs are lost or preparations differ."
+software_link = { label = "Open the Replicates form", url = "https://maciejkochanowski.github.io/mcmaster-epg/#plan" }
+
+# ================================================================ section E
+
+[[section]]
+id = "E"
+title = "Sequential reading protocol"
+intro = """
+Some laboratories read a sample in stages and stop at the first stage with eggs. The record of such a reading is a stage and a count. mcmaster-epg analyses the record with the functions of `mcmaster_epg.protocol` and with the *Sequential reading* form of the browser application; there is no command-line subcommand.
+"""
+
+[[section.step]]
+id = "E1"
+title = "Read in stages and record the stage"
+purpose = "Use the larger volumes only for samples that are negative on the grids, and keep the record that the analysis needs."
+action = "Read the two grids. If they hold eggs, record stage 1 and the count. If not, read the whole chamber of the same filling; if it holds eggs, record stage 2 and the count. If not, read a flotation slide prepared from the suspension (step A4); record stage 3 and the count, or *negative* if it holds no eggs."
+click_path = "Browser application → Sequential reading (`#sequential`)."
+expected = "One record per sample: stage 1, 2 or 3 with its count, or negative."
+note = "The stored value count × factor does not replace the record; keep the stage and the count (step A5). The stages need not be the Raynaud variants: other variant names or method profiles can be passed to `SequentialProtocol`."
+figures = [3]
+software_link = { label = "Open the Sequential reading form", url = "https://maciejkochanowski.github.io/mcmaster-epg/#sequential" }
+
+[[section.step]]
+id = "E2"
+title = "Estimate EPG and its exact interval from the record"
+purpose = "Estimate the EPG from the record without the bias of the stopping rule."
+action = "Build the protocol from the profiles of your egg type and faeces, `SequentialProtocol(species=..., matrix=...)`, and call `sequential_epg(stage, count, protocol)`; stage 0 or `\"negative\"` stands for no eggs. The estimate uses the zeros of the earlier stages."
+commands = [
+  { id = "E19", show = "python docs/protocol/tools/sequential_example.py" },
+]
+click_path = "Browser application → Sequential reading (`#sequential`) → What to compute: EPG from a record → Parasite: Ascaris suum, Faeces: pig → Stage at which the reading stopped → Eggs counted at that stage → Confidence level → Calculate."
+expected = """
+For the built-in profiles of *Ascaris suum* in pig faeces the session prints p and the three factors, then four records with the estimate, the interval and the stored value count × factor, followed by the quantities used in steps E3 and E4:
+
+{{out:E19}}
+
+The estimate differs from the stored value because it uses the zeros of the earlier stages and corrects for egg loss through the profiles. The lower limit of a stage-2 record rises with its count.
+"""
+warning = "The coverage of the interval holds over all records of the protocol together, not for each stage: a record of a stage that is rare at the true EPG can be missed more often than conf. The estimate is biased upwards at low EPG; near the limit of detection read the interval, not the estimate alone."
+software_link = { label = "Open the Sequential reading form", url = "https://maciejkochanowski.github.io/mcmaster-epg/#sequential" }
+
+[[section.step]]
+id = "E3"
+title = "Describe the detection of the whole protocol"
+purpose = "Know how often the protocol finds eggs, and at which stage."
+action = "`protocol_lod(protocol)` gives LOD50 and LOD95 of the whole protocol; `protocol_detection(epg, protocol)` the probability that any stage finds eggs; `stage_detection(epg, protocol)` that of each stage read alone; `stage_probabilities(epg, protocol)` the share of samples that stop at each stage."
+click_path = "Browser application → Sequential reading → What to compute: Detection limits of the protocol, or Detection at a given EPG → True EPG values → Calculate."
+expected = "In the output of step E2, `protocol_lod` gives the LOD50 and LOD95 of the protocol, and the pair printed after `protocol_detection` compares the whole protocol with the two grids read alone at 25 EPG: the protocol detects eggs in a much larger share of samples. The stage probabilities at the same EPG sum to one with the negative share. Figure 8 shows these shares over the range of EPG."
+note = "The limits of detection of the protocol use the count model, not a detection curve fitted to the protocol; the grids are part of the chamber and do not enter them."
+figures = [8]
+
+[[section.step]]
+id = "E4"
+title = "Assess stored values: bias and record checks"
+purpose = "Evaluate legacy data stored as count × factor and screen them for recording errors."
+action = "`recorded_epg_bias(epg_values, protocol)` gives the relative bias of the stored value; `reconstruct_record(value, protocol)` the most likely stage and count behind it, with its weight; `check_record(value, protocol)` flags values that are no multiple of any factor (`not_a_multiple`), that disagree with the stage, or that are implausible (`implausible`), for example many eggs in the chamber while the grids were empty, to which the model gives the probability (1 − p)^count^."
+click_path = "Browser application → Sequential reading → What to compute: Check a stored value (count × factor) → Stored value → Stage at which the reading stopped (or unknown) → Calculate."
+expected = "In the output of step E2 the relative bias of the stored value is positive and shrinks as the EPG rises. `reconstruct_record(150, pig)` returns the most likely stage and count with a weight close to one; `check_record(1160, pig)` returns `not_a_multiple`; and `check_record(180, pig)`, twelve eggs in the chamber with empty grids, returns `implausible` together with the probability that all twelve eggs lay outside the grids."
+note = "A flag means a recording error or a different method. It is a screening threshold, not a test with a controlled error rate."
+
+[[section.step]]
+id = "E5"
+title = "State p and test its influence"
+purpose = "Make the assumption about the share p explicit and see how much a conclusion depends on it."
+action = "By default p is derived from the profiles as factor ratio × recovery ratio: {{par:p_derived}}. If the grids hold a different share of the chamber's eggs in your laboratory, give it explicitly, for example `SequentialProtocol(species=\"ascaris_suum\", matrix=\"pig\", p=0.3)`, and repeat the analysis at both ends of a plausible range of p."
+click_path = "Browser application → Sequential reading → Advanced options → Share of the chamber's eggs on the grids (leave empty to derive it from the profiles)."
+expected = "The same record analysed at two or more values of p. A conclusion that changes between them depends on p and should be reported with that caveat."
+note = "The package does not estimate p from data. Recommended values and ranges of p for each built-in combination, estimated from the 2013 data and the literature, are given in the package README (Validation) and in `validation/PROTOCOL_P_REPORT.md`. A p that differs from the true share lowers the coverage of the interval."
+
+# ================================================================ section F
+
+[[section]]
+id = "F"
+title = "Herds"
+intro = """
+Steps F1 to F5 estimate herd-level quantities from one count per animal and plan the number of animals to examine.
+"""
+
+[[section.step]]
+id = "F1"
+title = "Prepare one count per animal"
+purpose = "Provide data that meet the assumptions of the herd analysis."
+action = "Examine each animal once, independently of the others, with one procedure and one method profile. Keep the negative animals: every herd quantity is computed from all animals examined. Enter the counts on the command line, or give a text file or a CSV column `counts` with `--file`."
+click_path = "Browser application → Herd (`#herd`) → Eggs counted, one value per animal (or the field *Or a file of counts*)."
+expected = "A list of non-negative integers, one per animal, zeros included."
+note = "The example file `docs/protocol/data/animals_example.csv` holds the counts of the herd example below; it is synthetic."
+software_link = { label = "Open the Herd form", url = "https://maciejkochanowski.github.io/mcmaster-epg/#herd" }
+
+[[section.step]]
+id = "F2"
+title = "Run the herd analysis"
+purpose = "Estimate the apparent prevalence, the mean EPG and the share of animals at or above treatment thresholds."
+action = "Give the counts, the method and one or more thresholds with `--threshold`. The gamma-model intervals of small herds are calibrated by a parametric bootstrap ({{par:herd_boot}}); `--seed` and `--n-boot` control it, and `--json` prints the full record."
+commands = [
+  { id = "E15", show = "mcmaster-epg herd 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 2 4 5 6 7 8 11 18 22 --variant whole_chamber --species ascaris_suum --matrix pig --threshold 50 150" },
+  { id = "E15b", show = "mcmaster-epg herd --file docs/protocol/data/animals_example.csv --variant whole_chamber --species ascaris_suum --matrix pig --threshold 50 150" },
+]
+click_path = "Browser application → Herd (`#herd`) → Fill in example, or enter the counts → Counting factor → Egg loss and dispersion → EPG thresholds → Calculate (up to about a minute)."
+expected = """
+Four blocks: positives and apparent prevalence; mean EPG; limits without assumptions; the gamma aggregation model.
+
+{{out:E15}}
+
+The form with `--file` reads the same counts from the example file and prints identical output (example E15b).
+"""
+note = "The bootstrap lengthens the run; for a given seed the result is reproducible."
+software_link = { label = "Open the Herd form", url = "https://maciejkochanowski.github.io/mcmaster-epg/#herd" }
+
+[[section.step]]
+id = "F3"
+title = "Read the herd output"
+purpose = "Interpret each block of the output together with its assumptions."
+action = """
+Read the four blocks of the output of step F2 in order.
+
+**Positives.** The number and share of positive animals, with an exact binomial interval.
+
+**Mean EPG.** Corrected for egg loss (mean count × factor / recovery), with a negative binomial profile-likelihood interval, the corrected factor and the aggregation k between animals.
+
+**Limits without assumptions** about the distribution of EPG among animals: a lower limit for infection and, for each threshold, the range of the share of animals at or above it, with the detection at the threshold. These limits hold for every distribution and are therefore wide.
+
+**Gamma aggregation model.** Estimates and intervals of the same quantities, narrower but valid only as far as the model holds.
+"""
+click_path = "Browser application → Herd → Show tables → Calculate; the result card draws the ranges and the model intervals (Fig. 7)."
+expected = "The limits without assumptions are wide because one McMaster count cannot place an animal near the threshold on one side of it. The gamma-model intervals lie inside them when the model fits. Without assumptions infection has no upper limit, and under the model its interval often extends to all animals (step F4)."
+note = "Report both: the limits without assumptions state what the counts alone establish; the model adds precision only as far as it holds."
+figures = [7]
+
+[[section.step]]
+id = "F4"
+title = "Check the model and the warnings"
+purpose = "Recognise when a result rests on an assumption that the data do not support."
+action = "Read every warning line. A *WARNING* from the goodness-of-fit test means that the counts do not fit the gamma model: rely on the limits without assumptions. A line beginning *Nominal method* means that no profile was given: the limits for thresholds are too narrow and the mean EPG too low. An upper limit of 100% for prevalence is expected: negative results never exclude that all animals are infected."
+commands = [
+  { id = "E21", show = "mcmaster-epg herd 0 0 1 5 12 --variant whole_chamber" },
+]
+expected = """
+Without a profile the output ends with the nominal-method warning:
+
+{{out:E21}}
+"""
+note = "The model check detects strongly bimodal herds but not every departure from the gamma distribution; compare the model with the limits without assumptions."
+
+[[section.step]]
+id = "F5"
+title = "Determine the survey size"
+purpose = "Determine how many animals to examine so that at least one positive is found when a given share of the herd is at or above a given EPG."
+action = "Give the share of animals to detect (`--prevalence`), the EPG threshold and the profile."
+commands = [
+  { id = "E17", show = "mcmaster-epg survey --variant whole_chamber --species toxocara_canis --prevalence 0.1 --threshold 50" },
+  { id = "E14", show = "mcmaster-epg survey --profile lab.json --prevalence 0.1 --threshold 200" },
+]
+click_path = "Browser application → Survey size (`#survey`) → Counting factor → Egg loss and dispersion → Prevalence to detect → EPG threshold → Calculate."
+expected = """
+The number of animals and the lowest detection at the threshold within the parameter ranges, for a built-in profile:
+
+{{out:E17}}
+
+and for the calibrated profile of step B3:
+
+{{out:E14}}
+"""
+note = "No distribution of EPG among the animals is assumed. The number is n = ln(1 − conf) / ln(1 − fraction × s~1~(t)), with s~1~(t) the probability that an animal at the threshold gives a positive count, taken at the least favourable end of the 95% parameter range."
+software_link = { label = "Open the Survey size form", url = "https://maciejkochanowski.github.io/mcmaster-epg/#survey" }
+
+# ================================================================ section G
+
+[[section]]
+id = "G"
+title = "Reporting and citing"
+intro = """
+Report results so that they can be recomputed, reused and cited.
+"""
+
+[[section.step]]
+id = "G1"
+title = "Export the results"
+purpose = "Keep complete, machine-readable results and pass them to other tools."
+action = "Add `--json` to `epg` and `herd`; `batch` prints CSV; `calibrate --report` writes a Markdown report. In the browser use Download TXT, Download JSON, Download results.csv, Download profile (JSON), Download report (Markdown) and Printable report (print or save as PDF from the browser). For faecal egg count reduction tests and hierarchical models pass `total_count` and `cf_total`, the raw count and correction factor of the WAAVP 2023 guideline {{ref:waavp2023}}, to `eggCounts` (`rawCounts = TRUE`, `preCF`), `bayescount` or fecrt.com; `eggCounts` needs an integer factor."
+commands = [
+  { id = "E04", show = "mcmaster-epg epg 6 --variant whole_chamber --species toxocara_canis --json" },
+]
+click_path = "Browser application → any result card → Copy, Download TXT, Download JSON or Printable report."
+expected = """
+The complete record of step C2 as JSON:
+
+{{out:E04}}
+
+`total_count` × `cf_total` equals `epg_nominal`.
+"""
+note = "The printable report holds the inputs, the equivalent command, the result, the program output, the versions of mcmaster-epg, Pyodide and Python, the date and time and the citation. Nothing of it is stored by the page."
+
+[[section.step]]
+id = "G2"
+title = "Record what is needed to reproduce the result"
+purpose = "Allow the result to be recomputed exactly."
+action = "Record the package version (`python -c \"import mcmaster_epg; print(mcmaster_epg.__version__)\"`), the profile (the built-in combination, or the profile file itself), the exact command line or form inputs, the confidence level and, for `herd`, the seed and the number of bootstrap herds (`--seed`, `--n-boot`)."
+click_path = "Browser application → any result card → Printable report (inputs, equivalent command and versions)."
+expected = "A record from which another analyst obtains identical output."
+note = "The examples of this protocol were run with the versions stated at its beginning; their outputs are stored with their commands in `docs/protocol/outputs/`."
+
+[[section.step]]
+id = "G3"
+title = "Cite the software, the method and the protocol"
+purpose = "Give credit and make the analysis traceable."
+action = """
+Cite the software {{ref:software}}, the method paper {{ref:kochanowski2013}} and this protocol.
+
+**Software.** Kochanowski M, Dąbrowska J. mcmaster-epg, version 1.1.0. Zenodo; 2026. [https://doi.org/10.5281/zenodo.24662026](https://doi.org/10.5281/zenodo.24662026) (concept DOI; resolves to the latest version).
+
+**Method.** Kochanowski M, Dąbrowska J, Karamon J, Cencek T, Osiński Z. Analysis of the accuracy and precision of the McMaster method in detection of the eggs of *Toxocara* and *Trichuris* species (Nematoda) in dog faeces. Folia Parasitologica 2013; 60(3): 264–272. [https://doi.org/10.14411/fp.2013.030](https://doi.org/10.14411/fp.2013.030)
+
+**Protocol.** Kochanowski M, Dąbrowska J. Eggs per gram by the McMaster method with exact confidence limits, correction for egg loss and herd-level estimation: a laboratory and computational protocol, version 1.0. protocols.io; 2026. DOI [to be assigned on publication].
+"""
+click_path = "Browser application → footer → How to cite."
+expected = "A methods section that names the software version, the method profile and this protocol."
+note = "The concept DOI of the software resolves to the latest version; state the version actually used (step G2)."
+
+# ---------------------------------------------------------------- expected results
+
+[expected_results]
+title = "Anticipated results"
+text = """
+A correct run with the versions stated at the beginning reproduces the captured outputs of this protocol (`docs/protocol/outputs/`), which were produced by the package itself. Read them as follows.
+
+**Single samples.** The exact interval of a single count is wide and asymmetric (E01): at small counts it spans a severalfold range that the point estimate hides. With a built-in profile (E02) the corrected EPG exceeds the nominal one by the ratio of the empirical to the nominal factor, and its interval is wider still, because it includes egg loss and the variation between preparations. LOD95 lies well above LOD50, reflecting the shallow detection curve of the spiked samples. Replicate readings that disagree as strongly as in E03 are flagged by the index of dispersion.
+
+**Profiles.** The built-in profiles (E10a to E10p) differ by counting variant and egg type: recovery is lowest for the flotation slide and, among the chamber variants, for *Toxocara canis*, and dispersion ranges from strong overdispersion to Poisson counts. The calibration example (E12, E12b) recovers the simulated recovery within its interval, detects overdispersion, and shows a slope of log mean count on log level close to 1; its count-model limits of detection are the ones used later (E13).
+
+**Sequential protocol.** For the built-in *Ascaris suum* pig profiles (E19) the whole protocol detects eggs in a much larger share of samples than the two grids alone; stored values overstate low EPG on average; and a stored value that cannot arise from the protocol, or would be very unlikely, is flagged.
+
+**Herds.** In the herd example (E15) the limits without assumptions for the share of animals at or above each threshold are wide, the gamma model gives narrower intervals inside them, and under the model the interval for infection extends to all animals. Without a profile (E21) the output warns that the nominal method was used.
+
+The pattern of the built-in profiles is consistent with the observations of the reference study, in which {{paper:paper_obs}} {{ref:kochanowski2013}}.
+"""
+columns = ["Step", "Artefact", "A correct result", "Examples"]
+
+[[expected_results.rows]]
+step = "A1 to A6"
+artefact = "Record sheet"
+criterion = "One row per reading: sample, variant or stage, raw count, replicate; no product count × factor alone."
+examples = ""
+
+[[expected_results.rows]]
+step = "B1"
+artefact = "Printed built-in profile"
+criterion = "Factor, recovery with its 95% range, k with its 95% range, LOD50 and LOD95 with intervals."
+examples = "E10o"
+
+[[expected_results.rows]]
+step = "B2"
+artefact = "Entered profile `paper.json`"
+criterion = "The parameters as entered; corrected factor marked \"entered recovery\"."
+examples = "E11"
+
+[[expected_results.rows]]
+step = "B3"
+artefact = "`lab.json`, `lab.md`"
+criterion = "Estimates with profile-likelihood intervals; linearity, overdispersion and detection-curve checks; observed and predicted values agree at every level."
+examples = "E12, E12b"
+
+[[expected_results.rows]]
+step = "B4"
+artefact = "Result with `--profile`"
+criterion = "Corrected factor marked \"calibrated recovery\"; interval includes the calibrated k."
+examples = "E13"
+
+[[expected_results.rows]]
+step = "C1"
+artefact = "Nominal EPG"
+criterion = "Point estimate with an exact, asymmetric 95% interval; the volume form and the Python library give the same values."
+examples = "E01, E05, E20"
+
+[[expected_results.rows]]
+step = "C2"
+artefact = "Corrected EPG"
+criterion = "Corrected EPG above the nominal one, with a wider interval that includes k; LOD50 and LOD95 with intervals and the published LOD."
+examples = "E02, E04"
+
+[[expected_results.rows]]
+step = "C3"
+artefact = "Pooled replicate result"
+criterion = "Pooled EPG; index of dispersion with its p-value and, when p is small, the statement that the interval is too narrow."
+examples = "E03"
+
+[[expected_results.rows]]
+step = "C5"
+artefact = "`results.csv`"
+criterion = "One row per sample with all fields of `epg --json`."
+examples = "E18"
+
+[[expected_results.rows]]
+step = "D1"
+artefact = "LOD50 and LOD95"
+criterion = "Poisson limit below the fitted one; limits falling from one grid to the whole chamber; extrapolated values marked."
+examples = "E06, E07, E08h to E08k"
+
+[[expected_results.rows]]
+step = "D2"
+artefact = "Number of replicates"
+criterion = "An integer number of independent preparations for the target CV."
+examples = "E09"
+
+[[expected_results.rows]]
+step = "E2 to E4"
+artefact = "Analysis of sequential records"
+criterion = "Estimate, interval and stored value per record; protocol LOD50 and LOD95; detection of protocol and grids; flags for impossible or implausible stored values."
+examples = "E19"
+
+[[expected_results.rows]]
+step = "F2 to F4"
+artefact = "Herd result"
+criterion = "Positives with an exact interval; corrected mean EPG; ranges without assumptions; gamma-model estimates; warnings where they apply."
+examples = "E15, E21"
+
+[[expected_results.rows]]
+step = "F5"
+artefact = "Survey size"
+criterion = "An integer number of animals and the detection at the threshold."
+examples = "E17, E14"
+
+[[expected_results.rows]]
+step = "G1, G2"
+artefact = "Exported files and reproducibility record"
+criterion = "JSON record, CSV, report and versions sufficient to recompute the result."
+examples = "E04"
+
+# ---------------------------------------------------------------- troubleshooting
+
+[[troubleshooting]]
+symptom = "`error: give --variant, --multiplier, --counted-ml or --profile`"
+cause = "No counting factor was given."
+fix = "Give the counting variant, a multiplier or the volume read, or a profile file that contains its own factor."
+example_id = "T01"
+
+[[troubleshooting]]
+symptom = "`error: give only one of --profile, --species or --recovery/--k`"
+cause = "Two sources of egg loss and dispersion were given."
+fix = "Choose one: a profile file, a built-in combination, or entered parameters."
+example_id = "T02"
+
+[[troubleshooting]]
+symptom = "`error: ... was not validated; validated: ascaris_suum in dog or pig, the others in dog`"
+cause = "The combination of egg type and faeces is not part of the reference study, for example *T. canis* in pig faeces."
+fix = "Use a validated combination, enter published parameters (step B2) or calibrate the procedure (step B3)."
+example_id = "T03"
+
+[[troubleshooting]]
+symptom = "`batch` stops with `error: give --variant, ...` although the file has a `variant` column"
+cause = "Method options given on the command line apply to all rows and then need a factor on the command line too; they are not combined with the columns of the file."
+fix = "Give the method either in the file (columns `variant`, `species`, `matrix`) or on the command line for all rows (a factor with an optional profile), not both. If both are complete, `batch` stops with a message naming the line."
+example_id = "T04"
+
+[[troubleshooting]]
+symptom = "`Index of dispersion ... readings vary more than counting error; the interval is too narrow`"
+cause = "Replicate readings differ more than Poisson counting error explains: between-preparation variation, or preparations made differently."
+fix = "Analyse with a profile that includes k (step C2); check the preparation of the replicates (step A6)."
+example_id = "E03"
+
+[[troubleshooting]]
+symptom = "A *WARNING* line in the herd output"
+cause = "The goodness-of-fit test rejects the gamma aggregation model, for example in a bimodal herd."
+fix = "Rely on the limits without assumptions; report the model results, if at all, with this caveat."
+
+[[troubleshooting]]
+symptom = "`Nominal method (no egg loss, Poisson): give --species, --profile or --recovery ...`"
+cause = "The herd was analysed without a method profile."
+fix = "Give a built-in combination, a profile file or entered parameters; otherwise the limits for thresholds are too narrow and the mean EPG too low."
+example_id = "E21"
+
+[[troubleshooting]]
+symptom = "`(extrapolated)` after a limit of detection, or `lod95_extrapolated: true`"
+cause = "The limit lies above the highest spiking level of the profile ({{par:max_level}} for the built-in profiles)."
+fix = "Treat the value as an extrapolation; for a supported value calibrate with higher spiking levels (step B3)."
+
+[[troubleshooting]]
+symptom = "Very wide intervals"
+cause = "Small counts; low recovery (flotation slide, *T. canis*); small k; uncertain profile parameters; for herds, the limits without assumptions are wide by construction."
+fix = "Read a larger volume (whole chamber), prepare replicates (step D2), calibrate with more samples near the limit of detection (step B3), and for herds compare with the gamma model where it fits."
+
+[[troubleshooting]]
+symptom = "The upper limit of prevalence of infection is 100%"
+cause = "An animal with a very low EPG is almost always negative, so negative counts never exclude infection of all animals."
+fix = "Expected behaviour. Report the lower limit and the shares of animals at or above meaningful thresholds."
+
+[[troubleshooting]]
+symptom = "The 95% interval of k from the example calibration does not contain the value used to simulate the file"
+cause = "A 95% interval misses its true value in about one study in twenty; this draw is such a case."
+fix = "None needed. The other intervals of the example contain their true values."
+
+[[troubleshooting]]
+symptom = "The browser application takes long to start, or `herd` and `calibrate` run for a long time"
+cause = "The first visit downloads the Python runtime; the herd bootstrap and the calibration are computationally heavy ({{par:pyodide_time}})."
+fix = "Wait, or use Stop and rerun; later visits use the browser cache. For long series use the command line."
+
+[[troubleshooting]]
+symptom = "A form field rejects a number such as 0,95"
+cause = "Form fields need a decimal point."
+fix = "Type 0.95. In CSV files of spiked samples a decimal comma is accepted, and comma, semicolon or tab may separate the columns."
+
+[[troubleshooting]]
+symptom = "The browser application does not start without an internet connection"
+cause = "The page downloads the Python runtime from cdn.jsdelivr.net."
+fix = "Use the command line or the Python library offline; for a local copy of the runtime on a local host see `web/README.md`."
+
+# ---------------------------------------------------------------- references
+
+[[reference]]
+key = "kochanowski2013"
+text = "Kochanowski M, Dąbrowska J, Karamon J, Cencek T, Osiński Z (2013). Analysis of the accuracy and precision of the McMaster method in detection of the eggs of *Toxocara* and *Trichuris* species (Nematoda) in dog faeces. Folia Parasitologica 60(3): 264–272."
+doi = "10.14411/fp.2013.030"
+why = "Laboratory procedure, spiking design and the data behind the built-in profiles."
+
+[[reference]]
+key = "software"
+text = "Kochanowski M, Dąbrowska J (2026). mcmaster-epg, version 1.1.0. Zenodo (concept DOI; resolves to the latest version)."
+doi = "10.5281/zenodo.24662026"
+why = "The software of this protocol."
+
+[[reference]]
+key = "raynaud1970"
+text = "Raynaud JP (1970), as used in Kochanowski et al. (2013); the full reference is in the reference list of that paper (Ann. Parasitol. (Paris) 45: 321–342). Not available in the package."
+why = "Origin of the modification and of the nominal factors."
+
+[[reference]]
+key = "torgerson2012"
+text = "Torgerson et al. (2012)."
+doi = "10.1016/j.vetpar.2012.03.043"
+why = "Index-of-dispersion test for replicate readings."
+
+[[reference]]
+key = "wilrich2009"
+text = "Wilrich C, Wilrich PT (2009). J AOAC Int 92: 1763–1772."
+why = "Complementary log-log detection model; slope 1 of the detection curve."
+
+[[reference]]
+key = "waavp2023"
+text = "WAAVP 2023 guideline, as named in the package; no further bibliographic details are given there."
+why = "Raw count and correction factor passed to reduction tests."
+
+[[reference]]
+key = "amadesi2020"
+text = "Amadesi et al. (2020)."
+doi = "10.1186/s13071-020-04107-0"
+why = "Literature data on the share p of eggs on the grids."
+
+[[reference]]
+key = "bosco2018"
+text = "Bosco et al. (2018)."
+doi = "10.1186/s12917-017-1326-7"
+why = "Literature data on the share p of eggs on the grids."
+
+[[reference]]
+key = "grandi2025"
+text = "Grandi et al. (2025)."
+doi = "10.1016/j.vetpar.2025.110533"
+why = "Literature study examined for p (grids only)."
+
+# ---------------------------------------------------------------- figures
+
+[[figure]]
+number = 1
+slug = "workflow"
+title = "Workflow from sample to report"
+caption = "Bench steps (Section A) produce a record of the counting variant or stage and the raw count. Software steps choose a method profile (built in, entered or calibrated; Section B) and a task (Sections C to F). Report steps export and cite the result (Section G). Labels refer to the steps of this protocol."
+alt = "Flow diagram in three lanes, bench, software and report, connecting the steps of this protocol from sample preparation to citation."
+
+[[figure]]
+number = 2
+slug = "chamber"
+title = "McMaster chamber and counting variants"
+caption = "Schematic, not to scale, redrawn from the description in Kochanowski et al. {{ref:kochanowski2013}} and the package. (A) The FiBL McMaster chamber has two halves; each half ({{par:half_mm}}) carries one engraved grid ({{par:grid_mm}}) and the field of that half outside the grid; the whole chamber holds {{par:chamber_ml}}. One grid is the grid of one half (nominal factor {{par:factor_one_grid}}), two grids are the grids of both halves ({{par:factor_two_grids}}), and the whole chamber is every field of both halves, inside and outside the grids ({{par:factor_whole_chamber}}). p is the share of the chamber's eggs that lie on the two grids. (B) Flotation slide: a {{par:tube_ml}} tube filled to a convex meniscus, with a cover slip on top (nominal factor {{par:factor_flotation_slide}})."
+alt = "Schematic of a McMaster chamber with two halves, each with an engraved grid, showing the areas read as one grid, two grids and whole chamber, and a separate flotation tube with a cover slip."
+
+[[figure]]
+number = 3
+slug = "sequential-flow"
+title = "Sequential reading protocol"
+caption = "The two grids are read first (stage 1); if they hold no eggs, the whole chamber of the same filling (stage 2); if it holds none, a flotation slide (stage 3). The EPG and its exact interval are computed from the record (stage, count) and use the zeros of the earlier stages. The example boxes show records of example E19, analysed with the built-in profiles of *Ascaris suum* in pig faeces."
+alt = "Flow chart of the three reading stages, two grids, whole chamber and flotation slide, with example records and their EPG intervals."
+
+[[figure]]
+number = 4
+slug = "decision-tree"
+title = "Choosing a task"
+caption = "From the question to the command, the form of the browser application and the steps of this protocol (see the decision guide)."
+alt = "Decision tree leading from typical questions to the commands epg, batch, lod, plan, profile, calibrate, sequential, herd and survey."
+
+[[figure]]
+number = 5
+slug = "interval-plot"
+title = "Result for one sample"
+caption = "A whole-chamber count of 6 *Toxocara canis* eggs in dog faeces (example E04): the nominal EPG with its exact Poisson interval and the corrected EPG with its negative binomial interval, which includes egg loss and the variation between preparations, on a logarithmic axis; LOD50 and LOD95 of the profile are marked."
+alt = "Interval plot on a logarithmic EPG axis comparing the nominal and the corrected EPG of one sample, with markers for LOD50 and LOD95."
+
+[[figure]]
+number = 6
+slug = "detection-curve"
+title = "Probability of detection"
+caption = "Probability that a single whole-chamber examination finds at least one egg of *Ascaris suum* in pig faeces, against the true EPG on a logarithmic axis, from the built-in profile (examples E08a to E08g). Markers show LOD50 and LOD95 of the four counting variants (examples E08h to E08k)."
+alt = "Rising detection curve against EPG on a logarithmic axis, with LOD50 and LOD95 markers for one grid, two grids, whole chamber and flotation slide."
+
+[[figure]]
+number = 7
+slug = "herd"
+title = "Herd result"
+caption = "A synthetic herd of thirty animals, one whole-chamber count each, analysed with the built-in profile of *Ascaris suum* in pig faeces (example E16): apparent prevalence and mean EPG with their intervals, and the share of animals at or above 50 and 150 EPG, as limits without assumptions (ranges) and under the gamma aggregation model (estimates with intervals)."
+alt = "Chart of herd results: apparent prevalence, mean EPG, and for two EPG thresholds the wide ranges without assumptions beside the narrower gamma-model intervals."
+
+[[figure]]
+number = 8
+slug = "sequential-detection"
+title = "Detection by the sequential protocol"
+caption = "Share of samples that stop at stage 1 (two grids), stage 2 (whole chamber) or stage 3 (flotation slide), or remain negative, against the true EPG, for the built-in profiles of *Ascaris suum* in pig faeces (example E22). The line shows detection by the two grids read alone."
+alt = "Stacked shares of the three stages and of negative results against EPG, with a line for detection by the two grids alone."
+
+# ---------------------------------------------------------------- changelog of the protocol
+
+[[changelog]]
+version = "1.0"
+date = "2026-11-30"
+tool_version = "1.1.0"
+text = "First version, written for mcmaster-epg 1.1.0."
+
+# ---------------------------------------------------------------- registers
+# Entries added to the registers of tools/registers.py: { value, source } and
+# { text, locator }. Keys already defined there are not repeated here.
+
+[parameters]
+geometric_wc = { value = "10", source = "factors.py, comment on NOMINAL_COUNTED_ML (1.5 ml chamber: geometric factor 10); README, Whole-chamber factor" }
+slide_underestimate = { value = "about five- to nine-fold", source = "README, Flotation slide" }
+published_lod_one_grid = { value = "250 / 100 / 100 / 50", source = "data.LIMIT_OF_DETECTION['one_grid'] (Table 4 of Kochanowski et al. 2013)" }
+published_lod_two_grids = { value = "100 / 50 / 25 / 25", source = "data.LIMIT_OF_DETECTION['two_grids'] (Table 4 of Kochanowski et al. 2013)" }
+published_lod_whole_chamber = { value = "25 / 15 / 15 / 15", source = "data.LIMIT_OF_DETECTION['whole_chamber'] (Table 4 of Kochanowski et al. 2013)" }
+published_lod_flotation_slide = { value = "25 / 100 / 25 / 25", source = "data.LIMIT_OF_DETECTION['flotation_slide'] (Table 4 of Kochanowski et al. 2013)" }
+saline = { value = "0.9% NaCl", source = "Kochanowski et al. 2013, Materials and Methods (p. 265)" }
+egg_storage = { value = "4 °C", source = "Kochanowski et al. 2013, Materials and Methods (p. 265)" }
+k_tc = { value = "4.4", source = "README, Validation (dispersion found for Toxocara canis)" }
+val_tables = { value = "16 of 16", source = "README, Validation; validation/REPORT.md" }
+val_curve = { value = "16 of 16", source = "README, Validation; validation/REPORT.md" }
+val_poisson_cov = { value = "74%", source = "README, Validation; validation/REPORT.md, section 6" }
+val_calib_cov = { value = "94.4% to 98.0%", source = "README, Validation (eight levels of 20 samples); validation/CALIBRATION_REPORT.md" }
+val_herd_cov = { value = "99.7%", source = "README, Validation; validation/HERD_REPORT.md" }
+val_protocol_cov = { value = "0.954", source = "README, Sequential reading protocol, Validation of the intervals; validation/PROTOCOL_REPORT.md" }
+p_literature = { value = "0.3072 to 0.3240", source = "README, Validation (share p); validation/PROTOCOL_P_REPORT.md" }
+
+[paper]
+# no additions; the entries of tools/registers.py are used as they are
