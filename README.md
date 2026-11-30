@@ -308,11 +308,12 @@ rely on these probabilities changing monotonically with the EPG.
   so the mean grid count does not move with the chamber recovery; an explicit
   p stays fixed. The coverage is at least (1 + conf)/2 when the true
   parameters lie at a corner, and was at least conf in every case checked
-  inside the ranges (not proved). The price is width: at 95% the mean width
-  is 1.42 to 1.96 times that with known parameters for *A. suum* in pig
-  faeces, 1.51 to 2.05 for *Trichuris* and *A. suum* in dog faeces, and 2.12
-  to 3.07 for *T. canis* (2 to 800 EPG; the factor depends on the parameter
-  ranges of the profiles).
+  inside the ranges (not proved). The price is width: at 95% and 10 to 800
+  EPG the mean width is 1.47 to 1.96 times that with known parameters for
+  *A. suum* in pig faeces, 1.54 to 2.05 for *Trichuris* and *A. suum* in dog
+  faeces, and 2.36 to 3.07 for *T. canis* (`validation/PROTOCOL_REPORT.md`,
+  section 4); single records vary more, and the factor depends on the
+  parameter ranges of the profiles.
 - The construction concerns only the interval. The estimate, the stage
   probabilities, the protocol limits of detection and the bias of the stored
   value `count x factor` do not depend on it.
