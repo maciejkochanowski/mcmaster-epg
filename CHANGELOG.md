@@ -7,6 +7,8 @@
 - Model check of the aggregation model (`model_check`): goodness-of-fit test of the counts in classes 0, 1, 2-3, 4-7, ... (deviance with a bootstrap p-value) and whether each estimate lies within the limits without assumptions; the CLI prints a warning when the model does not describe the herd.
 - Faster negative binomial probabilities in the aggregation model (same values as scipy.stats.nbinom).
 - Herd validation: coverage with chi-square and with calibrated cutoffs, and the size and power of the model check.
+- Herd results, aggregation model: no longer stops with "expected a positive input" in herds with very few positive counts, where profiling the fraction above a threshold at 0 gave a zero mean (found on open pig data; regression test added).
+- External validation (`validation/literature/`): count model fitted to published spiked-sample summaries (Bosco 2018, Amadesi 2020, Grandi 2025), with a self-check of the summary-level fit, and herd analyses of open individual egg counts (pigs, lambs, horses).
 
 ## 1.0.1
 

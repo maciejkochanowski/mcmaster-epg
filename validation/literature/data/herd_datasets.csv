@@ -1,0 +1,4 @@
+dataset,citation,article_doi,data_doi,licence,host,method,factor_used,note
+D02,"Fischer HRM et al. 2024, Porcine Health Manag 10:33",10.1186/s40813-024-00384-8,10.6084/m9.figshare.27012388,CC BY 4.0,pigs (outdoor and free-range),"FLOTAC, 10 g, both chambers",1,first visit of each farm x age group
+D05,"Amarilho-Silveira F 2026, Mendeley Data",,10.17632/4gwhc5bhv7,CC BY 4.0,ewe lambs (Brazil),"modified McMaster (Gordon & Whitlock)",100,first post-weaning count (FEC1)
+D13,"Sallé G, Kornaś S, Basiaga M 2018, Parasit Vectors",10.1186/s13071-018-2858-9,10.6084/m9.figshare.6208652,CC BY 4.0,horses (Poland),"McMaster, 5 g / 70 ml, stated factor 50",25,values are multiples of 25: taken as mean of two chambers (count = EPG / 25)

@@ -8,8 +8,10 @@
 #   source $SCRATCH/venvs/mcmaster-epg/bin/activate
 #   pip install --no-cache-dir ".[test,validation]"
 # Then:  sbatch validation/helios.sbatch
-# VALIDATIONS chooses the scripts (default all three: validation, calibration,
-# herd), for example:
+# VALIDATIONS chooses the scripts (default: validation, calibration, herd; also
+# fitsummary = validation/literature/check_fit_summary.py, literature =
+# validation/literature/run_literature_validation.py, herddata =
+# validation/literature/run_herd_data_validation.py), for example:
 #   sbatch --export=ALL,VALIDATIONS="calibration herd" validation/helios.sbatch
 # SIM_SCALE (default 4 here) multiplies the numbers of simulated studies and
 # herds. Helios gives every job a whole node (192 cores) and bills it as such;
@@ -34,7 +36,10 @@ for v in $VALIDATIONS; do
         validation)  scripts+=(validation/run_validation.py) ;;
         calibration) scripts+=(validation/run_calibration_validation.py) ;;
         herd)        scripts+=(validation/run_herd_validation.py) ;;
-        *) echo "unknown validation '$v' (choose from: validation calibration herd)" >&2
+        fitsummary)  scripts+=(validation/literature/check_fit_summary.py) ;;
+        literature)  scripts+=(validation/literature/run_literature_validation.py) ;;
+        herddata)    scripts+=(validation/literature/run_herd_data_validation.py) ;;
+        *) echo "unknown validation '$v' (choose from: validation calibration herd fitsummary literature herddata)" >&2
            exit 2 ;;
     esac
 done

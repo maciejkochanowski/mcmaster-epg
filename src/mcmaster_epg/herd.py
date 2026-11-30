@@ -397,7 +397,8 @@ class _Aggregated:
             if not (_A_BOUNDS[0] <= v[0] <= _A_BOUNDS[1] and _Z_BOUNDS[0] <= v[1] <= _Z_BOUNDS[1]):
                 return 1e12
             a, prev, mu = unpack(v)
-            if not (math.isfinite(mu) and _MU_BOUNDS[0] <= math.log(mu) <= _MU_BOUNDS[1]):
+            # mu is 0 when the fixed fraction is 0 (gammainccinv gives inf)
+            if not (math.isfinite(mu) and mu > 0 and _MU_BOUNDS[0] <= math.log(mu) <= _MU_BOUNDS[1]):
                 return 1e12
             return -self.loglik(prev, a, mu)
 

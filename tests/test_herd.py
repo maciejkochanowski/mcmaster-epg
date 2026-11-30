@@ -353,3 +353,15 @@ def test_cli_calibration_flags(capsys):
     out = capsys.readouterr().out
     assert "calibrated by a parametric bootstrap, 20 herds" in out
 
+
+
+def test_aggregation_model_runs_with_a_single_positive_animal():
+    # 28 animals, one count of 1 (as in real pig herds): profiling the fraction
+    # above a threshold at 0 gives a zero mean, which must not crash the fit
+    from mcmaster_epg.profile import nominal_profile
+    y = [0] * 27 + [1]
+    out = aggregated_estimates(y, nominal_profile(1.0), (200, 500), n_boot=20, seed=1)
+    for row in out["above"]:
+        lo, hi = row["ci"]
+        assert 0.0 <= lo <= row["estimate"] <= hi <= 1.0
+    assert out["model_check"]["gof_p"] is not None
