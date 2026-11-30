@@ -1,18 +1,27 @@
 /* mcmaster-epg in the browser: forms, argv builder, engine client and output.
    Plain ES2020, no framework. All Python and user text is inserted with
-   textContent, never as HTML. */
+   textContent, never as HTML. Result cards and charts (results.js, charts.js) are
+   drawn from the program output only. */
 (function () {
   "use strict";
 
   const CONFIG = window.MCMASTER_CONFIG;
+  const R = window.MCMASTER_RESULTS;
   const VARIANTS = ["one_grid", "two_grids", "whole_chamber", "flotation_slide"];
+  // Factors as stated in the help of the command line (--variant).
+  const VARIANT_LABELS = {
+    one_grid: "one grid (factor 100)", two_grids: "two grids (factor 50)",
+    whole_chamber: "whole chamber (factor 15)", flotation_slide: "flotation slide (factor 7)"
+  };
   const SPECIES = ["toxocara_canis", "trichuris", "ascaris_suum"];
+  const SPECIES_LABELS = {
+    toxocara_canis: "Toxocara canis", trichuris: "Trichuris", ascaris_suum: "Ascaris suum"
+  };
   const NUM_RE = /^\s*[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?\s*$|^\s*[-+]?inf\s*$/;
   const INT_RE = /^\s*[-+]?\d+\s*$/;
   const SPLIT_RE = /[\s,;]+/;
   const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]", "::1"];
-  const LOADING_TEXT = "Loading the Python engine (first visit about 10 to 20 seconds, " +
-                       "later visits use the browser cache)...";
+  const LOADING_TEXT = "Loading the Python engine...";
   const TIME_NOTE = "Can take from several seconds to about a minute in the browser; " +
                     "you can stop it.";
   const BATCH_EXAMPLE = "sample_id,counts,variant,species,matrix\n" +
@@ -22,11 +31,33 @@
   const HERD_EXAMPLE = "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 2 4 5 6 7 8 11 18 22";
   const TOOLS = ["epg", "lod", "plan", "herd", "survey", "batch", "calibrate", "profile",
                  "sequential"];
+  const TOOL_NAMES = {
+    epg: "One sample", lod: "Detection limit", plan: "Replicates", herd: "Herd",
+    survey: "Survey size", batch: "Batch (CSV)", calibrate: "Calibrate",
+    profile: "Method profile", sequential: "Sequential reading"
+  };
+  const EMPTY_TEXT = {
+    epg: "Enter the eggs counted and choose Calculate, or fill in the example.",
+    herd: "Enter one count per animal and choose Calculate, or fill in the example.",
+    batch: "Choose a CSV file of samples and choose Calculate, or fill in the example.",
+    calibrate: "Choose a CSV file of spiked samples and choose Calculate, or fill in the example."
+  };
+  const CURVE_P = ["0.05", "0.1", "0.25", "0.5", "0.75", "0.9", "0.95"];
+  const WIDE = window.matchMedia ? window.matchMedia("(min-width: 64rem)") : { matches: true };
+  const STACKED = window.matchMedia ? window.matchMedia("(max-width: 68rem)") : { matches: false };
+  const REDUCED = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)")
+                                    : { matches: false };
 
   // ------------------------------------------------------------ form definitions
+  // `title` and `hint` are the words of the form; `name` is the option of the command line.
   const confidence = {
-    kind: "value", id: "confidence", name: "--confidence", type: "float", def: "0.95",
-    help: "confidence level of the intervals"
+    kind: "value", id: "confidence", name: "--confidence", type: "float", def: "0.95", adv: true,
+    title: "Confidence level",
+    hint: "Coverage of the confidence intervals, between 0 and 1; 0.95 gives 95% intervals."
+  };
+  const jsonFlag = {
+    kind: "flag", id: "json", name: "--json", adv: true, title: "Print the full result as JSON",
+    hint: "The program output becomes the complete JSON record of the result."
   };
 
   const FORMS = {
@@ -34,11 +65,12 @@
       command: "epg",
       fields: [
         { kind: "positional", id: "count", label: "count", type: "intlist", required: true,
-          help: "number of eggs counted; several values are replicate readings " +
-                "(separate them by spaces or commas)" },
+          title: "Eggs counted", unit: "eggs",
+          hint: "Eggs seen in the counted area. Several numbers are replicate readings of the " +
+                "same sample; separate them with spaces or commas." },
         { kind: "method", factor: "variant", variant: "whole_chamber" },
         confidence,
-        { kind: "flag", id: "json", name: "--json", help: "print the full result as JSON" }
+        jsonFlag
       ]
     },
     lod: {
@@ -46,7 +78,11 @@
       fields: [
         { kind: "method", factor: "variant", variant: "whole_chamber" },
         { kind: "value", id: "probability", name: "--probability", type: "float", def: "0.5",
-          help: "probability of detection" },
+          title: "Probability of detection",
+          hint: "0.5 gives the LOD50 and 0.95 the LOD95." },
+        { kind: "pageflag", id: "curve", checked: true, title: "Draw the detection curve",
+          hint: "Runs the same command at seven probabilities from 0.05 to 0.95 and plots " +
+                "what it prints." },
         confidence
       ]
     },
@@ -54,10 +90,12 @@
       command: "plan",
       fields: [
         { kind: "positional", id: "true_epg", label: "true_epg", type: "float", required: true,
-          help: "expected eggs per gram" },
+          title: "Expected EPG", unit: "EPG",
+          hint: "The eggs per gram you expect in the samples." },
         { kind: "method", factor: "variant", variant: "whole_chamber" },
         { kind: "value", id: "cv", name: "--cv", type: "float", required: true,
-          help: "target CV, e.g. 0.25" }
+          title: "Target coefficient of variation",
+          hint: "Wanted precision of the mean of the replicate counts, for example 0.25 for 25%." }
       ]
     },
     herd: {
@@ -65,32 +103,41 @@
       timeNote: true,
       fields: [
         { kind: "positional", id: "count", label: "count", type: "intlist", multiline: true,
-          help: "eggs counted, one value per animal (separate them by spaces, commas or lines)" },
-        { kind: "file", id: "file", name: "--file", fixed: "counts.txt", accept: ".txt,.csv,text/plain,text/csv",
-          help: "text or CSV file with one count per animal (column 'counts' in a CSV with a header)" },
+          title: "Eggs counted, one value per animal",
+          hint: "Separate the counts with spaces, commas or new lines." },
+        { kind: "file", id: "file", name: "--file", fixed: "counts.txt",
+          accept: ".txt,.csv,text/plain,text/csv", title: "Or a file of counts",
+          hint: "Text or CSV file with one count per animal (a column named counts if the CSV " +
+                "has a header)." },
         { kind: "method", factor: "variant", variant: "whole_chamber" },
         { kind: "value", id: "threshold", name: "--threshold", type: "floatlist",
-          help: "EPG thresholds for the fraction of animals at or above them " +
-                "(separate them by spaces or commas)" },
-        { kind: "select", id: "confidence", name: "--confidence", def: "0.95",
-          choices: [["0.90", "0.90"], ["0.95", "0.95"]], help: "confidence level of the intervals" },
+          title: "EPG thresholds", unit: "EPG",
+          hint: "The share of animals at or above each threshold is estimated; separate " +
+                "several with spaces or commas." },
         { kind: "flag", id: "no-aggregation", name: "--no-aggregation",
-          help: "skip the gamma aggregation model" },
-        { kind: "radioflags", id: "calibrate", legend: "Aggregation-model intervals",
+          title: "Skip the gamma aggregation model",
+          hint: "Report only the limits that need no assumption about how EPG is spread " +
+                "among animals." },
+        { kind: "pageflag", id: "tables", title: "Show tables",
+          hint: "Repeats the calculation to obtain the full record for the tables." },
+        { kind: "select", id: "confidence", name: "--confidence", def: "0.95", adv: true,
+          choices: [["0.90", "0.90"], ["0.95", "0.95"]], title: "Confidence level",
+          hint: "Coverage of the intervals." },
+        { kind: "radioflags", id: "calibrate", adv: true,
+          legend: "Intervals of the aggregation model",
           choices: [
-            { value: "default", label: "default (calibrate below 60 animals)" },
-            { value: "calibrate", flag: "--calibrate-intervals", label: "--calibrate-intervals",
-              help: "calibrate the aggregation-model intervals by a parametric bootstrap" },
+            { value: "default", title: "Calibrate below 60 animals (default)" },
+            { value: "calibrate", flag: "--calibrate-intervals",
+              title: "Always calibrate by a parametric bootstrap" },
             { value: "no-calibrate", flag: "--no-calibrate-intervals",
-              label: "--no-calibrate-intervals",
-              help: "chi-square cutoffs for the aggregation-model intervals" }
+              title: "Chi-square cutoffs" }
           ] },
-        { kind: "value", id: "n-boot", name: "--n-boot", type: "int", def: "200",
-          help: "bootstrap herds for the calibration and the model check" },
-        { kind: "value", id: "seed", name: "--seed", type: "int", def: "0",
-          help: "seed of the bootstrap" },
-        { kind: "flag", id: "json", name: "--json", help: "print the full result as JSON" },
-        { kind: "pageflag", id: "tables", label: "Show tables (repeats the calculation)" }
+        { kind: "value", id: "n-boot", name: "--n-boot", type: "int", def: "200", adv: true,
+          title: "Bootstrap herds",
+          hint: "Simulated herds for the calibration and the model check." },
+        { kind: "value", id: "seed", name: "--seed", type: "int", def: "0", adv: true,
+          title: "Random seed", hint: "The same seed gives the same intervals." },
+        jsonFlag
       ],
       // Counts first, then the options with values, --threshold last among them, then flags.
       argvOrder: ["count", "file", "method", "confidence", "n-boot", "seed", "threshold",
@@ -101,9 +148,11 @@
       fields: [
         { kind: "method", factor: "variant", variant: "whole_chamber" },
         { kind: "value", id: "prevalence", name: "--prevalence", type: "float", required: true,
-          help: "smallest fraction of animals with EPG >= threshold to detect" },
+          title: "Prevalence to detect",
+          hint: "Smallest share of animals with EPG at or above the threshold that should be " +
+                "found, for example 0.1 for 10%." },
         { kind: "value", id: "threshold", name: "--threshold", type: "float", required: true,
-          help: "EPG" },
+          title: "EPG threshold", unit: "EPG" },
         confidence
       ]
     },
@@ -112,10 +161,11 @@
       fields: [
         { kind: "positional-file", id: "csv", label: "csv", fixed: "samples.csv", required: true,
           accept: ".csv,text/csv,text/plain", example: "Load example file",
-          help: "columns sample_id,counts[,variant,species,matrix]; replicate readings " +
-                "separated by ';'. Without method options on the command line each row " +
-                "needs a variant" },
-        { kind: "method", factor: "none", noneLabel: "none (use the variant column of the file)" },
+          title: "Samples (CSV file)",
+          hint: "Columns sample_id and counts, optionally variant, species and matrix; " +
+                "replicate readings separated by ';'. Without a method below, each row needs " +
+                "a variant." },
+        { kind: "method", factor: "none", noneLabel: "None: use the variant column of the file" },
         confidence
       ]
     },
@@ -125,19 +175,23 @@
       fields: [
         { kind: "positional-file", id: "csv", label: "csv", fixed: "spiked.csv", required: true,
           accept: ".csv,text/csv,text/plain", example: "Load the example file",
-          help: "CSV with the columns level (eggs/g) and count (eggs counted in one reading), " +
-                "one row per spiked sample" },
+          title: "Spiked samples (CSV file)",
+          hint: "Columns level (eggs per gram added) and count (eggs counted in one reading), " +
+                "one row per spiked sample." },
         { kind: "method", factorOnly: true, factor: "multiplier",
-          legend: "Factor of the reading (one of)" },
+          legend: "Counting factor of the reading" },
         { kind: "fixed", argv: ["--out", "profile.json"] },
-        { kind: "flag", id: "report", argv: ["--report", "report.md"], checked: true,
-          label: "--report", help: "write the calibration report (Markdown)" },
-        { kind: "value", id: "name", name: "--name", type: "text",
-          help: "name of the method, e.g. 'McMaster, sheep, strongyles'" },
+        { kind: "value", id: "name", name: "--name", type: "text", title: "Method name",
+          hint: "For example 'McMaster, sheep, strongyles'; written into the report and the " +
+                "profile." },
+        { kind: "flag", id: "report", argv: ["--report", "report.md"], checked: true, adv: true,
+          name: "--report", title: "Write the calibration report",
+          hint: "Markdown report with the estimates, the checks and the table of levels." },
         { kind: "value", id: "gof-replicates", name: "--gof-replicates", type: "int", def: "1000",
-          help: "bootstrap replicates of the goodness-of-fit test of the detection curve" },
-        { kind: "value", id: "seed", name: "--seed", type: "int", def: "2013",
-          help: "seed of the bootstrap" }
+          adv: true, title: "Goodness-of-fit replicates",
+          hint: "Bootstrap replicates of the test of the detection curve; fewer is faster." },
+        { kind: "value", id: "seed", name: "--seed", type: "int", def: "2013", adv: true,
+          title: "Random seed", hint: "The same seed gives the same test result." }
       ],
       outputs: ["profile.json", "report.md"]
     },
@@ -146,7 +200,8 @@
       fields: [
         { kind: "method", factor: "variant", variant: "whole_chamber" },
         { kind: "flag", id: "out", argv: ["--out", "profile.json"], checked: true,
-          label: "--out", help: "also write the profile as a JSON file" }
+          name: "--out", title: "Also write the profile file",
+          hint: "Saves the profile as JSON, for the other tools or for later." }
       ],
       outputs: ["profile.json"]
     }
@@ -196,7 +251,12 @@
     fileOverrides: {},      // field id -> {name, text} (example files)
     downloads: {},          // button id -> {name, text, type}
     lastProfile: {},        // tool -> profile text from the last run
-    engineInfo: null
+    engineInfo: null,
+    engineTimer: null,
+    engineStart: 0,
+    models: {},             // tool -> result model of the card
+    runs: {},               // tool -> {command, inputs, stdout, stderr, when}
+    theme: "auto"
   };
 
   // ------------------------------------------------------------ DOM helpers
@@ -221,13 +281,54 @@
     return el;
   }
 
-  function optionLabel(forId, name, help, extra) {
-    return h("label", { for: forId }, [
-      name ? h("code", { text: name }) : null,
-      name && help ? " " : null,
-      help || null,
-      extra ? h("span", { className: "req", text: " " + extra }) : null
+  function lbl(forId, title, opt, required) {
+    return h("label", { for: forId, className: "lbl" }, [
+      h("span", { className: "lbl-text", text: title }),
+      opt ? h("code", { className: "opt", text: opt }) : null,
+      required ? h("span", { className: "req", text: "required" }) : null
     ]);
+  }
+
+  function hintEl(id, text) {
+    return text ? h("p", { className: "hint", id: id + "-hint", text: text }) : null;
+  }
+
+  /* A labelled input with its unit and plain-language hint. */
+  function fieldBlock(id, title, opt, input, o) {
+    o = o || {};
+    input.dataset.label = title;
+    if (o.hint) input.setAttribute("aria-describedby", id + "-hint");
+    const body = o.body ? o.body
+               : o.unit ? h("div", { className: "control" },
+                            [input, h("span", { className: "unit", text: o.unit })])
+                        : input;
+    return h("div", { className: "field", id: o.wrapId || null, hidden: o.hidden || null }, [
+      lbl(id, title, opt, o.required), body, hintEl(id, o.hint)
+    ]);
+  }
+
+  /* File picker with English wording: the native input stays focusable and labelled, the
+     visible button and file name are presentation only. */
+  function fileInput(id, accept) {
+    const input = h("input", { type: "file", id: id, name: id, accept: accept || null,
+                               className: "file-input" });
+    const wrap = h("div", { className: "file-control" }, [
+      input,
+      h("label", { for: id, className: "file-pick", "aria-hidden": "true" }, [
+        h("span", { className: "file-button", text: "Choose file" }),
+        h("span", { className: "file-name", id: id + "-name", text: "No file chosen" })
+      ])
+    ]);
+    return { input: input, wrap: wrap };
+  }
+
+  function syncFileName(id) {
+    const input = $(id);
+    const label = $(id + "-name");
+    if (!input || !label) return;
+    const override = state.fileOverrides[id];
+    label.textContent = input.files && input.files.length ? input.files[0].name
+      : override ? override.name : "No file chosen";
   }
 
   function numberInput(id, value, attrs) {
@@ -248,11 +349,27 @@
     return sel;
   }
 
-  function radio(name, id, value, label, checked) {
+  function radio(name, id, value, title, opt, checked) {
     const input = h("input", { type: "radio", name: name, id: id, value: value });
     input.checked = !!checked;
     input.defaultChecked = !!checked;
-    return h("div", { className: "choice" }, [input, h("label", { for: id }, label)]);
+    input.dataset.label = title;
+    return h("div", { className: "choice" }, [input, h("label", { for: id }, [
+      h("span", { className: "lbl-text", text: title }),
+      opt ? h("code", { className: "opt", text: opt }) : null
+    ])]);
+  }
+
+  function group(legend, note, choices) {
+    const fs = h("fieldset", { className: "group" }, [
+      h("legend", null, [legend, note ? h("span", { className: "legend-note", text: " " + note })
+                                      : null])
+    ]);
+    fs.dataset.label = legend;
+    const box = h("div", { className: "choices" });
+    for (const c of choices) box.appendChild(c);
+    fs.appendChild(box);
+    return { fieldset: fs, box: box };
   }
 
   function checkedValue(name) {
@@ -265,146 +382,140 @@
     if (el) el.checked = true;
   }
 
+  function optionsWithLabels(values, labels) {
+    return values.map(function (v) { return [v, labels[v] || v]; });
+  }
+
   // ------------------------------------------------------------ form rendering
   function renderMethod(tool, f) {
     const p = tool + "-";
     const parts = [];
     const factorName = p + "factor-source";
     const factorDefault = f.factor || "variant";
-    const fsFactor = h("fieldset", { className: "group" }, [
-      h("legend", { text: f.legend || "Factor (one of)" })
-    ]);
-    fsFactor.appendChild(radio(factorName, factorName + "-variant", "variant",
-                               [h("code", { text: "--variant" })], factorDefault === "variant"));
-    fsFactor.appendChild(h("div", { className: "sub", id: p + "sub-variant" }, [
-      h("div", { className: "field" }, [
-        optionLabel(p + "variant", "--variant",
-                    "counting variant of Raynaud's modification (factors 100, 50, 15, 7)"),
-        selectEl(p + "variant", VARIANTS, f.variant || "whole_chamber")
-      ])
+    const fx = group(f.legend || "Counting factor", "(choose one)", []);
+    const box = fx.box;
+    box.appendChild(radio(factorName, factorName + "-variant", "variant", "Counting variant",
+                          "--variant", factorDefault === "variant"));
+    box.appendChild(h("div", { className: "sub", id: p + "sub-variant" }, [
+      fieldBlock(p + "variant", "Area read", "--variant",
+                 selectEl(p + "variant", optionsWithLabels(VARIANTS, VARIANT_LABELS),
+                          f.variant || "whole_chamber"),
+                 { hint: "Counting variant of Raynaud's modification." })
     ]));
-    fsFactor.appendChild(radio(factorName, factorName + "-multiplier", "multiplier",
-                               [h("code", { text: "--multiplier" })], factorDefault === "multiplier"));
-    fsFactor.appendChild(h("div", { className: "sub", id: p + "sub-multiplier" }, [
-      h("div", { className: "field" }, [
-        optionLabel(p + "multiplier", "--multiplier", "multiplication factor of one reading"),
-        numberInput(p + "multiplier", "")
-      ])
+    box.appendChild(radio(factorName, factorName + "-multiplier", "multiplier",
+                          "Multiplication factor", "--multiplier", factorDefault === "multiplier"));
+    box.appendChild(h("div", { className: "sub", id: p + "sub-multiplier" }, [
+      fieldBlock(p + "multiplier", "Factor", "--multiplier", numberInput(p + "multiplier", ""),
+                 { hint: "Multiplication factor of one reading." })
     ]));
-    fsFactor.appendChild(radio(factorName, factorName + "-counted-ml", "counted-ml",
-                               [h("code", { text: "--counted-ml" })], factorDefault === "counted-ml"));
-    fsFactor.appendChild(h("div", { className: "sub", id: p + "sub-counted-ml" }, [
-      h("div", { className: "field" }, [
-        optionLabel(p + "counted-ml", "--counted-ml",
-                    "volume read (ml); factor = (faeces + flotation volume) / (faeces x volume read)"),
-        numberInput(p + "counted-ml", "")
-      ]),
-      h("div", { className: "field" }, [
-        optionLabel(p + "faeces-g", "--faeces-g", "with --counted-ml (default 2)"),
-        numberInput(p + "faeces-g", "2")
-      ]),
-      h("div", { className: "field" }, [
-        optionLabel(p + "flotation-ml", "--flotation-ml", "with --counted-ml (default 28)"),
-        numberInput(p + "flotation-ml", "28")
-      ])
+    box.appendChild(radio(factorName, factorName + "-counted-ml", "counted-ml", "Volume read",
+                          "--counted-ml", factorDefault === "counted-ml"));
+    box.appendChild(h("div", { className: "sub", id: p + "sub-counted-ml" }, [
+      fieldBlock(p + "counted-ml", "Volume read", "--counted-ml", numberInput(p + "counted-ml", ""),
+                 { unit: "ml", hint: "Factor = (faeces + flotation volume) / (faeces × volume read)." }),
+      fieldBlock(p + "faeces-g", "Faeces", "--faeces-g", numberInput(p + "faeces-g", "2"),
+                 { unit: "g", hint: "Default 2 g." }),
+      fieldBlock(p + "flotation-ml", "Flotation solution", "--flotation-ml",
+                 numberInput(p + "flotation-ml", "28"), { unit: "ml", hint: "Default 28 ml." })
     ]));
     if (!f.factorOnly) {
-      fsFactor.appendChild(radio(factorName, factorName + "-none", "none",
-                                 f.noneLabel || "none (the profile or the file gives it)",
-                                 factorDefault === "none"));
+      box.appendChild(radio(factorName, factorName + "-none", "none",
+                            f.noneLabel || "None: the method profile gives it", null,
+                            factorDefault === "none"));
     }
-    parts.push(fsFactor);
+    parts.push(fx.fieldset);
     if (f.factorOnly) return parts;
 
     const lossName = p + "loss-source";
-    const fsLoss = h("fieldset", { className: "group" }, [
-      h("legend", { text: "Egg loss and dispersion (one source; none = nominal method)" })
-    ]);
-    fsLoss.appendChild(radio(lossName, lossName + "-none", "none", "none (nominal method)", true));
-    fsLoss.appendChild(radio(lossName, lossName + "-profile", "profile",
-                             [h("code", { text: "--profile" }), " method profile file"], false));
+    const ls = group("Egg loss and dispersion", "(choose one; none = nominal method)", []);
+    const lbox = ls.box;
+    lbox.appendChild(radio(lossName, lossName + "-none", "none",
+                           "None (nominal method: no egg loss, Poisson counts)", null, true));
+    lbox.appendChild(radio(lossName, lossName + "-profile", "profile", "Method profile file",
+                           "--profile", false));
     const profName = p + "profile-source";
-    fsLoss.appendChild(h("div", { className: "sub", id: p + "sub-profile" }, [
-      radio(profName, profName + "-file", "file", "a file on this device", true),
-      h("div", { className: "field" }, [
-        optionLabel(p + "profile", "--profile",
-                    "method profile (JSON) written by calibrate or profile; contains its own " +
-                    "factor (the factor above is then left out)"),
-        h("input", { type: "file", id: p + "profile", name: p + "profile",
-                     accept: ".json,application/json" })
-      ]),
+    lbox.appendChild(h("div", { className: "sub", id: p + "sub-profile" }, [
+      radio(profName, profName + "-file", "file", "A file on this device", null, true),
+      (function () {
+        const f = fileInput(p + "profile", ".json,application/json");
+        return fieldBlock(p + "profile", "Profile (JSON)", "--profile", f.input,
+                          { body: f.wrap,
+                            hint: "Written by Calibrate or Method profile. It contains its own " +
+                                  "counting factor, so the factor above is switched off." });
+      })(),
       h("div", { className: "session-choice", id: p + "profile-session-wrap", hidden: true }, [
         radio(profName, profName + "-session", "session",
-              "profile from the calibration on this page", false),
+              "Profile from the calibration on this page", null, false),
         h("p", { className: "hint", text: "Kept in this page only; it is lost when the page " +
                                           "is reloaded." })
       ])
     ]));
-    fsLoss.appendChild(radio(lossName, lossName + "-species", "species",
-                             [h("code", { text: "--species" }), " built-in combination"], false));
-    fsLoss.appendChild(h("div", { className: "sub", id: p + "sub-species" }, [
-      h("div", { className: "field" }, [
-        optionLabel(p + "species", "--species",
-                    "built-in combination of Kochanowski et al. (2013); needs --variant"),
-        selectEl(p + "species", SPECIES, "toxocara_canis")
-      ]),
-      h("div", { className: "field" }, [
-        optionLabel(p + "matrix", "--matrix", "faeces of the built-in combination (default dog)"),
-        selectEl(p + "matrix", ["dog", "pig"], "dog")
-      ])
+    lbox.appendChild(radio(lossName, lossName + "-species", "species",
+                           "Built-in parasite and faeces", "--species", false));
+    lbox.appendChild(h("div", { className: "sub", id: p + "sub-species" }, [
+      fieldBlock(p + "species", "Parasite", "--species",
+                 selectEl(p + "species", optionsWithLabels(SPECIES, SPECIES_LABELS),
+                          "toxocara_canis"),
+                 { hint: "Published recovery and dispersion of Kochanowski et al. (2013); " +
+                         "needs a counting variant." }),
+      fieldBlock(p + "matrix", "Faeces", "--matrix", selectEl(p + "matrix", ["dog", "pig"], "dog"))
     ]));
-    fsLoss.appendChild(radio(lossName, lossName + "-manual", "manual",
-                             ["entered by hand (", h("code", { text: "--recovery" }), ", ",
-                              h("code", { text: "--k" }), ")"], false));
-    fsLoss.appendChild(h("div", { className: "sub", id: p + "sub-manual" }, [
-      h("div", { className: "field" }, [
-        optionLabel(p + "recovery", "--recovery",
-                    "fraction of eggs reaching the counted volume (1 = no loss)"),
-        numberInput(p + "recovery", "")
-      ]),
-      h("div", { className: "field pair" }, [
-        h("span", { className: "pair-label" }, [h("code", { text: "--recovery-ci" }),
-                                                 " 95% interval of the recovery"]),
+    lbox.appendChild(radio(lossName, lossName + "-manual", "manual", "Entered by hand",
+                           "--recovery, --k", false));
+    const pair = function (key, title, opt, note) {
+      const low = numberInput(p + key + "-low", "");
+      const high = numberInput(p + key + "-high", "");
+      low.dataset.label = title + ", lower";
+      high.dataset.label = title + ", upper";
+      return h("div", { className: "field pair" }, [
+        h("span", { className: "pair-label" }, [title, " ", h("code", { className: "opt", text: opt })]),
         h("div", { className: "pair-inputs" }, [
-          optionLabel(p + "recovery-ci-low", null, "LOW"), numberInput(p + "recovery-ci-low", ""),
-          optionLabel(p + "recovery-ci-high", null, "HIGH"), numberInput(p + "recovery-ci-high", "")
-        ])
-      ]),
-      h("div", { className: "field" }, [
-        optionLabel(p + "k", "--k",
-                    "dispersion between samples (negative binomial; inf = Poisson)"),
-        numberInput(p + "k", "")
-      ]),
-      h("div", { className: "field pair" }, [
-        h("span", { className: "pair-label" }, [h("code", { text: "--k-ci" }),
-                                                 " 95% interval of k (HIGH may be inf)"]),
-        h("div", { className: "pair-inputs" }, [
-          optionLabel(p + "k-ci-low", null, "LOW"), numberInput(p + "k-ci-low", ""),
-          optionLabel(p + "k-ci-high", null, "HIGH"), numberInput(p + "k-ci-high", "")
-        ])
-      ])
+          h("label", { for: p + key + "-low", text: "lower" }), low,
+          h("label", { for: p + key + "-high", text: "upper" }), high
+        ]),
+        note ? h("p", { className: "hint", text: note }) : null
+      ]);
+    };
+    lbox.appendChild(h("div", { className: "sub", id: p + "sub-manual" }, [
+      fieldBlock(p + "recovery", "Recovery", "--recovery", numberInput(p + "recovery", ""),
+                 { hint: "Fraction of eggs that reach the counted volume (1 = no loss)." }),
+      pair("recovery-ci", "95% interval of the recovery", "--recovery-ci"),
+      fieldBlock(p + "k", "Dispersion k", "--k", numberInput(p + "k", ""),
+                 { hint: "Dispersion between samples (negative binomial); inf = Poisson." }),
+      pair("k-ci", "95% interval of k", "--k-ci", "The upper limit may be inf.")
     ]));
-    parts.push(fsLoss);
+    parts.push(ls.fieldset);
     return parts;
   }
 
   function fileField(tool, f, positional) {
     const id = tool + "-" + f.id;
-    const loaded = h("p", { className: "loaded", id: id + "-loaded", hidden: true }, [
+    const fi = fileInput(id, f.accept);
+    const block = fieldBlock(id, f.title, positional ? null : f.name, fi.input,
+                             { hint: f.hint, required: f.required, body: fi.wrap });
+    if (f.example) {
+      block.appendChild(h("button", { type: "button", className: "link-button",
+                                      id: id + "-load-example", text: f.example }));
+    }
+    block.appendChild(h("p", { className: "loaded", id: id + "-loaded", hidden: true }, [
       h("span", { id: id + "-loaded-text" }), " ",
       h("button", { type: "button", className: "link-button", id: id + "-loaded-clear",
                     text: "clear" })
-    ]);
-    const children = [
-      optionLabel(id, positional ? f.label : f.name, f.help, f.required ? "(required)" : null),
-      h("input", { type: "file", id: id, name: id, accept: f.accept || null })
-    ];
-    if (f.example) {
-      children.push(h("button", { type: "button", className: "link-button",
-                                  id: id + "-load-example", text: f.example }));
-    }
-    children.push(loaded);
-    return h("div", { className: "field" }, children);
+    ]));
+    return block;
+  }
+
+  function checkBlock(id, title, opt, hint, checked) {
+    const input = h("input", { type: "checkbox", id: id, name: id });
+    input.checked = !!checked;
+    input.defaultChecked = !!checked;
+    input.dataset.label = title;
+    if (hint) input.setAttribute("aria-describedby", id + "-hint");
+    return h("div", { className: "check" }, [input, h("div", null, [
+      h("label", { for: id }, [h("span", { className: "lbl-text", text: title }),
+                               opt ? h("code", { className: "opt", text: opt }) : null]),
+      hintEl(id, hint)
+    ])]);
   }
 
   function renderField(tool, f) {
@@ -412,7 +523,7 @@
     switch (f.kind) {
       case "positional":
       case "value": {
-        const label = f.kind === "positional" ? f.label : f.name;
+        const opt = f.kind === "positional" ? null : f.name;
         const attrs = f.type === "text" ? { inputmode: "text" } : {};
         let input;
         if (f.multiline) {
@@ -421,32 +532,21 @@
         } else {
           input = numberInput(id, f.def || "", attrs);
         }
-        return h("div", { className: "field" }, [
-          optionLabel(id, label, f.help, f.required ? "(required)" : null), input
-        ]);
+        return fieldBlock(id, f.title, opt, input,
+                          { hint: f.hint, unit: f.unit, required: f.required });
       }
       case "select":
-        return h("div", { className: "field" }, [
-          optionLabel(id, f.name, f.help), selectEl(id, f.choices, f.def)
-        ]);
-      case "flag": {
-        const input = h("input", { type: "checkbox", id: id, name: id });
-        input.checked = !!f.checked;
-        input.defaultChecked = !!f.checked;
-        return h("div", { className: "check" }, [input, optionLabel(id, f.label || f.name, f.help)]);
-      }
-      case "pageflag": {
-        const input = h("input", { type: "checkbox", id: id, name: id });
-        return h("div", { className: "check" }, [input, h("label", { for: id, text: f.label })]);
-      }
+        return fieldBlock(id, f.title, f.name, selectEl(id, f.choices, f.def), { hint: f.hint });
+      case "flag":
+        return checkBlock(id, f.title, f.name, f.hint, f.checked);
+      case "pageflag":
+        return checkBlock(id, f.title, null, f.hint, f.checked);
       case "radioflags": {
-        const fs = h("fieldset", { className: "group" }, [h("legend", { text: f.legend })]);
+        const g = group(f.legend, null, []);
         f.choices.forEach(function (c, i) {
-          const label = c.flag ? [h("code", { text: c.label }), c.help ? " " + c.help : ""]
-                               : c.label;
-          fs.appendChild(radio(id, id + "-" + c.value, c.value, label, i === 0));
+          g.box.appendChild(radio(id, id + "-" + c.value, c.value, c.title, c.flag || null, i === 0));
         });
-        return fs;
+        return g.fieldset;
       }
       case "file":
         return fileField(tool, f, false);
@@ -459,18 +559,14 @@
     }
   }
 
-  function outputBlock(tool) {
-    return h("div", { id: "out-" + tool, className: "output", "aria-live": "polite" }, [
-      h("p", { id: "status-" + tool, className: "status" }),
-      h("div", { id: "out-" + tool + "-error", className: "error-block", role: "alert",
-                 hidden: true }),
-      h("pre", { id: "out-" + tool + "-text", className: "cli-text", tabindex: "0", hidden: true }),
-      h("details", { id: "out-" + tool + "-warnings", className: "warnings", hidden: true }, [
-        h("summary", { text: "Messages from the package" }),
-        h("pre", { id: "out-" + tool + "-warnings-text", tabindex: "0" })
-      ]),
-      h("div", { id: "out-" + tool + "-tables", className: "tables" })
+  function advancedBlock(tool, nodes) {
+    const det = h("details", { className: "advanced", id: "advanced-" + tool }, [
+      h("summary", null, ["Advanced options",
+                          h("span", { className: "summary-note", text: "defaults as on the command line" })]),
+      h("div", { className: "advanced-body" }, nodes)
     ]);
+    det.open = WIDE.matches;
+    return det;
   }
 
   function commandBlock(tool, label) {
@@ -478,7 +574,8 @@
       h("p", { className: "command-label", text: label }),
       h("div", { className: "command-row" }, [
         h("pre", { className: "cmd" }, [h("code", { id: "cmd-" + tool })]),
-        h("button", { type: "button", id: "copy-" + tool, className: "secondary", text: "Copy" })
+        h("button", { type: "button", id: "copy-" + tool, className: "secondary copy-button",
+                      text: "Copy" })
       ])
     ]);
   }
@@ -486,120 +583,162 @@
   function buttonsRow(tool, timeNote) {
     return [
       h("div", { className: "buttons" }, [
-        h("button", { type: "submit", id: "run-" + tool, className: "primary",
+        h("button", { type: "submit", id: "run-" + tool, className: "primary run",
                       "aria-disabled": "true", text: "Waiting for the engine" }),
         h("button", { type: "button", id: "example-" + tool, className: "secondary",
-                      text: "Example" })
+                      text: "Fill in example" })
       ]),
-      timeNote ? h("p", { className: "hint", text: TIME_NOTE }) : null
+      timeNote ? h("p", { className: "time-note", text: TIME_NOTE }) : null
     ];
   }
 
-  function downloadButton(id, label) {
-    return h("button", { type: "button", id: id, className: "secondary download", hidden: true,
+  function downloadButton(id, label, extraClass) {
+    return h("button", { type: "button", id: id, className: "secondary download" +
+                         (extraClass ? " " + extraClass : ""), hidden: true, "data-dl": "",
                          text: label });
   }
 
-  function renderTool(tool) {
-    const def = FORMS[tool];
-    const section = $("tool-" + tool);
-    const form = h("form", { id: "form-" + tool, novalidate: true, autocomplete: "off" });
-    for (const f of def.fields) {
-      const el = renderField(tool, f);
-      for (const node of [].concat(el || [])) form.appendChild(node);
-    }
-    for (const node of buttonsRow(tool, def.timeNote)) if (node) form.appendChild(node);
-    section.appendChild(form);
-    section.appendChild(commandBlock(tool, "Equivalent command"));
-    section.appendChild(outputBlock(tool));
-    const extras = h("div", { className: "downloads" });
-    if (tool === "epg") extras.appendChild(downloadButton("dl-epg-json", "Download JSON"));
-    if (tool === "herd") extras.appendChild(downloadButton("dl-herd-json", "Download JSON"));
-    if (tool === "batch") extras.appendChild(downloadButton("dl-batch-csv", "Download results.csv"));
+  function resultsColumn(tool) {
+    const tools = [
+      h("button", { type: "button", id: "copy-out-" + tool, className: "secondary",
+                    text: "Copy" }),
+      downloadButton("dl-" + tool + "-txt", "Download TXT")
+    ];
+    if (tool === "epg" || tool === "herd") tools.push(downloadButton("dl-" + tool + "-json", "Download JSON"));
+    if (tool === "batch") tools.push(downloadButton("dl-batch-csv", "Download results.csv"));
+
+    const out = h("div", { id: "out-" + tool, className: "output", "aria-live": "polite" }, [
+      h("p", { id: "status-" + tool, className: "status" }),
+      h("div", { id: "out-" + tool + "-error", className: "error-block", role: "alert",
+                 hidden: true }),
+      h("article", { id: "card-" + tool, className: "card", hidden: true,
+                     "aria-label": "Result" }, [
+        h("div", { id: "card-" + tool + "-body" }),
+        h("div", { className: "card-actions" }, [
+          h("button", { type: "button", id: "report-" + tool, className: "secondary",
+                        text: "Printable report" }),
+          tool === "lod" ? h("span", { className: "curve-note", id: "curve-note", "aria-hidden": "true" })
+                         : null
+        ])
+      ]),
+      h("section", { className: "program", id: "prog-" + tool, hidden: true,
+                     "aria-labelledby": "prog-" + tool + "-title" }, [
+        h("div", { className: "program-head" }, [
+          h("h3", { className: "program-title", id: "prog-" + tool + "-title",
+                    text: "Program output" }),
+          h("div", { className: "program-tools" }, tools)
+        ]),
+        h("pre", { id: "out-" + tool + "-text", className: "cli-text", tabindex: "0",
+                   hidden: true })
+      ]),
+      h("details", { id: "out-" + tool + "-warnings", className: "warnings", hidden: true }, [
+        h("summary", { text: "Messages from the package" }),
+        h("pre", { id: "out-" + tool + "-warnings-text", tabindex: "0" })
+      ]),
+      h("div", { id: "out-" + tool + "-tables", className: "tables" })
+    ]);
+
+    const col = h("div", { className: "results", id: "results-" + tool }, [
+      h("div", { className: "empty-state", id: "empty-" + tool }, [
+        h("p", { text: EMPTY_TEXT[tool] || "Fill in the form and choose Calculate, or fill in the example." })
+      ]),
+      out
+    ]);
     if (tool === "calibrate" || tool === "profile") {
-      extras.appendChild(downloadButton("dl-" + tool + "-profile", "Download profile (JSON)"));
+      const files = h("div", { className: "downloads", id: "files-" + tool });
+      files.appendChild(downloadButton("dl-" + tool + "-profile", "Download profile (JSON)"));
       if (tool === "calibrate") {
-        extras.appendChild(downloadButton("dl-calibrate-report", "Download report (Markdown)"));
+        files.appendChild(downloadButton("dl-calibrate-report", "Download report (Markdown)"));
       }
-      extras.appendChild(h("button", { type: "button", id: "use-profile-" + tool,
+      files.appendChild(h("button", { type: "button", id: "use-profile-" + tool,
                                        className: "secondary", hidden: true,
                                        text: "Use this profile in the other tools" }));
-      extras.appendChild(h("p", { className: "hint", id: "use-profile-" + tool + "-note",
-                                  hidden: true,
-                                  text: "The profile is now offered under --profile in the " +
-                                        "other tools. It is kept in this page only and is " +
-                                        "lost when the page is reloaded." }));
+      files.appendChild(h("p", { className: "hint", id: "use-profile-" + tool + "-note",
+                                 hidden: true,
+                                 text: "The profile is now offered under Method profile file " +
+                                       "in the other tools. It is kept in this page only and " +
+                                       "is lost when the page is reloaded." }));
+      col.appendChild(files);
     }
-    section.appendChild(extras);
     if (tool === "calibrate") {
-      section.appendChild(h("div", { id: "calibrate-report-wrap", className: "report",
-                                     hidden: true }, [
+      col.appendChild(h("div", { id: "calibrate-report-wrap", className: "report", hidden: true }, [
         h("h3", { text: "Calibration report (Markdown)" }),
         h("pre", { id: "out-calibrate-report", tabindex: "0" })
       ]));
     }
+    return col;
+  }
+
+  function layout(tool, form, commandLabel) {
+    const section = $("tool-" + tool);
+    const formCol = h("div", { className: "tool-form" }, [form, commandBlock(tool, commandLabel)]);
+    section.appendChild(h("div", { className: "tool-body" }, [formCol, resultsColumn(tool)]));
+  }
+
+  function renderTool(tool) {
+    const def = FORMS[tool];
+    const form = h("form", { id: "form-" + tool, novalidate: true, autocomplete: "off" });
+    const essentials = h("div", { className: "form-block" });
+    const advanced = [];
+    for (const f of def.fields) {
+      const el = renderField(tool, f);
+      for (const node of [].concat(el || [])) {
+        if (f.adv) advanced.push(node);
+        else essentials.appendChild(node);
+      }
+    }
+    form.appendChild(essentials);
+    for (const node of buttonsRow(tool, def.timeNote)) if (node) form.appendChild(node);
+    if (advanced.length) form.appendChild(advancedBlock(tool, advanced));
+    layout(tool, form, "Equivalent command");
   }
 
   function renderSequential() {
     const tool = "sequential";
     const p = "sequential-";
-    const section = $("tool-sequential");
     const form = h("form", { id: "form-sequential", novalidate: true, autocomplete: "off" });
-    const fsMode = h("fieldset", { className: "group" }, [h("legend", { text: "What to compute" })]);
+    const mode = group("What to compute", null, []);
     [["record", "EPG from a record"], ["lod", "Detection limits of the protocol"],
      ["detection", "Detection at a given EPG"],
-     ["check", "Check a stored value (count x factor)"]].forEach(function (m, i) {
-      fsMode.appendChild(radio("sequential-mode", p + "mode-" + m[0], m[0], m[1], i === 0));
+     ["check", "Check a stored value (count × factor)"]].forEach(function (m, i) {
+      mode.box.appendChild(radio("sequential-mode", p + "mode-" + m[0], m[0], m[1], null, i === 0));
     });
-    form.appendChild(fsMode);
-    form.appendChild(h("details", { className: "stages" }, [
-      h("summary", { text: "Stages (advanced)" }),
-      h("div", { className: "field" }, [h("label", { for: p + "stage1", text: "Stage 1 (grids)" }),
-                                        selectEl(p + "stage1", VARIANTS, "two_grids")]),
-      h("div", { className: "field" }, [h("label", { for: p + "stage2",
-                                                     text: "Stage 2 (whole chamber)" }),
-                                        selectEl(p + "stage2", VARIANTS, "whole_chamber")]),
-      h("div", { className: "field" }, [h("label", { for: p + "stage3", text: "Stage 3 (slide)" }),
-                                        selectEl(p + "stage3", VARIANTS, "flotation_slide")])
-    ]));
-    form.appendChild(h("div", { className: "field" }, [
-      optionLabel(p + "species", "species", "built-in combination (none = nominal profiles)"),
-      selectEl(p + "species", [["", "none (nominal profiles)"]].concat(SPECIES), "")
-    ]));
-    form.appendChild(h("div", { className: "field" }, [
-      optionLabel(p + "matrix", "matrix", "faeces of the built-in combination"),
-      selectEl(p + "matrix", ["dog", "pig"], "dog")
-    ]));
-    form.appendChild(h("div", { className: "field" }, [
-      optionLabel(p + "p", "p", "share of the chamber's eggs on the grids, strictly between 0 " +
-                               "and 1 (empty = derived from the profiles)"),
-      numberInput(p + "p", "")
-    ]));
-    form.appendChild(h("div", { className: "field", id: p + "confidence-wrap" }, [
-      optionLabel(p + "confidence", "confidence", "confidence level"),
-      selectEl(p + "confidence", SEQ_CONF_OPTIONS.record, "0.95")
-    ]));
-    form.appendChild(h("div", { className: "field", id: p + "record_stage-wrap" }, [
-      optionLabel(p + "record_stage", "record_stage", "stage at which the reading stopped"),
-      selectEl(p + "record_stage", SEQ_STAGE_OPTIONS.record, "1")
-    ]));
-    form.appendChild(h("div", { className: "field", id: p + "count-wrap" }, [
-      optionLabel(p + "count", "count", "eggs counted at that stage", "(required)"),
-      numberInput(p + "count", "3")
-    ]));
-    form.appendChild(h("div", { className: "field", id: p + "epg-wrap", hidden: true }, [
-      optionLabel(p + "epg", "epg", "true EPG values (separate them by spaces or commas)",
-                  "(required)"),
-      numberInput(p + "epg", "25")
-    ]));
-    form.appendChild(h("div", { className: "field", id: p + "value-wrap", hidden: true }, [
-      optionLabel(p + "value", "value", "stored value count x factor", "(required)"),
-      numberInput(p + "value", "150")
-    ]));
+    const essentials = h("div", { className: "form-block" }, [mode.fieldset]);
+    essentials.appendChild(fieldBlock(p + "species", "Parasite", "species",
+      selectEl(p + "species", [["", "None (nominal profiles)"]].concat(
+        optionsWithLabels(SPECIES, SPECIES_LABELS)), ""),
+      { hint: "Built-in profiles of Kochanowski et al. (2013) for the three stages." }));
+    essentials.appendChild(fieldBlock(p + "matrix", "Faeces", "matrix",
+                                      selectEl(p + "matrix", ["dog", "pig"], "dog")));
+    essentials.appendChild(fieldBlock(p + "record_stage", "Stage at which the reading stopped",
+      "record_stage", selectEl(p + "record_stage", SEQ_STAGE_OPTIONS.record, "1"),
+      { wrapId: p + "record_stage-wrap" }));
+    essentials.appendChild(fieldBlock(p + "count", "Eggs counted at that stage", "count",
+      numberInput(p + "count", "3"), { wrapId: p + "count-wrap", unit: "eggs", required: true }));
+    essentials.appendChild(fieldBlock(p + "epg", "True EPG values", "epg",
+      numberInput(p + "epg", "25"), { wrapId: p + "epg-wrap", hidden: true, unit: "EPG",
+                                      required: true,
+                                      hint: "Separate several values with spaces or commas." }));
+    essentials.appendChild(fieldBlock(p + "value", "Stored value (count × factor)", "value",
+      numberInput(p + "value", "150"), { wrapId: p + "value-wrap", hidden: true, unit: "EPG",
+                                         required: true }));
+    essentials.appendChild(fieldBlock(p + "confidence", "Confidence level", "confidence",
+      selectEl(p + "confidence", SEQ_CONF_OPTIONS.record, "0.95"),
+      { wrapId: p + "confidence-wrap" }));
+    form.appendChild(essentials);
+    const stages = [
+      fieldBlock(p + "stage1", "Stage 1 (grids)", null, selectEl(p + "stage1",
+        optionsWithLabels(VARIANTS, VARIANT_LABELS), "two_grids")),
+      fieldBlock(p + "stage2", "Stage 2 (whole chamber)", null, selectEl(p + "stage2",
+        optionsWithLabels(VARIANTS, VARIANT_LABELS), "whole_chamber")),
+      fieldBlock(p + "stage3", "Stage 3 (slide)", null, selectEl(p + "stage3",
+        optionsWithLabels(VARIANTS, VARIANT_LABELS), "flotation_slide")),
+      fieldBlock(p + "p", "Share of the chamber's eggs on the grids", "p", numberInput(p + "p", ""),
+                 { hint: "Strictly between 0 and 1; leave it empty to derive it from the profiles." })
+    ];
     for (const node of buttonsRow(tool, false)) if (node) form.appendChild(node);
-    section.appendChild(form);
-    section.appendChild(commandBlock(tool, "Equivalent Python"));
-    section.appendChild(outputBlock(tool));
+    form.appendChild(advancedBlock(tool, stages));
+    layout(tool, form, "Equivalent Python");
   }
 
   function fillSelect(sel, choices, value) {
@@ -702,7 +841,7 @@
   }
 
   /* Synchronous part of the argv builder: argv, display and the files still to be read.
-     Returns {argv, display, reads: [{fieldId, fixed, source}], outputs, errors}. */
+     Returns {argv, display, shown, reads: [{fieldId, fixed, source}], outputs, errors}. */
   function collect(tool) {
     const def = FORMS[tool];
     const argv = [def.command];
@@ -858,7 +997,7 @@
 
     let outputs = def.outputs || [];
     if (tool === "profile" && !$("profile-out").checked) outputs = [];
-    return { argv: argv, display: "mcmaster-epg " + disp.map(quote).join(" "),
+    return { argv: argv, display: "mcmaster-epg " + disp.map(quote).join(" "), shown: disp,
              reads: reads, outputs: outputs, errors: errors };
   }
 
@@ -951,7 +1090,8 @@
     if (c.errors.length) return { errors: c.errors };
     const read = await readFiles(c.reads);
     if (read.errors.length) return { errors: read.errors };
-    return { argv: c.argv, files: read.files, outputs: c.outputs, display: c.display, errors: [] };
+    return { argv: c.argv, files: read.files, outputs: c.outputs, display: c.display,
+             shown: c.shown, errors: [] };
   }
 
   function updateCommand(tool) {
@@ -966,7 +1106,8 @@
     form.querySelectorAll(".field-error").forEach(function (el) { el.remove(); });
     form.querySelectorAll('[aria-invalid="true"]').forEach(function (el) {
       el.removeAttribute("aria-invalid");
-      el.removeAttribute("aria-describedby");
+      if ($(el.id + "-hint")) el.setAttribute("aria-describedby", el.id + "-hint");
+      else el.removeAttribute("aria-describedby");
     });
   }
 
@@ -978,11 +1119,15 @@
       seen[e.id] = true;
       const field = $(e.id);
       if (!field) continue;
+      const details = field.closest("details");
+      if (details) details.open = true;
       const msg = h("p", { className: "field-error", id: e.id + "-error", role: "alert",
                            text: e.message });
       field.setAttribute("aria-invalid", "true");
-      field.setAttribute("aria-describedby", e.id + "-error");
-      field.insertAdjacentElement("afterend", msg);
+      field.setAttribute("aria-describedby", e.id + "-error" +
+                         ($(e.id + "-hint") ? " " + e.id + "-hint" : ""));
+      const anchor = field.closest(".control") || field;
+      anchor.insertAdjacentElement("afterend", msg);
       if (!first) first = field;
     }
     if (first) first.focus();
@@ -997,13 +1142,15 @@
     const text = $("out-" + tool + "-text");
     text.textContent = "";
     text.hidden = true;
-    text.classList.remove("result-card");
+    $("prog-" + tool).hidden = true;
+    $("card-" + tool).hidden = true;
+    $("card-" + tool + "-body").textContent = "";
+    delete state.models[tool];
     $("out-" + tool + "-warnings").hidden = true;
     $("out-" + tool + "-warnings-text").textContent = "";
     $("out-" + tool + "-tables").textContent = "";
-    document.querySelectorAll("#tool-" + tool + " .downloads > *").forEach(function (el) {
-      el.hidden = true;
-    });
+    document.querySelectorAll("#tool-" + tool + " [data-dl], #files-" + tool + " > *")
+      .forEach(function (el) { el.hidden = true; });
     for (const id of Object.keys(state.downloads)) {
       if (id.indexOf("dl-" + tool + "-") === 0) delete state.downloads[id];
     }
@@ -1011,14 +1158,15 @@
       $("calibrate-report-wrap").hidden = true;
       $("out-calibrate-report").textContent = "";
     }
+    if (tool === "lod") $("curve-note").textContent = "";
     delete state.lastProfile[tool];
   }
 
-  function showText(tool, text, card) {
+  function showText(tool, text) {
     const pre = $("out-" + tool + "-text");
     pre.textContent = text;
     pre.hidden = text === "";
-    pre.classList.toggle("result-card", !!card);
+    $("prog-" + tool).hidden = text === "";
   }
 
   function showError(tool, res) {
@@ -1040,6 +1188,11 @@
     if (detail && detail.trim() && detail.trim() !== head) {
       box.appendChild(h("details", null, [h("summary", { text: summary }),
                                           h("pre", { tabindex: "0", text: detail })]));
+    }
+    if (res.stdout && res.stdout.trim()) {
+      // What the program printed before it stopped, kept apart from the results.
+      box.appendChild(h("details", null, [h("summary", { text: "Output printed before the error" }),
+                                          h("pre", { tabindex: "0", text: res.stdout })]));
     }
     box.hidden = false;
   }
@@ -1084,22 +1237,11 @@
   }
 
   function isNum(x) { return typeof x === "number"; }
-  function fmtG(x) {
-    if (!isNum(x)) return String(x);
-    if (Number.isNaN(x)) return "nan";
-    if (!Number.isFinite(x)) return x > 0 ? "inf" : "-inf";
-    return String(Number(x.toPrecision(6)));
-  }
-  function fmtFixed(x, d) {
-    if (!isNum(x)) return String(x);
-    if (!Number.isFinite(x)) return Number.isNaN(x) ? "nan" : (x > 0 ? "inf" : "-inf");
-    return x.toFixed(d);
-  }
-  function fmtSig(x, d) {
-    if (!isNum(x) || !Number.isFinite(x)) return fmtFixed(x, 0);
-    return String(Number(x.toPrecision(d)));
-  }
-  function fmtPct(x) { return isNum(x) && Number.isFinite(x) ? (x * 100).toFixed(1) + "%" : fmtG(x); }
+  // Python's format codes (results.js), so the tables round exactly like the command line.
+  function fmtG(x) { return R.fmt.g(x); }
+  function fmtFixed(x, d) { return R.fmt.fixed(x, d); }
+  function fmtSig(x, d) { return R.fmt.g(x, d); }
+  function fmtPct(x) { return isNum(x) && Number.isFinite(x) ? R.fmt.pct(x, 1) + "%" : fmtG(x); }
   function confLabel(conf) {
     return isNum(conf) ? String(Number((conf * 100).toPrecision(4))) + "%" : "95%";
   }
@@ -1185,7 +1327,7 @@
     for (const key of Object.keys(rec)) {
       if (!used.has(key)) rows.push([key, fmtRaw(rec[key])]);
     }
-    return table("Result", rows, null, "out-epg-table");
+    return table("Full record (from the JSON output)", rows, null, "out-epg-table");
   }
 
   function herdTables(rec) {
@@ -1269,6 +1411,92 @@
     return rows;
   }
 
+  // ------------------------------------------------------------ result card
+  function cardWidth(tool) {
+    const body = $("card-" + tool + "-body");
+    const w = body ? body.clientWidth : 0;
+    return w > 0 ? w : 600;
+  }
+
+  function showCard(tool, data) {
+    const m = R.model(tool, data);
+    const card = $("card-" + tool);
+    if (!m) {
+      card.hidden = true;
+      delete state.models[tool];
+      return;
+    }
+    state.models[tool] = m;
+    card.hidden = false;
+    card.classList.add("fresh");
+    R.renderCard($("card-" + tool + "-body"), m, cardWidth(tool));
+    clearTimeout(state["freshTimer-" + tool]);
+    state["freshTimer-" + tool] = setTimeout(function () { card.classList.remove("fresh"); }, 1200);
+  }
+
+  function redraw(tool) {
+    const m = state.models[tool];
+    if (!m || $("card-" + tool).hidden) return;
+    R.redrawCharts($("card-" + tool + "-body"), m, cardWidth(tool));
+  }
+
+  function revealResults(tool) {
+    if (!STACKED.matches) return;
+    const box = $("results-" + tool);
+    const r = box.getBoundingClientRect();
+    if (r.top > window.innerHeight - 120) {
+      box.scrollIntoView({ block: "start", behavior: REDUCED.matches ? "auto" : "smooth" });
+    }
+  }
+
+  async function drawLodCurve(request, res, data) {
+    const argv = request.argv;
+    const shown = request.shown;
+    const i = argv.indexOf("--probability");
+    const chosen = i >= 0 ? argv[i + 1] : "0.5";
+    const base = i >= 0 ? argv.slice(0, i).concat(argv.slice(i + 2)) : argv.slice();
+    const baseShown = i >= 0 ? shown.slice(0, i).concat(shown.slice(i + 2)) : shown.slice();
+    const ps = CURVE_P.slice();
+    if (!ps.some(function (p) { return Number(p) === Number(chosen); })) ps.push(chosen);
+    ps.sort(function (a, b) { return Number(a) - Number(b); });
+    const note = $("curve-note");
+    const curve = [];
+    let k = 0;
+    try {
+      for (const p of ps) {
+        k += 1;
+        const display = "mcmaster-epg " + baseShown.concat(["--probability", p]).map(quote).join(" ");
+        if (Number(p) === Number(chosen)) {
+          curve.push({ p: p, stdout: res.stdout, chosen: true, display: request.display });
+          continue;
+        }
+        note.textContent = "Detection curve: point " + k + " of " + ps.length;
+        const r = await callEngine({ type: "cli", argv: base.concat(["--probability", p]),
+                                     files: request.files, outputs: [] });
+        if (r.result.exit === 0) {
+          curve.push({ p: p, stdout: r.result.stdout, chosen: false, display: display });
+        }
+        data.curve = curve.slice();
+        showCard("lod", data);
+        $("card-lod").classList.remove("fresh");
+      }
+    } finally {
+      note.textContent = "";
+    }
+    data.curve = curve;
+    showCard("lod", data);
+    const rows = curve.map(function (c) {
+      return [c.p, (c.stdout.split(/\r?\n/)[0] || ""), c.display];
+    });
+    const det = h("details", { className: "curve-points" }, [
+      h("summary", { text: "Commands behind the detection curve" }),
+      table("Points of the detection curve", rows, ["Probability", "Program output", "Command"],
+            "out-lod-curve-table")
+    ]);
+    $("out-lod-tables").appendChild(det);
+    state.runs.lod.curve = rows;
+  }
+
   // ------------------------------------------------------------ engine client
   function devPyodideBase() {
     if (LOCAL_HOSTS.indexOf(location.hostname) === -1) return null;
@@ -1287,11 +1515,34 @@
     $("engine-phase").textContent = phase || "";
   }
 
+  const STEPS = ["runtime", "packages", "site-wheel", "ready"];
+
+  function setStep(phase) {
+    const step = phase === "bridge" ? "site-wheel" : phase;
+    const at = STEPS.indexOf(step);
+    if (at === -1) return;
+    document.querySelectorAll(".engine-steps li").forEach(function (li) {
+      const i = STEPS.indexOf(li.dataset.step);
+      li.classList.toggle("done", i < at || step === "ready");
+      li.classList.toggle("active", i === at && step !== "ready");
+    });
+  }
+
+  function tickEngineClock(final) {
+    const s = (performance.now() - state.engineStart) / 1000;
+    $("engine-elapsed").textContent = (final ? "Ready in " : "") + s.toFixed(1) + " s";
+  }
+
   function startEngine(reasonText) {
     if (state.worker) state.worker.terminate();
     setEngine("loading");
     $("engine-retry").hidden = true;
     setEngineText(reasonText || LOADING_TEXT, "");
+    setStep("runtime");
+    state.engineStart = performance.now();
+    clearInterval(state.engineTimer);
+    state.engineTimer = setInterval(function () { tickEngineClock(false); }, 100);
+    tickEngineClock(false);
     let worker;
     try {
       worker = new Worker("assets/worker.js", { type: "module" });
@@ -1312,6 +1563,7 @@
 
   function fatal(message) {
     setEngine("error");
+    clearInterval(state.engineTimer);
     setEngineText("The Python engine could not be started: " + message.replace(/\.$/, "") +
                   ". Check your connection (the engine files come from cdn.jsdelivr.net) " +
                   "and reload.", "");
@@ -1321,13 +1573,17 @@
   function onWorkerMessage(worker, msg) {
     if (worker !== state.worker) return;
     if (msg.type === "status") {
+      setStep(msg.phase);
       if (msg.phase === "ready") {
         state.engineInfo = msg;
+        clearInterval(state.engineTimer);
+        tickEngineClock(true);
         setEngineText("The Python engine is ready.", "");
         const how = msg.fallback ? "(PyPI release)" : "(built from the repository)";
         $("footer-version").textContent = "mcmaster-epg " + msg.version + " " + how +
           " · Pyodide " + CONFIG.PYODIDE_VERSION + " · Python " + msg.python;
         $("cite-version").textContent = msg.version;
+        $("badge-version").textContent = "mcmaster-epg " + msg.version;
         const banner = $("fallback-banner");
         if (msg.fallback) {
           banner.textContent = "This page is running the PyPI release " + msg.version +
@@ -1390,7 +1646,8 @@
       const btn = $("run-" + tool);
       if (!btn) return;
       btn.setAttribute("aria-disabled", ready && !state.busy ? "false" : "true");
-      btn.textContent = ready ? "Run" : "Waiting for the engine";
+      btn.textContent = ready ? (state.busy && state.runningTool === tool ? "Calculating..." : "Calculate")
+                              : "Waiting for the engine";
     });
   }
 
@@ -1404,7 +1661,7 @@
       const tick = function () {
         const s = Math.floor((performance.now() - state.startedAt) / 1000);
         $("status-" + tool).textContent = "Running... " + s + " s";
-        $("job-bar-text").textContent = "Running " + tool + "... " + s + " s";
+        $("job-bar-text").textContent = "Calculating " + TOOL_NAMES[tool].toLowerCase() + "... " + s + " s";
       };
       tick();
       state.timer = setInterval(tick, 1000);
@@ -1420,6 +1677,37 @@
   }
 
   // ------------------------------------------------------------ running a tool
+  function snapshotInputs(tool) {
+    const form = $("form-" + tool);
+    const out = [];
+    form.querySelectorAll("input, select, textarea").forEach(function (el) {
+      if (el.closest("[hidden]")) return;
+      if (el.type === "radio") {
+        if (!el.checked) return;
+        const fs = el.closest(".sub") ? null : el.closest("fieldset");
+        if (fs && fs.dataset.label) out.push([fs.dataset.label, el.dataset.label]);
+        else if (el.closest(".sub")) out.push(["Profile source", el.dataset.label]);
+        return;
+      }
+      const label = el.dataset.label;
+      if (!label) return;
+      if (el.type === "checkbox") {
+        out.push([label, el.checked ? "yes" : "no"]);
+      } else if (el.type === "file") {
+        const src = fileSource(el.id);
+        if (src) out.push([label, src.name]);
+      } else if (el.tagName === "SELECT") {
+        out.push([label, el.options[el.selectedIndex] ? el.options[el.selectedIndex].text : el.value]);
+      } else if (el.value.trim() !== "") {
+        out.push([label, el.value.trim()]);
+      }
+    });
+    if (state.sessionProfile && form.querySelector('input[value="session"]:checked')) {
+      out.push(["Profile in use", state.sessionProfile.name]);
+    }
+    return out;
+  }
+
   async function runTool(tool) {
     if (state.engine !== "ready") {
       $("status-" + tool).textContent = "Waiting for the engine";
@@ -1429,16 +1717,23 @@
     clearFieldErrors(tool);
     clearOutput(tool);
     let request;
+    let command;
     if (tool === "sequential") {
       const c = collectSequential();
       if (c.errors.length) { showFieldErrors(tool, c.errors); return; }
       request = { type: "sequential", params: c.params };
+      command = c.display;
     } else {
       const built = await buildArgv(tool);
       if (built.errors.length) { showFieldErrors(tool, built.errors); return; }
       if (state.engine !== "ready" || state.busy) return;
       request = { type: "cli", argv: built.argv, files: built.files, outputs: built.outputs };
+      command = built.display;
+      Object.defineProperty(request, "display", { value: built.display, enumerable: false });
+      Object.defineProperty(request, "shown", { value: built.shown, enumerable: false });
     }
+    $("empty-" + tool).hidden = true;
+    state.runs[tool] = { command: command, inputs: snapshotInputs(tool), when: new Date() };
     setBusy(tool, true);
     try {
       const first = await callEngine(request);
@@ -1448,6 +1743,7 @@
       setBusy(tool, false);
       $("status-" + tool).textContent = (res.exit === 0 ? "Done in " : "Finished with an error in ") +
                                         secs.toFixed(1) + " s";
+      if (res.exit === 0) revealResults(tool);
     } catch (e) {
       setBusy(tool, false);
       if (e && e.kind === "stopped") {
@@ -1464,14 +1760,22 @@
   }
 
   async function handleResult(tool, request, res) {
-    const card = ["lod", "plan", "survey", "profile", "sequential"].indexOf(tool) !== -1;
-    showText(tool, res.stdout, card);
     if (res.exit !== 0) {
       showError(tool, res);
       return;
     }
+    showText(tool, res.stdout);
     showWarnings(tool, res.stderr);
+    const run = state.runs[tool];
+    run.stdout = res.stdout;
+    run.stderr = res.stderr;
+    setDownload("dl-" + tool + "-txt", tool + "-output.txt", res.stdout, "text/plain;charset=utf-8");
     const tables = $("out-" + tool + "-tables");
+    const data = { stdout: res.stdout, json: null, files: res.files || {} };
+    if (tool === "sequential") {
+      data.mode = request.params.mode;
+      data.conf = request.params.confidence;
+    }
     if (tool === "epg" || tool === "herd") {
       const wantsJson = $(tool + "-json").checked;
       const wantsTable = tool === "epg" || $("herd-tables").checked;
@@ -1487,6 +1791,7 @@
         let rec = null;
         try { rec = parseJson(jsonText); } catch (e) { rec = null; }
         if (rec && typeof rec === "object") {
+          data.json = rec;
           if (tool === "epg") tables.appendChild(epgTable(rec));
           else if (wantsJson || wantsTable) herdTables(rec).forEach(function (t) {
             tables.appendChild(t);
@@ -1499,13 +1804,8 @@
         return !(r.length === 1 && r[0] === "");
       });
       if (rows.length) {
-        const wrap = table("Results", rows.slice(1), rows[0], "out-batch-table");
-        tables.appendChild(wrap);
+        tables.appendChild(table("Results", rows.slice(1), rows[0], "out-batch-table"));
       }
-      tables.appendChild(h("details", { className: "csv-text" }, [
-        h("summary", { text: "CSV text" }), h("pre", { tabindex: "0", text: res.stdout })
-      ]));
-      $("out-batch-text").hidden = true;
       setDownload("dl-batch-csv", "results.csv", res.stdout, "text/csv;charset=utf-8");
     } else if (tool === "calibrate" || tool === "profile") {
       const files = res.files || {};
@@ -1522,6 +1822,41 @@
                     "text/markdown;charset=utf-8");
       }
     }
+    showCard(tool, data);
+    if (tool === "lod" && $("lod-curve").checked) await drawLodCurve(request, res, data);
+  }
+
+  // ------------------------------------------------------------ printable report
+  function openReport(tool) {
+    const run = state.runs[tool];
+    if (!run || run.stdout === undefined) return;
+    const info = state.engineInfo || {};
+    R.renderSheet($("report-sheet"), {
+      toolName: TOOL_NAMES[tool],
+      command: run.command,
+      commandLabel: tool === "sequential" ? "Equivalent Python" : "Equivalent command",
+      inputs: run.inputs,
+      model: state.models[tool] || null,
+      stdout: run.stdout,
+      warnings: run.stderr && run.stderr.trim() ? run.stderr : null,
+      curve: run.curve || null,
+      engine: { version: info.version, python: info.python, pyodide: info.pyodideVersion ||
+                CONFIG.PYODIDE_VERSION, fallback: info.fallback },
+      doi: CONFIG.DOI,
+      pageUrl: location.origin + location.pathname,
+      when: run.when
+    });
+    const dialog = $("report-dialog");
+    state.reportOpener = document.activeElement;
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+    $("report-print").focus();
+  }
+
+  function closeReport() {
+    const dialog = $("report-dialog");
+    if (typeof dialog.close === "function") dialog.close();
+    else dialog.removeAttribute("open");
   }
 
   // ------------------------------------------------------------ session profile
@@ -1568,12 +1903,14 @@
     input.value = "";
     $(fieldId + "-loaded-text").textContent = "Loaded: " + name;
     $(fieldId + "-loaded").hidden = false;
+    syncFileName(fieldId);
   }
 
   function clearOverride(fieldId) {
     delete state.fileOverrides[fieldId];
     const loaded = $(fieldId + "-loaded");
     if (loaded) loaded.hidden = true;
+    syncFileName(fieldId);
   }
 
   async function loadSpikedExample() {
@@ -1642,12 +1979,12 @@
     state.current = tool;
     TOOLS.forEach(function (t) {
       $("tool-" + t).hidden = t !== tool;
-      const link = document.querySelector('nav a[href="#' + t + '"]');
-      if (link) {
+      document.querySelectorAll('#tools-nav a[href="#' + t + '"]').forEach(function (link) {
         if (t === tool) link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
-      }
+      });
     });
+    redraw(tool);
     if (focus) $("h-" + tool).focus();
   }
 
@@ -1657,7 +1994,34 @@
     else showTool(state.current, false);
   }
 
+  // ------------------------------------------------------------ theme
+  const THEME_LABELS = { auto: "Automatic", light: "Light", dark: "Dark" };
+
+  function cycleTheme() {
+    const order = ["auto", "light", "dark"];
+    state.theme = order[(order.indexOf(state.theme) + 1) % order.length];
+    if (state.theme === "auto") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", state.theme);
+    $("theme-toggle-text").textContent = THEME_LABELS[state.theme];
+    $("theme-toggle").setAttribute("aria-label", "Colour theme: " +
+                                   THEME_LABELS[state.theme].toLowerCase());
+  }
+
   // ------------------------------------------------------------ wiring
+  function copyText(btn, text) {
+    const label = btn.textContent;
+    const done = function (ok) {
+      btn.textContent = ok ? "Copied" : "Select and copy";
+      setTimeout(function () { btn.textContent = label; }, 1500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); },
+                                               function () { done(false); });
+    } else {
+      done(false);
+    }
+  }
+
   function wireTool(tool) {
     const form = $("form-" + tool);
     form.addEventListener("submit", function (event) {
@@ -1665,8 +2029,9 @@
       runTool(tool);
     });
     const refresh = function (event) {
-      if (event && event.target && event.target.type === "file" && event.target.files.length) {
-        clearOverride(event.target.id);
+      if (event && event.target && event.target.type === "file") {
+        if (event.target.files.length) clearOverride(event.target.id);
+        syncFileName(event.target.id);
       }
       if (tool === "sequential") {
         if (event && event.target && event.target.id === "sequential-confidence") {
@@ -1680,19 +2045,13 @@
     form.addEventListener("change", refresh);
     $("example-" + tool).addEventListener("click", function () { fillExample(tool); });
     $("copy-" + tool).addEventListener("click", function () {
-      const text = $("cmd-" + tool).textContent;
-      const btn = $("copy-" + tool);
-      const done = function (ok) {
-        btn.textContent = ok ? "Copied" : "Select and copy";
-        setTimeout(function () { btn.textContent = "Copy"; }, 1500);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { done(true); },
-                                                 function () { done(false); });
-      } else {
-        done(false);
-      }
+      copyText($("copy-" + tool), $("cmd-" + tool).textContent);
     });
+    $("copy-out-" + tool).addEventListener("click", function () {
+      copyText($("copy-out-" + tool), $("out-" + tool + "-text").textContent);
+    });
+    $("dl-" + tool + "-txt").addEventListener("click", function () { download("dl-" + tool + "-txt"); });
+    $("report-" + tool).addEventListener("click", function () { openReport(tool); });
     form.querySelectorAll(".loaded .link-button").forEach(function (btn) {
       btn.addEventListener("click", function () {
         clearOverride(btn.id.replace(/-loaded-clear$/, ""));
@@ -1708,12 +2067,8 @@
       wireTool(tool);
     });
     TOOLS.forEach(function (tool) {
-      if (tool === "sequential") {
-        if (event && event.target && event.target.id === "sequential-confidence") {
-          state.seqConf = event.target.value;
-        }
-        updateSequentialVisibility();
-      } else updateMethodVisibility(tool);
+      if (tool === "sequential") updateSequentialVisibility();
+      else updateMethodVisibility(tool);
       updateCommand(tool);
     });
     $("batch-csv-load-example").addEventListener("click", function () {
@@ -1735,8 +2090,32 @@
       event.preventDefault();
       $("h-" + state.current).focus();
     });
+    $("theme-toggle").addEventListener("click", cycleTheme);
+    $("report-close").addEventListener("click", closeReport);
+    $("report-print").addEventListener("click", function () {
+      document.body.classList.add("printing-report");
+      window.print();
+    });
+    $("report-dialog").addEventListener("close", function () {
+      document.body.classList.remove("printing-report");
+      if (state.reportOpener && state.reportOpener.focus) state.reportOpener.focus();
+    });
+    window.addEventListener("beforeprint", function () {
+      if ($("report-dialog").open) document.body.classList.add("printing-report");
+    });
+    window.addEventListener("afterprint", function () {
+      document.body.classList.remove("printing-report");
+    });
+    let resizeTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { redraw(state.current); }, 150);
+    });
     window.addEventListener("hashchange", function () { route(true); });
     route(false);
+    if (TOOLS.indexOf(location.hash.replace(/^#/, "")) !== -1) {
+      $("tool-" + state.current).scrollIntoView({ block: "start" });
+    }
     updateRunButtons();
     startEngine();
   }

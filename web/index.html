@@ -4,111 +4,274 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Eggs per gram for the McMaster method with exact confidence limits, herd results, egg loss and sequential reading, computed in your browser by the mcmaster-epg Python package.">
+<meta name="color-scheme" content="light dark">
 <title>mcmaster-epg: EPG calculator in the browser</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='6' fill='%230B5D5B'/%3E%3Cpath d='M11.3 6v20M20.7 6v20M6 16h20' stroke='%23DCEBE8' stroke-width='1.4'/%3E%3Cellipse cx='16' cy='16' rx='3.6' ry='2.4' fill='%23F3E4C8' stroke='%23A9670F' stroke-width='1'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/config.js"></script>
+<script src="assets/charts.js" defer></script>
+<script src="assets/results.js" defer></script>
 <script src="assets/app.js" defer></script>
 </head>
 <body data-engine="loading">
 <a class="skip-link" id="skip-link" href="#main">Skip to the tool</a>
 
-<header class="site-header">
-  <h1>mcmaster-epg in your browser</h1>
-  <p class="lead">Eggs per gram for the McMaster method with exact confidence limits, herd results, egg loss and sequential reading. The calculations are done by the real mcmaster-epg Python package, running inside your browser.</p>
-  <p class="disclaimer">Research and teaching tool; results are only as good as the method profile and the counts. See the <a href="https://github.com/maciejkochanowski/mcmaster-epg#readme" rel="noopener">documentation</a> for assumptions and limits.</p>
-</header>
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <p class="brand"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1.5" y="1.5" width="21" height="21" rx="4.5" class="bm-frame"/><path d="M8.5 4.5v15M15.5 4.5v15" class="bm-lane"/><ellipse cx="12" cy="12.5" rx="2.6" ry="1.8" class="bm-egg"/></svg><span>mcmaster-epg</span></p>
+    <ul class="topbar-links">
+      <li><a href="https://github.com/maciejkochanowski/mcmaster-epg#readme" rel="noopener">Documentation</a></li>
+      <li><a href="https://github.com/maciejkochanowski/mcmaster-epg" rel="noopener">Source code</a></li>
+      <li><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Colour theme: automatic"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" class="tt-ring"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" class="tt-half"/></svg><span id="theme-toggle-text">Automatic</span></button></li>
+    </ul>
+  </div>
+</div>
 
-<aside id="privacy" class="privacy" role="note">
-  <p><strong>Privacy:</strong> everything you type or upload is processed on your device. Nothing is sent to any server, and the page uses no cookies, no analytics and no local storage. Your browser downloads the Python runtime (Pyodide, with NumPy and SciPy) from cdn.jsdelivr.net when the page opens; that request carries no data from you.</p>
-</aside>
+<header class="site-header">
+  <div class="wrap hero">
+    <div class="hero-text">
+      <h1>Eggs per gram, with exact confidence limits</h1>
+      <p class="lead">For McMaster counts of single samples, herds and sequential readings, with correction for egg loss, calculated by the real mcmaster-epg Python package running inside your browser.</p>
+
+      <div class="engine" id="engine-panel">
+        <div id="engine-status" class="engine-status" role="status">
+          <span class="engine-dot" aria-hidden="true"></span>
+          <span id="engine-status-text">Loading the Python engine...</span>
+          <span id="engine-phase" class="engine-phase"></span>
+          <button type="button" id="engine-retry" class="small-button" hidden>Try again</button>
+        </div>
+        <ol class="engine-steps" aria-hidden="true">
+          <li data-step="runtime">Python</li>
+          <li data-step="packages">NumPy, SciPy</li>
+          <li data-step="site-wheel">mcmaster-epg</li>
+          <li data-step="ready">Ready</li>
+        </ol>
+        <p class="engine-meta"><span id="engine-elapsed" aria-hidden="true">0.0 s</span><span id="engine-note">First visit about 10 to 20 seconds; later visits use the browser cache.</span></p>
+      </div>
+
+      <ul class="badges">
+        <li><span class="badge" id="badge-version">mcmaster-epg</span></li>
+        <li><a class="badge badge-link" href="https://doi.org/10.5281/zenodo.24662026" rel="noopener">DOI 10.5281/zenodo.24662026</a></li>
+        <li><a class="badge badge-link" href="https://pypi.org/project/mcmaster-epg/" rel="noopener">PyPI</a></li>
+        <li><a class="badge badge-link" href="https://github.com/maciejkochanowski/mcmaster-epg/blob/main/LICENSE" rel="noopener">MIT licence</a></li>
+      </ul>
+    </div>
+
+    <figure class="hero-figure" aria-hidden="true">
+      <svg class="chamber" viewBox="0 0 520 400" focusable="false">
+        <defs>
+          <clipPath id="cell-a"><rect x="34" y="176" width="160" height="176" rx="8"/></clipPath>
+          <clipPath id="cell-b"><rect x="210" y="176" width="160" height="176" rx="8"/></clipPath>
+          <clipPath id="lens-clip"><circle cx="392" cy="138" r="118"/></clipPath>
+          <radialGradient id="lens-light" cx="0.42" cy="0.38" r="0.7">
+            <stop offset="0" class="lens-stop-a"/>
+            <stop offset="1" class="lens-stop-b"/>
+          </radialGradient>
+        </defs>
+        <rect class="ch-slide" x="16" y="156" width="372" height="214" rx="14"/>
+        <rect class="ch-slide-edge" x="23" y="163" width="358" height="200" rx="10"/>
+        <rect class="ch-well" x="34" y="176" width="160" height="176" rx="8"/>
+        <rect class="ch-grid" x="44" y="192" width="140" height="140"/>
+        <path class="ch-lane" d="M67.3 192v140M90.7 192v140M114 192v140M137.3 192v140M160.7 192v140"/>
+        <rect class="ch-well" x="210" y="176" width="160" height="176" rx="8"/>
+        <rect class="ch-grid" x="220" y="192" width="140" height="140"/>
+        <path class="ch-lane" d="M243.3 192v140M266.7 192v140M290 192v140M313.3 192v140M336.7 192v140"/>
+        <g clip-path="url(#cell-a)">
+          <g class="egg egg-1"><g transform="translate(78 228) rotate(-18)"><ellipse class="egg-shell" rx="8.6" ry="5.2"/><circle class="egg-cell" cx="-1.8" cy="0" r="1.5"/><circle class="egg-cell" cx="1.6" cy="0.4" r="1.5"/></g></g>
+          <g class="egg egg-2"><g transform="translate(150 286) rotate(30)"><path class="egg-shell" d="M-8.6 0C-8.6-3.6-4.7-4.8 0-4.8S8.6-3.6 8.6 0 4.7 4.8 0 4.8-8.6 3.6-8.6 0Z"/><rect class="egg-plug" x="-10.6" y="-1.4" width="2.6" height="2.8" rx="1"/><rect class="egg-plug" x="8" y="-1.4" width="2.6" height="2.8" rx="1"/></g></g>
+          <g class="egg egg-3"><g transform="translate(104 312)"><circle class="egg-shell egg-thick" r="6.6"/><circle class="egg-inner" r="4"/></g></g>
+        </g>
+        <g clip-path="url(#cell-b)">
+          <g class="egg egg-4"><g transform="translate(246 252) rotate(12)"><circle class="egg-shell egg-thick" r="6.4"/><circle class="egg-inner" r="3.9"/></g></g>
+          <g class="egg egg-5"><g transform="translate(330 306) rotate(-34)"><ellipse class="egg-shell" rx="8.8" ry="5.2"/><circle class="egg-cell" cx="-2" cy="0" r="1.4"/><circle class="egg-cell" cx="1.2" cy="-0.9" r="1.4"/><circle class="egg-cell" cx="2.4" cy="1.2" r="1.3"/></g></g>
+        </g>
+        <circle class="lens-spot" cx="292" cy="236" r="19"/>
+        <path class="lens-ray" d="M305.4 249.3L474.7 222.7M278.6 222.7L309.3 53.3"/>
+        <circle class="lens-shadow" cx="392" cy="142" r="118"/>
+        <g clip-path="url(#lens-clip)">
+          <rect x="270" y="16" width="250" height="250" fill="url(#lens-light)"/>
+          <path class="lens-lane" d="M322 16v250M392 16v250M462 16v250"/>
+          <path class="lens-edge" d="M270 46h250"/>
+          <g class="egg egg-6"><g transform="translate(352 118)">
+            <circle class="egg-shell egg-thick-l" r="29"/>
+            <circle class="egg-inner-l" r="20.5"/>
+            <circle class="egg-pit" cx="-15" cy="-18" r="1.7"/><circle class="egg-pit" cx="3" cy="-25" r="1.7"/><circle class="egg-pit" cx="19" cy="-15" r="1.7"/><circle class="egg-pit" cx="24.5" cy="3" r="1.7"/><circle class="egg-pit" cx="16" cy="19.5" r="1.7"/><circle class="egg-pit" cx="-2" cy="25" r="1.7"/><circle class="egg-pit" cx="-19" cy="16" r="1.7"/><circle class="egg-pit" cx="-25" cy="-2" r="1.7"/>
+            <circle class="egg-yolk" r="14"/>
+          </g></g>
+          <g class="egg egg-7"><g transform="translate(436 190) rotate(-28)">
+            <path class="egg-shell egg-thick-m" d="M-27 0C-27-10.5-15-13.5 0-13.5S27-10.5 27 0 15 13.5 0 13.5-27 10.5-27 0Z"/>
+            <rect class="egg-plug" x="-33" y="-4.5" width="7.5" height="9" rx="3"/>
+            <rect class="egg-plug" x="25.5" y="-4.5" width="7.5" height="9" rx="3"/>
+            <ellipse class="egg-yolk" rx="18" ry="8"/>
+          </g></g>
+          <g class="egg egg-8"><g transform="translate(437 92) rotate(16)">
+            <ellipse class="egg-shell" rx="28" ry="16.5"/>
+            <circle class="egg-cell-l" cx="-9" cy="-3.5" r="5"/><circle class="egg-cell-l" cx="0.5" cy="-6" r="5"/><circle class="egg-cell-l" cx="9.5" cy="-2" r="5"/><circle class="egg-cell-l" cx="-4.5" cy="5.5" r="5"/><circle class="egg-cell-l" cx="5.5" cy="6" r="5"/><circle class="egg-cell-l" cx="14" cy="5.5" r="4"/><circle class="egg-cell-l" cx="-14" cy="5" r="4"/>
+          </g></g>
+        </g>
+        <circle class="lens-ring" cx="392" cy="138" r="118"/>
+        <circle class="lens-ring-in" cx="392" cy="138" r="112"/>
+      </svg>
+      <figcaption class="hero-caption">A McMaster chamber with one field magnified: eggs of <i>Toxocara</i>, <i>Trichuris</i> and a strongyle type, floated up to the engraved grid.</figcaption>
+    </figure>
+
+    <div class="hero-foot">
+      <aside id="privacy" class="privacy" role="note">
+        <p><strong>Privacy:</strong> everything you type or upload is processed on your device. Nothing is sent to any server, and the page uses no cookies, no analytics and no local storage. Your browser downloads the Python runtime (Pyodide, with NumPy and SciPy) from cdn.jsdelivr.net when the page opens; that request carries no data from you.</p>
+      </aside>
+      <p class="disclaimer">Research and teaching tool; results are only as good as the method profile and the counts. See the <a href="https://github.com/maciejkochanowski/mcmaster-epg#readme" rel="noopener">documentation</a> for assumptions and limits.</p>
+    </div>
+  </div>
+</header>
 
 <noscript><p class="noscript">This tool needs JavaScript and WebAssembly.</p></noscript>
 
-<div id="engine-status" class="engine-status" role="status">
-  <span class="spinner" aria-hidden="true"></span>
-  <span id="engine-status-text">Loading the Python engine (first visit about 10 to 20 seconds, later visits use the browser cache)...</span>
-  <span id="engine-phase" class="engine-phase"></span>
-  <button type="button" id="engine-retry" hidden>Try again</button>
-</div>
-<div id="fallback-banner" class="banner" role="status" hidden></div>
-<div id="session-profile" class="session-profile" role="status" hidden>
-  <span id="session-profile-text"></span>
-  <button type="button" id="session-profile-clear" class="link-button">clear</button>
+<div class="wrap notices">
+  <div id="fallback-banner" class="banner" role="status" hidden></div>
+  <div id="session-profile" class="session-profile" role="status" hidden>
+    <span id="session-profile-text"></span>
+    <button type="button" id="session-profile-clear" class="link-button">clear</button>
+  </div>
 </div>
 
-<nav aria-label="Tools" class="tools-nav">
-  <ul>
-    <li><a href="#epg">Sample EPG</a></li>
-    <li><a href="#lod">Detection limit</a></li>
-    <li><a href="#plan">Replicates</a></li>
-    <li><a href="#herd">Herd</a></li>
-    <li><a href="#survey">Survey size</a></li>
-    <li><a href="#batch">Batch (CSV)</a></li>
-    <li><a href="#calibrate">Calibrate</a></li>
-    <li><a href="#profile">Method profile</a></li>
-    <li><a href="#sequential">Sequential reading</a></li>
+<nav aria-label="Tools" class="tools-nav wrap" id="tools-nav">
+  <h2 class="nav-title">Choose a task</h2>
+  <ul class="task-list">
+    <li><a href="#epg" class="task">
+      <svg class="task-glyph" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="6" y="6" width="36" height="36" rx="3" class="tg-frame"/><path d="M18 6v36M30 6v36" class="tg-line"/><ellipse cx="24" cy="25" rx="5.2" ry="3.4" class="tg-egg"/></svg>
+      <span class="task-name">One sample</span>
+      <span class="task-desc">EPG with exact confidence limits, replicate readings and correction for egg loss.</span>
+      <code class="task-cmd">epg</code>
+    </a></li>
+    <li><a href="#herd" class="task">
+      <svg class="task-glyph" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="10" cy="12" r="4" class="tg-dot"/><circle cx="24" cy="12" r="4" class="tg-dot tg-on"/><circle cx="38" cy="12" r="4" class="tg-dot"/><circle cx="10" cy="24" r="4" class="tg-dot tg-on"/><circle cx="24" cy="24" r="4" class="tg-dot"/><circle cx="38" cy="24" r="4" class="tg-dot"/><circle cx="10" cy="36" r="4" class="tg-dot"/><circle cx="24" cy="36" r="4" class="tg-dot"/><circle cx="38" cy="36" r="4" class="tg-dot tg-on"/></svg>
+      <span class="task-name">Herd</span>
+      <span class="task-desc">Positive animals, mean EPG and the share of animals above EPG thresholds, from one count per animal.</span>
+      <code class="task-cmd">herd</code>
+    </a></li>
+    <li><a href="#sequential" class="task">
+      <svg class="task-glyph" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="5" y="30" width="11" height="12" rx="2" class="tg-frame"/><rect x="18.5" y="20" width="11" height="22" rx="2" class="tg-frame"/><rect x="32" y="8" width="11" height="34" rx="2" class="tg-frame tg-fill"/></svg>
+      <span class="task-name">Sequential reading</span>
+      <span class="task-desc">EPG when the reading stops at the grids, the whole chamber or the slide.</span>
+      <code class="task-cmd">sequential</code>
+    </a></li>
   </ul>
+  <div class="more-tools">
+    <h3 class="more-title">More tools</h3>
+    <ul class="more-list">
+      <li><a href="#lod"><span>Detection limit</span> <code>lod</code></a></li>
+      <li><a href="#plan"><span>Replicates</span> <code>plan</code></a></li>
+      <li><a href="#survey"><span>Survey size</span> <code>survey</code></a></li>
+      <li><a href="#batch"><span>Batch (CSV)</span> <code>batch</code></a></li>
+      <li><a href="#calibrate"><span>Calibrate</span> <code>calibrate</code></a></li>
+      <li><a href="#profile"><span>Method profile</span> <code>profile</code></a></li>
+    </ul>
+  </div>
 </nav>
 
-<main id="main">
+<main id="main" class="wrap">
   <section id="tool-epg" class="tool" aria-labelledby="h-epg" hidden>
-    <h2 id="h-epg" tabindex="-1">Sample EPG</h2>
-    <p class="intro">Eggs per gram of one sample with exact confidence limits, from one or more readings; with a method profile also corrected for egg loss, with detection limits. Command <code>mcmaster-epg epg</code>.</p>
+    <div class="tool-head">
+      <h2 id="h-epg" tabindex="-1">One sample</h2>
+      <code class="tool-cmd">mcmaster-epg epg</code>
+      <p class="intro">Eggs per gram of one faecal sample with exact confidence limits, from one or more readings. With a source of egg loss it also gives the corrected EPG and the detection limits.</p>
+    </div>
   </section>
   <section id="tool-lod" class="tool" aria-labelledby="h-lod" hidden>
-    <h2 id="h-lod" tabindex="-1">Detection limit</h2>
-    <p class="intro">Eggs per gram detected with a given probability. Command <code>mcmaster-epg lod</code>.</p>
+    <div class="tool-head">
+      <h2 id="h-lod" tabindex="-1">Detection limit</h2>
+      <code class="tool-cmd">mcmaster-epg lod</code>
+      <p class="intro">The eggs per gram that this method detects with a given probability.</p>
+    </div>
   </section>
   <section id="tool-plan" class="tool" aria-labelledby="h-plan" hidden>
-    <h2 id="h-plan" tabindex="-1">Replicates</h2>
-    <p class="intro">Replicate counts needed for a target coefficient of variation. Command <code>mcmaster-epg plan</code>.</p>
+    <div class="tool-head">
+      <h2 id="h-plan" tabindex="-1">Replicates</h2>
+      <code class="tool-cmd">mcmaster-epg plan</code>
+      <p class="intro">How many replicate counts are needed to reach a target precision at a given EPG.</p>
+    </div>
   </section>
   <section id="tool-herd" class="tool" aria-labelledby="h-herd" hidden>
-    <h2 id="h-herd" tabindex="-1">Herd</h2>
-    <p class="intro">Herd results from one count per animal: positives, mean EPG and the fraction of animals at or above EPG thresholds. Command <code>mcmaster-epg herd</code>.</p>
+    <div class="tool-head">
+      <h2 id="h-herd" tabindex="-1">Herd</h2>
+      <code class="tool-cmd">mcmaster-epg herd</code>
+      <p class="intro">From one count per animal: positive animals, the mean EPG and the share of animals at or above EPG thresholds.</p>
+    </div>
   </section>
   <section id="tool-survey" class="tool" aria-labelledby="h-survey" hidden>
-    <h2 id="h-survey" tabindex="-1">Survey size</h2>
-    <p class="intro">Animals to examine to find a positive. Command <code>mcmaster-epg survey</code>.</p>
+    <div class="tool-head">
+      <h2 id="h-survey" tabindex="-1">Survey size</h2>
+      <code class="tool-cmd">mcmaster-epg survey</code>
+      <p class="intro">How many animals to examine to find at least one positive.</p>
+    </div>
   </section>
   <section id="tool-batch" class="tool" aria-labelledby="h-batch" hidden>
-    <h2 id="h-batch" tabindex="-1">Batch (CSV)</h2>
-    <p class="intro">Results for many samples from a CSV file. Command <code>mcmaster-epg batch</code>.</p>
+    <div class="tool-head">
+      <h2 id="h-batch" tabindex="-1">Batch (CSV)</h2>
+      <code class="tool-cmd">mcmaster-epg batch</code>
+      <p class="intro">Results for many samples at once, from a CSV file.</p>
+    </div>
   </section>
   <section id="tool-calibrate" class="tool" aria-labelledby="h-calibrate" hidden>
-    <h2 id="h-calibrate" tabindex="-1">Calibrate</h2>
-    <p class="intro">Method profile from one's own spiked samples. Command <code>mcmaster-epg calibrate</code>.</p>
+    <div class="tool-head">
+      <h2 id="h-calibrate" tabindex="-1">Calibrate</h2>
+      <code class="tool-cmd">mcmaster-epg calibrate</code>
+      <p class="intro">A method profile (recovery, dispersion and detection limits) from your own spiked samples.</p>
+    </div>
   </section>
   <section id="tool-profile" class="tool" aria-labelledby="h-profile" hidden>
-    <h2 id="h-profile" tabindex="-1">Method profile</h2>
-    <p class="intro">Show a method profile or write it to a file. Command <code>mcmaster-epg profile</code>.</p>
+    <div class="tool-head">
+      <h2 id="h-profile" tabindex="-1">Method profile</h2>
+      <code class="tool-cmd">mcmaster-epg profile</code>
+      <p class="intro">Show the parameters of a method, or save them as a profile file for the other tools.</p>
+    </div>
   </section>
   <section id="tool-sequential" class="tool" aria-labelledby="h-sequential" hidden>
-    <h2 id="h-sequential" tabindex="-1">Sequential reading</h2>
-    <p class="intro notice">Library function: the package has no command-line subcommand for the sequential protocol yet. This form calls <code>sequential_epg</code>, <code>protocol_lod</code>, <code>stage_probabilities</code> and <code>check_record</code> directly.</p>
+    <div class="tool-head">
+      <h2 id="h-sequential" tabindex="-1">Sequential reading</h2>
+      <code class="tool-cmd">sequential_epg</code>
+      <p class="intro notice">Library function: the package has no command-line subcommand for the sequential protocol yet. This form calls <code>sequential_epg</code>, <code>protocol_lod</code>, <code>stage_probabilities</code> and <code>check_record</code> directly.</p>
+    </div>
   </section>
 </main>
 
 <div class="job-bar" id="job-bar" hidden>
+  <span class="job-pulse" aria-hidden="true"></span>
   <span id="job-bar-text"></span>
   <button type="button" id="stop" hidden>Stop</button>
 </div>
 
+<dialog id="report-dialog" class="report-dialog" aria-labelledby="report-title">
+  <div class="report-toolbar">
+    <p class="report-toolbar-title">Printable report</p>
+    <button type="button" id="report-print" class="primary">Print or save as PDF</button>
+    <button type="button" id="report-close" class="secondary">Close</button>
+  </div>
+  <article class="sheet" id="report-sheet"></article>
+</dialog>
+
 <footer id="footer" class="site-footer">
-  <p id="footer-version">mcmaster-epg (loading)</p>
-  <p>Cite: Kochanowski M, Dąbrowska J. mcmaster-epg, version <span id="cite-version">(loading)</span>. Zenodo; 2026. <a href="https://doi.org/10.5281/zenodo.24662026" rel="noopener">https://doi.org/10.5281/zenodo.24662026</a> (concept DOI, resolves to the latest version).</p>
-  <ul class="footer-links">
-    <li><a href="https://github.com/maciejkochanowski/mcmaster-epg" rel="noopener">GitHub repository</a></li>
-    <li><a href="https://pypi.org/project/mcmaster-epg/" rel="noopener">PyPI</a></li>
-    <li><a href="https://github.com/maciejkochanowski/mcmaster-epg#readme" rel="noopener">Documentation</a></li>
-    <li><a href="https://github.com/maciejkochanowski/mcmaster-epg/blob/main/CHANGELOG.md" rel="noopener">Changelog</a></li>
-    <li><a href="https://github.com/maciejkochanowski/mcmaster-epg/blob/main/LICENSE" rel="noopener">Licence: MIT</a></li>
-    <li><a href="https://github.com/maciejkochanowski/mcmaster-epg/tree/main/validation" rel="noopener">Validation reports</a></li>
-  </ul>
-  <p>No cookies, no analytics, no data leaves your browser.</p>
+  <div class="wrap footer-grid">
+    <div class="footer-cite">
+      <h2 class="footer-title">How to cite</h2>
+      <p class="citation">Kochanowski M, Dąbrowska J. mcmaster-epg, version <span id="cite-version">(loading)</span>. Zenodo; 2026. <a href="https://doi.org/10.5281/zenodo.24662026" rel="noopener">https://doi.org/10.5281/zenodo.24662026</a> (concept DOI, resolves to the latest version).</p>
+      <p id="footer-version" class="footer-version">mcmaster-epg (loading)</p>
+    </div>
+    <div class="footer-links-wrap">
+      <h2 class="footer-title">Links</h2>
+      <ul class="footer-links">
+        <li><a href="https://github.com/maciejkochanowski/mcmaster-epg" rel="noopener">GitHub repository</a></li>
+        <li><a href="https://pypi.org/project/mcmaster-epg/" rel="noopener">PyPI</a></li>
+        <li><a href="https://github.com/maciejkochanowski/mcmaster-epg#readme" rel="noopener">Documentation</a></li>
+        <li><a href="https://github.com/maciejkochanowski/mcmaster-epg/blob/main/CHANGELOG.md" rel="noopener">Changelog</a></li>
+        <li><a href="https://github.com/maciejkochanowski/mcmaster-epg/blob/main/LICENSE" rel="noopener">Licence: MIT</a></li>
+        <li><a href="https://github.com/maciejkochanowski/mcmaster-epg/tree/main/validation" rel="noopener">Validation reports</a></li>
+      </ul>
+    </div>
+    <p class="footer-privacy">No cookies, no analytics, no data leaves your browser.</p>
+  </div>
 </footer>
 </body>
 </html>
