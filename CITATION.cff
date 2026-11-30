@@ -32,6 +32,9 @@ authors:
     email: maciej.kochanowski@piwet.pulawy.pl
     orcid: "https://orcid.org/0000-0002-9982-3028"
     affiliation: "Department of Bacteriology and Bacterial Animal Diseases, National Veterinary Research Institute, 57 Partyzantów Avenue, 24-100 Puławy, Poland"
+  - family-names: Dąbrowska
+    given-names: Joanna
+    affiliation: "Department of Virology and Viral Diseases of Animals, National Veterinary Research Institute, 57 Partyzantów Avenue, 24-100 Puławy, Poland"
 references:
   - type: article
     title: "Analysis of the accuracy and precision of the McMaster method in detection of the eggs of Toxocara and Trichuris species (Nematoda) in dog faeces"
