@@ -885,14 +885,14 @@ def flow_data():
         "Interval: exact Poisson, or negative binomial with dispersion k; it does not include "
         "the uncertainty of r or k."],
         [f"{cor}; f_{{c}} = {fmt_n(d['factor_corrected'])} (published factor), k = {k:.1f}"])
-    lod = ("Limits of detection LOD_{p}: the EPG detected with probability p (0.5 or 0.95) in a single "
+    lod = ("Limits of detection LOD_{π}: the EPG detected with probability π (0.5 or 0.95) in a single "
            "examination", [
-        "Entered profiles: LOD_{p} = f × m_{p}(k) / r, with m_{p}(k) = "
-        f"k[(1{NB}−{NB}p)^{{−1/k}}{NB}−{NB}1].",
+        "Entered profiles: LOD_{π} = f × m_{π}(k) / r, with m_{π}(k) = "
+        f"k[(1{NB}−{NB}π)^{{−1/k}}{NB}−{NB}1].",
         "Calibrated profiles: the same model fitted to the raw counts.",
         "Built-in profiles: a detection curve with shape s, fitted to the published share of "
         "positive samples: "
-        f"LOD_{{p}} = LOD50 × (−ln(1{NB}−{NB}p){NB}/{NB}ln{NB}2)^{{1/s}}."],
+        f"LOD_{{π}} = LOD50 × (−ln(1{NB}−{NB}π){NB}/{NB}ln{NB}2)^{{1/s}}."],
         [f"Built-in profile, fitted detection curve: LOD50 {d['lod50']:.0f} EPG, "
          f"LOD95 {d['lod95']:.0f} EPG"])
     return count, nominal, corrected, lod

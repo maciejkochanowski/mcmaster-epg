@@ -166,7 +166,7 @@ text = "A reading with at least one egg counted. The package assumes that there 
 
 [[guidelines.definitions.items]]
 term = "LOD50 and LOD95"
-text = "The EPG detected (count ≥ 1) in 50% and in 95% of single examinations. Under the count model LOD~p~ = f × m~p~(k) / r, where m~p~(k) is the mean count at which P(count ≥ 1) = p. The *published LOD* of the reference study is a different quantity: the lowest spiking level at which eggs were found in at least half of the replicates of that level."
+text = "The EPG detected (count ≥ 1) in 50% and in 95% of single examinations; π denotes this probability of detection, not to be confused with the grid share p. How LOD~π~ is obtained depends on the kind of profile. *Built-in profiles*: from a detection curve with shape s fitted to the published share of positive spiked samples, LOD~π~ = LOD50 × (−ln(1 − π) / ln 2)^1/s^. *Entered profiles*: from the count model, LOD~π~ = f × m~π~(k) / r, where m~π~(k) = k[(1 − π)^−1/k^ − 1] is the mean count at which P(count ≥ 1) = π. *Calibrated profiles*: the same count model fitted to the raw counts of the spiked samples (GL6). The *published LOD* of the reference study is a different quantity: the lowest spiking level at which eggs were found in at least half of the replicates of that level."
 
 [[guidelines.definitions.items]]
 term = "Quantitative range"
@@ -190,7 +190,7 @@ text = "Reading in up to three stages, two grids, the whole chamber of the same 
 
 [[guidelines.definitions.items]]
 term = "Share p"
-text = "In the sequential protocol, the share of the eggs of one chamber filling that lie on the two grids."
+text = "In the sequential protocol, the share of the eggs of one chamber filling that lie on the two grids (not the probability of detection π)."
 
 [[guidelines.definitions.items]]
 term = "Confidence level; exact interval"
@@ -234,7 +234,7 @@ examples = [
 ]
 notes = [
   "The built-in profiles describe one laboratory, one chamber type (FiBL), three egg types and dog and pig faeces. For any other procedure enter or calibrate a profile (Section B).",
-  "Values as printed by `mcmaster-epg profile`: recovery and k to three significant digits, LOD50 and LOD95 to one decimal. *none (Poisson)*: no overdispersion was found, so k is infinite; *inf*: the 95% range of k has no upper limit.",
+  "Values as printed by `mcmaster-epg profile`: recovery and k to three significant digits, LOD50 and LOD95 to one decimal. *none (Poisson)*: no overdispersion was found, so k is infinite; ∞ (printed `inf` by the program): the 95% range of k has no upper limit.",
   "The tables of Kochanowski et al. (2013) name the species *Trichuris ovis*; the title of the paper refers to *Trichuris* species. This protocol writes *Trichuris* spp.; the command-line value is `trichuris`. On the origin of these eggs and its consequence for the profiles, see GL8.",
 ]
 
@@ -251,7 +251,7 @@ text = "The nominal EPG is the count times the factor. Its interval is the exact
 
 [[guidelines.statistics.paragraphs]]
 title = "Negative binomial interval"
-text = "When the profile has a finite dispersion k (variance = mean + mean^2^/k), the interval of the corrected EPG is obtained by exact inversion of the negative binomial distribution, so it includes the variation between preparations. Replicate readings of one sample are pooled. The Poisson interval is too narrow when samples differ more than counting error explains."
+text = "When the profile has a finite dispersion k (variance = mean + mean^2^/k), the interval of the corrected EPG is obtained by exact inversion of the negative binomial distribution, so it includes the variation between preparations; it does not include the uncertainty of the recovery or of k. Replicate readings of one sample are pooled. The Poisson interval is too narrow when samples differ more than counting error explains."
 
 [[guidelines.statistics.paragraphs]]
 title = "Index of dispersion"
@@ -267,7 +267,7 @@ text = "Counts of spiked samples are fitted by maximum likelihood. Recovery, k a
 
 [[guidelines.statistics.paragraphs]]
 title = "Limits of detection"
-text = "LOD~p~ = f × m~p~(k) / r, with m~p~(k) the mean count at which P(count ≥ 1) = p. Calibrated profiles take the limits from the count model fitted to the raw counts (profile likelihood); built-in profiles from the detection curve fitted to the published share of positive spiked samples; entered profiles from the count model with the entered recovery and k. Without a profile, `lod` gives the Poisson limit of the nominal method, which is lower than the observed one."
+text = "With π the probability of detection (0.5 or 0.95), entered profiles give LOD~π~ = f × m~π~(k) / r, where m~π~(k) = k[(1 − π)^−1/k^ − 1] is the mean count at which P(count ≥ 1) = π. Calibrated profiles take the limits from the same count model fitted to the raw counts (profile likelihood). Built-in profiles take them from the detection curve fitted to the published share of positive spiked samples, LOD~π~ = LOD50 × (−ln(1 − π) / ln 2)^1/s^, with s the shape of the curve. Without a profile, `lod` gives the Poisson limit of the nominal method, which is lower than the observed one."
 
 [[guidelines.statistics.paragraphs]]
 title = "Detection curve"
@@ -316,7 +316,7 @@ items = [
   "*Trichuris* spp.: the *Trichuris* eggs of the reference study were eggs of *T. ovis* from females taken from the caecum of experimentally infected mice, spiked into dog faeces {{ref:kochanowski2013}}. Neither the dog whipworm *T. vulpis* nor samples from naturally infected dogs were tested. The built-in *Trichuris* spp. profiles are therefore an extrapolation, to be confirmed locally, for example by calibration with spiked samples (step B3).",
   "Detection limits above the highest spiking level ({{par:max_level}} for the built-in profiles) are extrapolations; the output marks them.",
   "The published whole-chamber factors are 1/slope of regressions with a positive intercept; as plain multipliers they overestimate, most at low counts.",
-  "Without `--recovery-ci` and `--k-ci`, entered parameters are treated as known and the intervals do not include their uncertainty.",
+  "Without `--recovery-ci` and `--k-ci` the limits of detection and the herd and survey results treat entered parameters as known. The interval of the corrected EPG never includes the uncertainty of recovery or k, with or without these options.",
   "The model check of the herd analysis detects strongly bimodal herds but not every departure from the gamma distribution. The limits without assumptions need no such check, but they are wide.",
   "Prevalence of infection has no upper limit without assumptions: an animal with a very low EPG is almost always negative, so negative results never exclude that all animals are infected.",
   "Sequential protocol: the package does not estimate p from data. The derived value follows from the recoveries of the profiles; if the grids hold a different share of the chamber's eggs in your laboratory, give p explicitly.",
@@ -466,7 +466,7 @@ The software is a research and teaching tool. Its results are only as good as th
 
 [[before_start.items]]
 title = "Define the question"
-text = "Use the decision guide below ({{figref:decision-tree}}) to match the question to a task, a command and the steps of this protocol."
+text = "Use the decision guide below ({{tabref:decision-guide}}, {{figref:decision-tree}}) to match the question to a task, a command and the steps of this protocol."
 
 [[before_start.items]]
 title = "Obtain the counts and record the method"
@@ -478,7 +478,7 @@ text = "Built in only if the method equals the procedure of the reference study 
 
 [[before_start.items]]
 title = "Install or open the software"
-text = "Install with `pip install mcmaster-epg` and check the version with `python -c \"import mcmaster_epg; print(mcmaster_epg.__version__)\"`, which should print `1.1.0`. Alternatively open the browser application and wait until its buttons read *Calculate*."
+text = "Install with `pip install mcmaster-epg` and check the version with `python -c \"import mcmaster_epg; print(mcmaster_epg.__version__)\"`, which should print `1.1.0` (software in {{tabref:software}}). Alternatively open the browser application and wait until its buttons read *Calculate*."
 
 [[before_start.items]]
 title = "Prepare the input table"
@@ -589,7 +589,7 @@ The counts come from the bench and follow P1. Steps A1 to A4 define what this pr
 id = "A1"
 title = "Take the inputs from the bench record"
 purpose = "Give every sample one unambiguous input for the calculations."
-action = "Obtain the counts by the laboratory protocol P1, {{p1}}, and take from its record sheet (P1, step 16): the counting variant, the raw count per egg type, the number of readings, the host and faeces, the egg type and the method profile to be used. The counting areas of the two-cell McMaster chamber, one grid (the engraved grid of one cell), two grids (one in each cell), whole chamber (whole area of both cells) and flotation slide, are shown in {{p1fig:2}} and defined in GL3."
+action = "Obtain the counts by the laboratory protocol P1, {{p1}}, and take from its record sheet (P1, step 16; {{tabref:materials}}): the counting variant, the raw count per egg type, the number of readings, the host and faeces, the egg type and the method profile to be used. The counting areas of the two-cell McMaster chamber, one grid (the engraved grid of one cell), two grids (one in each cell), whole chamber (whole area of both cells) and flotation slide, are shown in {{p1fig:2}} and defined in GL3."
 click_path = "Browser application → One sample (`#epg`): Eggs counted (the raw counts), Counting factor → Counting variant, Egg loss and dispersion → Built-in parasite and faeces (egg type and faeces) or Method profile file."
 expected = "An input table with one row per sample: sample, counting variant, egg type, faeces, number of readings and raw counts. For sample D-017 of P1, which Section C continues: whole chamber, *Toxocara canis*, dog, one reading, 6 eggs."
 note = "Egg types without a built-in profile are analysed with the nominal method or with an entered or calibrated profile (Section B)."
@@ -679,7 +679,7 @@ The first command describes and saves the profile; the second applies the same p
 
 {{out:E11}}
 """
-note = "Without `--recovery-ci` and `--k-ci` the parameters are treated as known, and the intervals omit their uncertainty. Entered 95% intervals are converted to other levels assuming a normal distribution of the logarithm of the parameter. When no interval of k is given, its range collapses to the point value, as the first line of the output shows."
+note = "`--recovery-ci` and `--k-ci` affect only the limits of detection and the herd and survey results; without them these treat the parameters as known. The interval of the corrected EPG is the same with or without them: it never includes the uncertainty of recovery or k. Entered 95% intervals are converted to other levels assuming a normal distribution of the logarithm of the parameter. When no interval of k is given, its range collapses to the point value, as the first line of the output shows."
 software_link = { label = "Open the One sample form", url = "https://maciejkochanowski.github.io/mcmaster-epg/#epg" }
 
 [[section.step]]
@@ -740,7 +740,7 @@ note = "The JSON file holds the factor, the parameters with their ranges and the
 id = "C"
 title = "Single samples"
 intro = """
-Steps C1 to C3 continue sample D-017 of P1 {{ref:p1}}: dog faeces, whole chamber, one reading, 6 eggs of *Toxocara canis*. P1 calculates its nominal EPG (step 17) and shows the output of `mcmaster-epg` (step 18); this section explains every number of that output and what it supports. Every command takes the method in the same way: a factor (`--variant`, `--multiplier`, or `--counted-ml` with `--faeces-g` and `--flotation-ml`) and, optionally, one source of egg loss and dispersion (`--profile`, `--species` with `--matrix`, or `--recovery` and `--k` with their intervals). Without a source of egg loss the nominal method is used.
+Steps C1 to C3 continue sample D-017 of P1 {{ref:p1}}: dog faeces, whole chamber, one reading, 6 eggs of *Toxocara canis*. P1 calculates its nominal EPG (step 17) and shows the output of `mcmaster-epg` (step 18); this section explains every number of that output and what it supports. Every command takes the method in the same way: a factor (`--variant`, `--multiplier`, or `--counted-ml` with `--faeces-g` and `--flotation-ml`) and, optionally, one source of egg loss and dispersion (`--profile`, `--species` with `--matrix`, or `--recovery` and `--k` with their intervals). Without a source of egg loss the nominal method is used. What a correct result looks like is summarised in {{tabref:expected-results}}; error messages and warnings are explained in {{tabref:troubleshooting}}.
 """
 
 [[section.step]]
@@ -771,7 +771,7 @@ Read lines 2 to 4 of the output of step C1, then the full record with `--json`.
 
 **Corrected EPG** (line 2): the count multiplied by the corrected factor. For the whole chamber of a built-in combination this is the published empirical factor (`correction_source`: `published factor`; {{par:empirical_wc}}); for the other variants it is the nominal factor divided by the recovery of the count model (`count model`). The interval is obtained by exact inversion of the negative binomial distribution.
 
-**Dispersion** (line 3): the interval of the corrected EPG includes the between-sample dispersion k of the profile, estimated from the spiked samples of the reference study.
+**Dispersion** (line 3): the interval of the corrected EPG includes the between-sample dispersion k of the profile, estimated from the spiked samples of the reference study. It does not include the uncertainty of the recovery or of k.
 
 **Limits of detection** (line 4): LOD50 and LOD95 of the profile with their intervals, and the published LOD of {{papertab:4}}, which is a different quantity (GL3).
 
@@ -819,10 +819,10 @@ note = "A small p means that the readings vary more than counting error explains
 id = "C4"
 title = "Interpret a result near the limit of detection"
 purpose = "Avoid over-reading low counts and negative results."
-action = "Compare the result with LOD50 and LOD95 of the profile and report the interval, not the point estimate alone. Report a negative reading as *no eggs seen*, together with the LOD95 of the profile: the EPG that would be detected in 95% of single examinations."
+action = "Compare the result with the fitted LOD50 and LOD95 of the profile (step D1) and report the interval, not the point estimate alone. Report a negative reading as *no eggs seen*, together with the LOD95 of the profile: the EPG that would be detected in 95% of single examinations."
 click_path = "Browser application → One sample (`#epg`) → result card: interval plot with the LOD50 and LOD95 markers ({{figref:interval-plot}})."
 expected = "A report of the form *EPG E (95% CI L to U); LOD50 A, LOD95 B EPG*, or *no eggs seen; LOD95 B EPG*, with the profile named; E, L, U, A and B stand for the printed values."
-note = "A negative count is not proof of absence: a sample at the LOD95 is still negative in one examination in twenty, and below LOD50 most examinations are negative. P1 (step 19) reports a zero count with the published LOD of {{papertab:4}}; that is a different quantity (see LOD50 and LOD95 under Definitions, GL3) and is not expected to equal the fitted LOD50."
+note = "A negative count is not proof of absence: a sample at the LOD95 is still negative in one examination in twenty, and below LOD50 most examinations are negative. P1 (step 19) reports a zero count with the published whole-chamber LOD of {{papertab:4}}, {{par:p1_lod_wc}}: the lowest spiking level at which eggs were found in at least half of the replicates of that level. The LOD50 and LOD95 of this step come from a detection curve fitted to the share of positive samples at all spiking levels of the same study (GL3): LOD50 states on a continuous scale what the published LOD reads off the grid of levels, and LOD95 adds the EPG detected in 95% of single examinations. The output of step C1 prints both, and the two need not be equal."
 
 [[section.step]]
 id = "C5"
@@ -1098,7 +1098,7 @@ purpose = "Allow the result to be recomputed exactly."
 action = "Record the package version (`python -c \"import mcmaster_epg; print(mcmaster_epg.__version__)\"`), the profile (the built-in combination, or the profile file itself), the exact command line or form inputs, the confidence level and, for `herd`, the seed and the number of bootstrap herds (`--seed`, `--n-boot`). Report, as P1 does, the raw count and the counting variant with the result."
 click_path = "Browser application → any result card → Printable report (inputs, equivalent command and versions)."
 expected = "A record from which another analyst obtains identical output."
-note = "The examples of this protocol were run with the versions stated at its beginning; their outputs are stored with their commands in `docs/protocol/outputs/`."
+note = "The examples of this protocol were run with the versions stated at its beginning; their outputs are stored with their commands in `docs/protocol/outputs/`, and every stated value is listed with its source in {{tabref:sources}}."
 
 [[section.step]]
 id = "G3"
@@ -1124,7 +1124,7 @@ title = "Anticipated results"
 text = """
 A correct run with the versions stated at the beginning reproduces the captured outputs of this protocol (`docs/protocol/outputs/`), which were produced by the package itself. Read them as follows.
 
-**Single samples.** For sample D-017 of P1 (E02, E04) the exact interval of the single count is wide and asymmetric: at small counts it spans a severalfold range that the point estimate hides. With the built-in profile the corrected EPG exceeds the nominal one by the ratio of the empirical to the nominal factor, and its interval is wider still, because it includes egg loss and the variation between preparations. LOD95 lies well above LOD50, reflecting the shallow detection curve of the spiked samples. Pooling three agreeing readings narrows both intervals (E23, illustrative); readings that disagree as strongly as in E03 are flagged by the index of dispersion.
+**Single samples.** For sample D-017 of P1 (E02, E04) the exact interval of the single count is wide and asymmetric: at small counts it spans a severalfold range that the point estimate hides. With the built-in profile the corrected EPG exceeds the nominal one by the ratio of the empirical to the nominal factor, and its interval is wider still, because it is scaled by the larger corrected factor and includes the dispersion k between preparations; it does not include the uncertainty of the egg-loss correction. LOD95 lies well above LOD50, reflecting the shallow detection curve of the spiked samples. Pooling three agreeing readings narrows both intervals (E23, illustrative); readings that disagree as strongly as in E03 are flagged by the index of dispersion.
 
 **Profiles.** The built-in profiles (E10a to E10p) differ by counting variant and egg type: recovery is lowest for the flotation slide and, among the chamber variants, for *Toxocara canis*, and dispersion ranges from strong overdispersion to Poisson counts. The calibration example (E12, E12b) recovers the simulated recovery within its interval, detects overdispersion, and shows a slope of log mean count on log level close to 1; its count-model limits of detection are the ones used later (E13).
 
@@ -1414,7 +1414,7 @@ alt = "Decision tree leading from typical questions to the commands epg, batch, 
 number = 5
 slug = "interval-plot"
 title = "Result for one sample"
-caption = "A whole-chamber count of 6 *Toxocara canis* eggs in dog faeces (example E04): the nominal EPG with its exact Poisson interval and the corrected EPG with its negative binomial interval, which includes egg loss and the variation between preparations, on a logarithmic axis; LOD50 and LOD95 of the profile are marked."
+caption = "A whole-chamber count of 6 *Toxocara canis* eggs in dog faeces (example E04): the nominal EPG with its exact Poisson interval and the corrected EPG with its negative binomial interval, which is scaled by the corrected factor and includes the dispersion k between preparations but not the uncertainty of the egg-loss correction, on a logarithmic axis; LOD50 and LOD95 of the profile are marked."
 alt = "Interval plot on a logarithmic EPG axis comparing the nominal and the corrected EPG of one sample, with markers for LOD50 and LOD95."
 
 [[figure]]
@@ -1454,6 +1454,7 @@ text = "First version, written for mcmaster-epg 1.1.0."
 geometric_wc = { value = "10", source = "factors.py, comment on NOMINAL_COUNTED_ML (1.5 ml chamber: geometric factor 10); README, Whole-chamber factor" }
 slide_underestimate = { value = "about five- to nine-fold", source = "README, Flotation slide" }
 grid_mm = { value = "10 mm × 10 mm", source = "factors.py docstring; Kochanowski et al. 2013, Materials and Methods (p. 265)", label = "Engraved grid of one cell" }
+p1_lod_wc = { value = "25 EPG for *T. canis* and 15 EPG for *Trichuris* spp. and *A. suum*", source = "`data.LIMIT_OF_DETECTION` of the package; {{papertab:4}}; P1, step 19", label = "Published whole-chamber LOD (P1, step 19)" }
 k_tc = { value = "4.4", source = "README, Validation (dispersion found for Toxocara canis)" }
 val_tables = { value = "16 of 16", source = "README, Validation; validation/REPORT.md" }
 val_curve = { value = "16 of 16", source = "README, Validation; validation/REPORT.md" }

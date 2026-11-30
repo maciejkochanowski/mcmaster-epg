@@ -543,7 +543,7 @@ def profiles_block(ctx):
         rows.append([inl(r["species_name"], ctx, "profiles"), [("text", r["matrix"])],
                      [("text", r["variant"])], [("text", r["factor"])],
                      [("text", r["recovery"]), ("range", r["recovery_range"])],
-                     [("text", r["k"]), ("range", r["k_range"])],
+                     [("text", r["k"]), ("range", r["k_range"].replace("inf", "∞"))],
                      [("text", r["lod50"]), ("range", r["lod50_ci"])],
                      [("text", r["lod95"]), ("range", r["lod95_ci"])]])
         if r["example"] not in ctx.outputs_used:

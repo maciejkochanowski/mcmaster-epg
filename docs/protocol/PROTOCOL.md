@@ -116,13 +116,13 @@ Terms are used in the following sense throughout this protocol, the package and 
 - **Method profile**: The description of one procedure that every calculation uses: factor, recovery, k, their uncertainty ranges and, where available, the spiked-sample data. A profile is *built in* (Kochanowski et al. 2013), *entered* by hand from a publication or *calibrated* from one's own spiked samples, and can be saved as a JSON file.
 - **Nominal method**: The analysis without a profile: no egg loss (r = 1) and Poisson counts. It overestimates detection.
 - **Positive sample**: A reading with at least one egg counted. The package assumes that there are no false positives.
-- **LOD50 and LOD95**: The EPG detected (count ≥ 1) in 50% and in 95% of single examinations. Under the count model LOD<sub>p</sub> = f × m<sub>p</sub>(k) / r, where m<sub>p</sub>(k) is the mean count at which P(count ≥ 1) = p. The *published LOD* of the reference study is a different quantity: the lowest spiking level at which eggs were found in at least half of the replicates of that level.
+- **LOD50 and LOD95**: The EPG detected (count ≥ 1) in 50% and in 95% of single examinations; π denotes this probability of detection, not to be confused with the grid share p. How LOD<sub>π</sub> is obtained depends on the kind of profile. *Built-in profiles*: from a detection curve with shape s fitted to the published share of positive spiked samples, LOD<sub>π</sub> = LOD50 × (−ln(1 − π) / ln 2)<sup>1/s</sup>. *Entered profiles*: from the count model, LOD<sub>π</sub> = f × m<sub>π</sub>(k) / r, where m<sub>π</sub>(k) = k\[(1 − π)<sup>−1/k</sup> − 1\] is the mean count at which P(count ≥ 1) = π. *Calibrated profiles*: the same count model fitted to the raw counts of the spiked samples ([GL6](#gl6-statistical-basis)). The *published LOD* of the reference study is a different quantity: the lowest spiking level at which eggs were found in at least half of the replicates of that level.
 - **Quantitative range**: The range of spiking levels on which a published whole-chamber regression was fitted; the output field `within_quantitative_range` states whether a corrected EPG lies inside it.
 - **Apparent prevalence**: The share of examined animals with a positive count, with an exact binomial confidence interval.
 - **Fraction at or above a threshold**: The share of animals whose true EPG is at or above an EPG threshold t, for example a treatment threshold. It is estimated by limits without distributional assumptions and under the gamma aggregation model.
 - **Aggregation model**: The usual model of uneven parasite burdens: a fraction of the animals is infected and their EPG follows a gamma distribution, so counts between animals are negative binomial. Its shape parameter measures aggregation.
 - **Sequential reading protocol**: Reading in up to three stages, two grids, the whole chamber of the same filling and a flotation slide, stopping at the first stage with eggs. The record is the stage and the count.
-- **Share p**: In the sequential protocol, the share of the eggs of one chamber filling that lie on the two grids.
+- **Share p**: In the sequential protocol, the share of the eggs of one chamber filling that lie on the two grids (not the probability of detection π).
 - **Confidence level; exact interval**: The confidence level (conf; 0.95 unless changed) is the intended coverage of an interval. An interval is *exact* when, under the count model with known parameters, its coverage is at least conf for every true EPG; it is obtained by inverting the count distribution, not by a normal approximation. For the sequential protocol the guarantee holds over all records together, not for each stage separately.
 
 ### GL4. Counting variants as sampling fractions
@@ -161,27 +161,27 @@ The package holds one profile for each counting variant and each of the four com
 
 | Parasite | Faeces | Variant | Factor | Recovery (95% range) | Dispersion k (95% range) | LOD50, EPG (95% CI) | LOD95, EPG (95% CI) |
 |---|---|---|---|---|---|---|---|
-| *Toxocara canis* | dog | one grid | 100 | 0.436 (0.344 to 0.533) | 12.8 (1.82 to inf) | 163.0 (121.5 to 231.6) | 883.3 (506.7 to 2807.1) |
-| *Toxocara canis* | dog | two grids | 50 | 0.423 (0.354 to 0.494) | 7.85 (2.34 to inf) | 64.2 (41.7 to 88.4) | 430.7 (290.4 to 865.0) |
+| *Toxocara canis* | dog | one grid | 100 | 0.436 (0.344 to 0.533) | 12.8 (1.82 to ∞) | 163.0 (121.5 to 231.6) | 883.3 (506.7 to 2807.1) |
+| *Toxocara canis* | dog | two grids | 50 | 0.423 (0.354 to 0.494) | 7.85 (2.34 to ∞) | 64.2 (41.7 to 88.4) | 430.7 (290.4 to 865.0) |
 | *Toxocara canis* | dog | whole chamber | 15 | 0.396 (0.347 to 0.443) | 4.36 (2.62 to 10.1) | 25.1 (14.2 to 37.2) | 154.2 (111.0 to 240.0) |
 | *Toxocara canis* | dog | flotation slide | 7 | 0.161 (0.135 to 0.187) | 1.72 (1.14 to 2.97) | 32.7 (17.8 to 49.4) | 266.6 (185.4 to 475.8) |
-| *Trichuris* spp. | dog | one grid | 100 | 0.804 (0.696 to 0.928) | none (Poisson) (4.57 to inf) | 58.0 (37.7 to 79.7) | 359.5 (249.6 to 667.7) |
-| *Trichuris* spp. | dog | two grids | 50 | 0.805 (0.718 to 0.889) | 17.8 (5.28 to inf) | 31.3 (16.2 to 48.0) | 277.3 (186.9 to 539.2) |
-| *Trichuris* spp. | dog | whole chamber | 15 | 0.7 (0.648 to 0.753) | 24.5 (11 to inf) | 10.9 (3.4 to 16.7) | 39.0 (27.2 to 73.8) |
+| *Trichuris* spp. | dog | one grid | 100 | 0.804 (0.696 to 0.928) | none (Poisson) (4.57 to ∞) | 58.0 (37.7 to 79.7) | 359.5 (249.6 to 667.7) |
+| *Trichuris* spp. | dog | two grids | 50 | 0.805 (0.718 to 0.889) | 17.8 (5.28 to ∞) | 31.3 (16.2 to 48.0) | 277.3 (186.9 to 539.2) |
+| *Trichuris* spp. | dog | whole chamber | 15 | 0.7 (0.648 to 0.753) | 24.5 (11 to ∞) | 10.9 (3.4 to 16.7) | 39.0 (27.2 to 73.8) |
 | *Trichuris* spp. | dog | flotation slide | 7 | 0.108 (0.0913 to 0.123) | 3.56 (1.87 to 11.1) | 31.1 (15.3 to 48.4) | 303.7 (198.2 to 650.3) |
 | *Ascaris suum* | dog | one grid | 100 | 0.986 (0.822 to 1.14) | 4 (1.86 to 156) | 61.9 (35.8 to 90.4) | 651.3 (376.5 to 2008.5) |
 | *Ascaris suum* | dog | two grids | 50 | 0.988 (0.852 to 1.11) | 5.01 (2.71 to 23.3) | 17.1 (5.7 to 31.3) | 267.0 (167.5 to 626.7) |
-| *Ascaris suum* | dog | whole chamber | 15 | 0.724 (0.67 to 0.777) | 24.1 (10.5 to inf) | 7.7 (1.5 to 14.5) | 45.0 (29.8 to 84.5) |
+| *Ascaris suum* | dog | whole chamber | 15 | 0.724 (0.67 to 0.777) | 24.1 (10.5 to ∞) | 7.7 (1.5 to 14.5) | 45.0 (29.8 to 84.5) |
 | *Ascaris suum* | dog | flotation slide | 7 | 0.186 (0.163 to 0.209) | 4.07 (2.46 to 8.97) | 18.2 (8.2 to 29.4) | 146.6 (100.9 to 249.8) |
-| *Ascaris suum* | pig | one grid | 100 | 1.03 (0.881 to 1.18) | 5.52 (2.19 to inf) | 50.4 (31.9 to 70.3) | 319.6 (226.8 to 557.3) |
+| *Ascaris suum* | pig | one grid | 100 | 1.03 (0.881 to 1.18) | 5.52 (2.19 to ∞) | 50.4 (31.9 to 70.3) | 319.6 (226.8 to 557.3) |
 | *Ascaris suum* | pig | two grids | 50 | 1.01 (0.882 to 1.14) | 5.84 (3.17 to 29.1) | 18.0 (6.7 to 31.7) | 233.8 (152.3 to 483.8) |
-| *Ascaris suum* | pig | whole chamber | 15 | 0.74 (0.697 to 0.796) | none (Poisson) (31.3 to inf) | 13.5 (6.2 to 18.6) | 37.8 (27.4 to 68.3) |
+| *Ascaris suum* | pig | whole chamber | 15 | 0.74 (0.697 to 0.796) | none (Poisson) (31.3 to ∞) | 13.5 (6.2 to 18.6) | 37.8 (27.4 to 68.3) |
 | *Ascaris suum* | pig | flotation slide | 7 | 0.182 (0.162 to 0.202) | 6.91 (3.74 to 29.4) | 25.7 (15.2 to 37.0) | 133.8 (96.2 to 205.8) |
 
 *Notes to the table:*
 
 1. The built-in profiles describe one laboratory, one chamber type (FiBL), three egg types and dog and pig faeces. For any other procedure enter or calibrate a profile (Section B).
-2. Values as printed by `mcmaster-epg profile`: recovery and k to three significant digits, LOD50 and LOD95 to one decimal. *none (Poisson)*: no overdispersion was found, so k is infinite; *inf*: the 95% range of k has no upper limit.
+2. Values as printed by `mcmaster-epg profile`: recovery and k to three significant digits, LOD50 and LOD95 to one decimal. *none (Poisson)*: no overdispersion was found, so k is infinite; ∞ (printed `inf` by the program): the 95% range of k has no upper limit.
 3. The tables of Kochanowski et al. (2013) name the species *Trichuris ovis*; the title of the paper refers to *Trichuris* species. This protocol writes *Trichuris* spp.; the command-line value is `trichuris`. On the origin of these eggs and its consequence for the profiles, see [GL8](#gl8-limitations).
 
 ### GL6. Statistical basis
@@ -190,7 +190,7 @@ Each procedure below is described as implemented in mcmaster-epg [\[2\]](#8-refe
 
 **Nominal EPG and the exact Poisson interval.** The nominal EPG is the count times the factor. Its interval is the exact (Garwood) Poisson interval of the count, scaled by the factor. It covers counting error only and makes no correction for egg loss.
 
-**Negative binomial interval.** When the profile has a finite dispersion k (variance = mean + mean<sup>2</sup>/k), the interval of the corrected EPG is obtained by exact inversion of the negative binomial distribution, so it includes the variation between preparations. Replicate readings of one sample are pooled. The Poisson interval is too narrow when samples differ more than counting error explains.
+**Negative binomial interval.** When the profile has a finite dispersion k (variance = mean + mean<sup>2</sup>/k), the interval of the corrected EPG is obtained by exact inversion of the negative binomial distribution, so it includes the variation between preparations; it does not include the uncertainty of the recovery or of k. Replicate readings of one sample are pooled. The Poisson interval is too narrow when samples differ more than counting error explains.
 
 **Index of dispersion.** For two or more readings of one sample the package reports the Poisson index of dispersion and its p-value [\[6\]](#8-references). A small p means that the readings vary more than counting error explains and that the Poisson interval is too narrow.
 
@@ -198,7 +198,7 @@ Each procedure below is described as implemented in mcmaster-epg [\[2\]](#8-refe
 
 **Calibration.** Counts of spiked samples are fitted by maximum likelihood. Recovery, k and the limits of detection receive profile-likelihood intervals, the other parameter profiled out; the parameter ranges that the herd calculations need are stored in the profile together with the calibration data. Proportionality of the mean count to the level is tested against log mean = a + b log level (likelihood ratio, b = 1), overdispersion against Poisson counts (likelihood ratio, half the chi-square tail at the boundary). Entered 95% intervals are converted to other levels assuming a normal distribution of the logarithm of the parameter.
 
-**Limits of detection.** LOD<sub>p</sub> = f × m<sub>p</sub>(k) / r, with m<sub>p</sub>(k) the mean count at which P(count ≥ 1) = p. Calibrated profiles take the limits from the count model fitted to the raw counts (profile likelihood); built-in profiles from the detection curve fitted to the published share of positive spiked samples; entered profiles from the count model with the entered recovery and k. Without a profile, `lod` gives the Poisson limit of the nominal method, which is lower than the observed one.
+**Limits of detection.** With π the probability of detection (0.5 or 0.95), entered profiles give LOD<sub>π</sub> = f × m<sub>π</sub>(k) / r, where m<sub>π</sub>(k) = k\[(1 − π)<sup>−1/k</sup> − 1\] is the mean count at which P(count ≥ 1) = π. Calibrated profiles take the limits from the same count model fitted to the raw counts (profile likelihood). Built-in profiles take them from the detection curve fitted to the published share of positive spiked samples, LOD<sub>π</sub> = LOD50 × (−ln(1 − π) / ln 2)<sup>1/s</sup>, with s the shape of the curve. Without a profile, `lod` gives the Poisson limit of the nominal method, which is lower than the observed one.
 
 **Detection curve.** POD = 1 − exp(−ln 2 × (EPG / LOD50)<sup>slope</sup>), fitted by binomial maximum likelihood with profile-likelihood intervals. Slope 1 is the complementary log-log model of Wilrich and Wilrich [\[7\]](#8-references); the spiked samples require a slope below 1 in most combinations. In a calibration the curve is fitted to the share of positive samples only and is reported as an independent check, with a parametric-bootstrap goodness-of-fit test.
 
@@ -230,7 +230,7 @@ Each procedure below is described as implemented in mcmaster-epg [\[2\]](#8-refe
 - *Trichuris* spp.: the *Trichuris* eggs of the reference study were eggs of *T. ovis* from females taken from the caecum of experimentally infected mice, spiked into dog faeces [\[5\]](#8-references). Neither the dog whipworm *T. vulpis* nor samples from naturally infected dogs were tested. The built-in *Trichuris* spp. profiles are therefore an extrapolation, to be confirmed locally, for example by calibration with spiked samples (step B3).
 - Detection limits above the highest spiking level (300 eggs/g for the built-in profiles) are extrapolations; the output marks them.
 - The published whole-chamber factors are 1/slope of regressions with a positive intercept; as plain multipliers they overestimate, most at low counts.
-- Without `--recovery-ci` and `--k-ci`, entered parameters are treated as known and the intervals do not include their uncertainty.
+- Without `--recovery-ci` and `--k-ci` the limits of detection and the herd and survey results treat entered parameters as known. The interval of the corrected EPG never includes the uncertainty of recovery or k, with or without these options.
 - The model check of the herd analysis detects strongly bimodal herds but not every departure from the gamma distribution. The limits without assumptions need no such check, but they are wide.
 - Prevalence of infection has no upper limit without assumptions: an animal with a very low EPG is almost always negative, so negative results never exclude that all animals are infected.
 - Sequential protocol: the package does not estimate p from data. The derived value follows from the recoveries of the profiles; if the grids hold a different share of the chamber's eggs in your laboratory, give p explicitly.
@@ -260,6 +260,8 @@ Text and figures of this protocol: Creative Commons Attribution 4.0 Internationa
 
 P2 needs no laboratory materials of its own: the flotation solution, the equipment, the bench procedure and the safety at the bench are described in P1. The table lists what P2 takes from the bench and where it comes from.
 
+<a id="table-3"></a>
+
 **Table 3.** Inputs from the bench.
 
 | Item | Specification | Source |
@@ -274,6 +276,8 @@ P2 needs no laboratory materials of its own: the flotation solution, the equipme
 | Spiked samples (calibration only, step B3) | Faeces free of eggs spiked with known numbers of eggs, in the design of the reference study (levels 15, 25, 50, 100, 150, 200, 250, 300 eggs/g; 20 replicates) or in your own design; the spiking technique is that of the reference study. | Kochanowski et al. 2013, Materials and Methods |
 
 The command line, the Python library and the browser application run the same package and give identical results.
+
+<a id="table-4"></a>
 
 **Table 4.** Software.
 
@@ -295,10 +299,10 @@ The software is a research and teaching tool. Its results are only as good as th
 
 ## 4. Before start
 
-1. **Define the question.** Use the decision guide below ([Fig. 3](#figure-3)) to match the question to a task, a command and the steps of this protocol.
+1. **Define the question.** Use the decision guide below ([Table 5](#table-5), [Fig. 3](#figure-3)) to match the question to a task, a command and the steps of this protocol.
 2. **Obtain the counts and record the method.** Obtain the raw counts by P1 and record the method completely: counting variant, reading rule (one variant, or the sequential protocol) and dilution. The method profile must describe exactly this method (step A4).
 3. **Choose the route to a method profile.** Built in only if the method equals the procedure of the reference study (two-cell FiBL chamber, Raynaud's dilution and factors, a validated egg type in dog or pig faeces); otherwise entered from a publication (step B2) or calibrated from your own spiked samples (step B3).
-4. **Install or open the software.** Install with `pip install mcmaster-epg` and check the version with `python -c "import mcmaster_epg; print(mcmaster_epg.__version__)"`, which should print `1.1.0`. Alternatively open the browser application and wait until its buttons read *Calculate*.
+4. **Install or open the software.** Install with `pip install mcmaster-epg` and check the version with `python -c "import mcmaster_epg; print(mcmaster_epg.__version__)"`, which should print `1.1.0` (software in [Table 4](#table-4)). Alternatively open the browser application and wait until its buttons read *Calculate*.
 5. **Prepare the input table.** The record sheet of P1 (its step 16) with, in addition, the stage at which a sequential reading stopped and the replicate index (steps A1 and A2).
 6. **For herds.** Plan one count per animal from independent examinations (step F1).
 
@@ -311,6 +315,8 @@ Find the question, then follow the step. Commands are shown in general form: rep
 ![Decision tree leading from typical questions to the commands epg, batch, lod, plan, profile, calibrate, sequential, herd and survey.](figures/fig03-decision-tree.svg)
 
 **Figure 3.** *Choosing a task.* An index, grouped by section of this protocol, from typical questions to the command, the form of the browser application and the steps (see the decision guide).
+
+<a id="table-5"></a>
 
 **Table 5.** Decision guide: from the question to the task.
 
@@ -336,7 +342,7 @@ The counts come from the bench and follow P1. Steps A1 to A4 define what this pr
 
 **Purpose.** Give every sample one unambiguous input for the calculations.
 
-**Action.** Obtain the counts by the laboratory protocol P1, [Kochanowski M, Dąbrowska J. Quantitative faecal egg count by the McMaster technique (Raynaud's modification). protocols.io. DOI: \[to be inserted on publication\]](https://www.protocols.io/view/quantitative-faecal-egg-count-by-the-mcmaster-tech-ktc4cwiyx), and take from its record sheet (P1, step 16): the counting variant, the raw count per egg type, the number of readings, the host and faeces, the egg type and the method profile to be used. The counting areas of the two-cell McMaster chamber, one grid (the engraved grid of one cell), two grids (one in each cell), whole chamber (whole area of both cells) and flotation slide, are shown in [Fig. 2 of P1](https://www.protocols.io/view/quantitative-faecal-egg-count-by-the-mcmaster-tech-ktc4cwiyx) and defined in [GL3](#gl3-definitions).
+**Action.** Obtain the counts by the laboratory protocol P1, [Kochanowski M, Dąbrowska J. Quantitative faecal egg count by the McMaster technique (Raynaud's modification). protocols.io. DOI: \[to be inserted on publication\]](https://www.protocols.io/view/quantitative-faecal-egg-count-by-the-mcmaster-tech-ktc4cwiyx), and take from its record sheet (P1, step 16; [Table 3](#table-3)): the counting variant, the raw count per egg type, the number of readings, the host and faeces, the egg type and the method profile to be used. The counting areas of the two-cell McMaster chamber, one grid (the engraved grid of one cell), two grids (one in each cell), whole chamber (whole area of both cells) and flotation slide, are shown in [Fig. 2 of P1](https://www.protocols.io/view/quantitative-faecal-egg-count-by-the-mcmaster-tech-ktc4cwiyx) and defined in [GL3](#gl3-definitions).
 
 **In the web app.** Browser application → One sample (`#epg`): Eggs counted (the raw counts), Counting factor → Counting variant, Egg loss and dispersion → Built-in parasite and faeces (egg type and faeces) or Method profile file.
 
@@ -502,7 +508,7 @@ LOD50 61 EPG (52 to 73), LOD95 324 EPG (278 to 389)
 ```
 
 > [!NOTE]
-> Without `--recovery-ci` and `--k-ci` the parameters are treated as known, and the intervals omit their uncertainty. Entered 95% intervals are converted to other levels assuming a normal distribution of the logarithm of the parameter. When no interval of k is given, its range collapses to the point value, as the first line of the output shows.
+> `--recovery-ci` and `--k-ci` affect only the limits of detection and the herd and survey results; without them these treat the parameters as known. The interval of the corrected EPG is the same with or without them: it never includes the uncertainty of recovery or k. Entered 95% intervals are converted to other levels assuming a normal distribution of the logarithm of the parameter. When no interval of k is given, its range collapses to the point value, as the first line of the output shows.
 
 Open in the web app: [Open the One sample form](https://maciejkochanowski.github.io/mcmaster-epg/#epg)
 
@@ -623,7 +629,7 @@ LOD50 65 EPG (50 to 86), LOD95 472 EPG (306 to 1017)
 
 ## C. Single samples
 
-Steps C1 to C3 continue sample D-017 of P1 [\[1\]](#8-references): dog faeces, whole chamber, one reading, 6 eggs of *Toxocara canis*. P1 calculates its nominal EPG (step 17) and shows the output of `mcmaster-epg` (step 18); this section explains every number of that output and what it supports. Every command takes the method in the same way: a factor (`--variant`, `--multiplier`, or `--counted-ml` with `--faeces-g` and `--flotation-ml`) and, optionally, one source of egg loss and dispersion (`--profile`, `--species` with `--matrix`, or `--recovery` and `--k` with their intervals). Without a source of egg loss the nominal method is used.
+Steps C1 to C3 continue sample D-017 of P1 [\[1\]](#8-references): dog faeces, whole chamber, one reading, 6 eggs of *Toxocara canis*. P1 calculates its nominal EPG (step 17) and shows the output of `mcmaster-epg` (step 18); this section explains every number of that output and what it supports. Every command takes the method in the same way: a factor (`--variant`, `--multiplier`, or `--counted-ml` with `--faeces-g` and `--flotation-ml`) and, optionally, one source of egg loss and dispersion (`--profile`, `--species` with `--matrix`, or `--recovery` and `--k` with their intervals). Without a source of egg loss the nominal method is used. What a correct result looks like is summarised in [Table 6](#table-6); error messages and warnings are explained in [Table 7](#table-7).
 
 ### C1. Attach exact confidence limits to sample D-017
 
@@ -666,7 +672,7 @@ Open in the web app: [Open the One sample form](https://maciejkochanowski.github
 
 **Corrected EPG** (line 2): the count multiplied by the corrected factor. For the whole chamber of a built-in combination this is the published empirical factor (`correction_source`: `published factor`; 46 (*T. canis*), 28 (*Trichuris* spp.), 21 (*A. suum*)); for the other variants it is the nominal factor divided by the recovery of the count model (`count model`). The interval is obtained by exact inversion of the negative binomial distribution.
 
-**Dispersion** (line 3): the interval of the corrected EPG includes the between-sample dispersion k of the profile, estimated from the spiked samples of the reference study.
+**Dispersion** (line 3): the interval of the corrected EPG includes the between-sample dispersion k of the profile, estimated from the spiked samples of the reference study. It does not include the uncertainty of the recovery or of k.
 
 **Limits of detection** (line 4): LOD50 and LOD95 of the profile with their intervals, and the published LOD of Table 4 of Kochanowski et al. (2013), which is a different quantity ([GL3](#gl3-definitions)).
 
@@ -741,7 +747,7 @@ For D-017 the corrected EPG lies within the range on which the published regress
 
 ![Interval plot on a logarithmic EPG axis comparing the nominal and the corrected EPG of one sample, with markers for LOD50 and LOD95.](figures/fig04-interval-plot.svg)
 
-**Figure 4.** *Result for one sample.* A whole-chamber count of 6 *Toxocara canis* eggs in dog faeces (example E04): the nominal EPG with its exact Poisson interval and the corrected EPG with its negative binomial interval, which includes egg loss and the variation between preparations, on a logarithmic axis; LOD50 and LOD95 of the profile are marked.
+**Figure 4.** *Result for one sample.* A whole-chamber count of 6 *Toxocara canis* eggs in dog faeces (example E04): the nominal EPG with its exact Poisson interval and the corrected EPG with its negative binomial interval, which is scaled by the corrected factor and includes the dispersion k between preparations but not the uncertainty of the egg-loss correction, on a logarithmic axis; LOD50 and LOD95 of the profile are marked.
 
 Open in the web app: [Open the One sample form](https://maciejkochanowski.github.io/mcmaster-epg/#epg)
 
@@ -792,14 +798,14 @@ Here the readings vary far more than counting error explains, and the output sta
 
 **Purpose.** Avoid over-reading low counts and negative results.
 
-**Action.** Compare the result with LOD50 and LOD95 of the profile and report the interval, not the point estimate alone. Report a negative reading as *no eggs seen*, together with the LOD95 of the profile: the EPG that would be detected in 95% of single examinations.
+**Action.** Compare the result with the fitted LOD50 and LOD95 of the profile (step D1) and report the interval, not the point estimate alone. Report a negative reading as *no eggs seen*, together with the LOD95 of the profile: the EPG that would be detected in 95% of single examinations.
 
 **In the web app.** Browser application → One sample (`#epg`) → result card: interval plot with the LOD50 and LOD95 markers ([Fig. 4](#figure-4)).
 
 **Expected result.** A report of the form *EPG E (95% CI L to U); LOD50 A, LOD95 B EPG*, or *no eggs seen; LOD95 B EPG*, with the profile named; E, L, U, A and B stand for the printed values.
 
 > [!NOTE]
-> A negative count is not proof of absence: a sample at the LOD95 is still negative in one examination in twenty, and below LOD50 most examinations are negative. P1 (step 19) reports a zero count with the published LOD of Table 4 of Kochanowski et al. (2013); that is a different quantity (see LOD50 and LOD95 under Definitions, [GL3](#gl3-definitions)) and is not expected to equal the fitted LOD50.
+> A negative count is not proof of absence: a sample at the LOD95 is still negative in one examination in twenty, and below LOD50 most examinations are negative. P1 (step 19) reports a zero count with the published whole-chamber LOD of Table 4 of Kochanowski et al. (2013), 25 EPG for *T. canis* and 15 EPG for *Trichuris* spp. and *A. suum*: the lowest spiking level at which eggs were found in at least half of the replicates of that level. The LOD50 and LOD95 of this step come from a detection curve fitted to the share of positive samples at all spiking levels of the same study ([GL3](#gl3-definitions)): LOD50 states on a continuous scale what the published LOD reads off the grid of levels, and LOD95 adds the EPG detected in 95% of single examinations. The output of step C1 prints both, and the two need not be equal.
 
 ### C5. Analyse many samples
 
@@ -1280,7 +1286,7 @@ Report results so that they can be recomputed, reused and cited.
 **Expected result.** A record from which another analyst obtains identical output.
 
 > [!NOTE]
-> The examples of this protocol were run with the versions stated at its beginning; their outputs are stored with their commands in `docs/protocol/outputs/`.
+> The examples of this protocol were run with the versions stated at its beginning; their outputs are stored with their commands in `docs/protocol/outputs/`, and every stated value is listed with its source in [Table 8](#table-8).
 
 ### G3. Cite the laboratory protocol, the software, the method and this protocol
 
@@ -1305,7 +1311,7 @@ Report results so that they can be recomputed, reused and cited.
 
 A correct run with the versions stated at the beginning reproduces the captured outputs of this protocol (`docs/protocol/outputs/`), which were produced by the package itself. Read them as follows.
 
-**Single samples.** For sample D-017 of P1 (E02, E04) the exact interval of the single count is wide and asymmetric: at small counts it spans a severalfold range that the point estimate hides. With the built-in profile the corrected EPG exceeds the nominal one by the ratio of the empirical to the nominal factor, and its interval is wider still, because it includes egg loss and the variation between preparations. LOD95 lies well above LOD50, reflecting the shallow detection curve of the spiked samples. Pooling three agreeing readings narrows both intervals (E23, illustrative); readings that disagree as strongly as in E03 are flagged by the index of dispersion.
+**Single samples.** For sample D-017 of P1 (E02, E04) the exact interval of the single count is wide and asymmetric: at small counts it spans a severalfold range that the point estimate hides. With the built-in profile the corrected EPG exceeds the nominal one by the ratio of the empirical to the nominal factor, and its interval is wider still, because it is scaled by the larger corrected factor and includes the dispersion k between preparations; it does not include the uncertainty of the egg-loss correction. LOD95 lies well above LOD50, reflecting the shallow detection curve of the spiked samples. Pooling three agreeing readings narrows both intervals (E23, illustrative); readings that disagree as strongly as in E03 are flagged by the index of dispersion.
 
 **Profiles.** The built-in profiles (E10a to E10p) differ by counting variant and egg type: recovery is lowest for the flotation slide and, among the chamber variants, for *Toxocara canis*, and dispersion ranges from strong overdispersion to Poisson counts. The calibration example (E12, E12b) recovers the simulated recovery within its interval, detects overdispersion, and shows a slope of log mean count on log level close to 1; its count-model limits of detection are the ones used later (E13).
 
@@ -1314,6 +1320,8 @@ A correct run with the versions stated at the beginning reproduces the captured 
 **Herds.** In the herd example (E15) the limits without assumptions for the share of animals at or above each threshold are wide, the gamma model gives narrower intervals inside them, and under the model the interval for infection extends to all animals. Without a profile (E21) the output warns that the nominal method was used.
 
 The pattern of the built-in profiles is consistent with the observations of the reference study, in which eggs tended to accumulate in the central part of the chamber, in the grids; the tube variant gave the lowest numbers of *Trichuris* eggs; the detection of *Toxocara* eggs in the chamber was about half of that assumed by Raynaud, that of *Ascaris* close to Raynaud's assumptions [\[5\]](#8-references).
+
+<a id="table-6"></a>
 
 **Table 6.** Anticipated results.
 
@@ -1337,6 +1345,8 @@ The pattern of the built-in profiles is consistent with the observations of the 
 | [G1](#g1-export-the-results), [G2](#g2-record-what-is-needed-to-reproduce-the-result) | Exported files and reproducibility record | JSON record, CSV, report and versions sufficient to recompute the result. | E04, E18, E12b |
 
 ## 7. Troubleshooting
+
+<a id="table-7"></a>
 
 **Table 7.** Troubleshooting: messages and their causes.
 
@@ -1422,6 +1432,8 @@ McMaster; faecal egg count; eggs per gram; limit of detection; veterinary parasi
 
 Every laboratory or numeric value stated in the text, with the file or publication it is taken from. Program output is captured, not typed: docs/protocol/outputs/MANIFEST.json.
 
+<a id="table-8"></a>
+
 **Table 8.** Register of stated values.
 
 | Value stated | Value | Source |
@@ -1463,5 +1475,6 @@ Every laboratory or numeric value stated in the text, with the file or publicati
 | Run times of the browser application | 10 to 20 s at the first visit; up to a minute for the herd bootstrap or calibrate | README, Run in the browser |
 | Precision of the recovery by calibration design | 8 levels × 20 samples: recovery about ±12%; 5 levels × 10 samples: about ±21% | README, Your own method |
 | Simulated calibration example | 60 samples, 6 levels from 25 to 800 eggs/g, 10 each, factor 50, true recovery 0.6, k = 6 | examples/README.md |
+| Published whole-chamber LOD (P1, step 19) | 25 EPG for *T. canis* and 15 EPG for *Trichuris* spp. and *A. suum* | `data.LIMIT_OF_DETECTION` of the package; Table 4 of Kochanowski et al. (2013); P1, step 19 |
 | Share p of the chamber's eggs on the grids, derived | 0.4088 (*A. suum*, pig faeces), 0.3 (nominal profiles) | README, Sequential reading protocol and Validation |
 | Observations of the reference study | eggs tended to accumulate in the central part of the chamber, in the grids; the tube variant gave the lowest numbers of *Trichuris* eggs; the detection of *Toxocara* eggs in the chamber was about half of that assumed by Raynaud, that of *Ascaris* close to Raynaud's assumptions | Kochanowski et al. 2013, Discussion |

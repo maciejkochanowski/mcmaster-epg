@@ -239,11 +239,11 @@ svg{font-family:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, A
 <path d="M434 960.3 L425 965.2 L425 955.3 Z" class="fg-head"/>
 <text x="397" y="948.3" font-size="21" text-anchor="middle" font-weight="600" class="fg-ta">× f<tspan baseline-shift="-4.8" font-size="19">c</tspan></text>
 <rect x="28" y="1221.2" width="1144" height="274.9" rx="12" class="fg-box-soft"/>
-<text x="44" y="1258.1" font-size="22" font-weight="600" class="fg-t">Limits of detection LOD<tspan baseline-shift="-4.8" font-size="19">p</tspan>: the EPG detected with probability p (0.5 or 0.95) in a single examination</text>
-<text x="44" y="1322" font-size="21" class="fg-t2">Entered profiles: LOD<tspan baseline-shift="-4.8" font-size="19">p</tspan> = f × m<tspan baseline-shift="-4.8" font-size="19">p</tspan>(k) / r, with m<tspan baseline-shift="-4.8" font-size="19">p</tspan>(k) = k[(1 − p)<tspan baseline-shift="8" font-size="19">−1/k</tspan> − 1].</text>
+<text x="44" y="1258.1" font-size="22" font-weight="600" class="fg-t">Limits of detection LOD<tspan baseline-shift="-4.8" font-size="19">π</tspan>: the EPG detected with probability π (0.5 or 0.95) in a single examination</text>
+<text x="44" y="1322" font-size="21" class="fg-t2">Entered profiles: LOD<tspan baseline-shift="-4.8" font-size="19">π</tspan> = f × m<tspan baseline-shift="-4.8" font-size="19">π</tspan>(k) / r, with m<tspan baseline-shift="-4.8" font-size="19">π</tspan>(k) = k[(1 − π)<tspan baseline-shift="8" font-size="19">−1/k</tspan> − 1].</text>
 <text x="44" y="1361.9" font-size="21" class="fg-t2">Calibrated profiles: the same model fitted to the raw counts.</text>
-<text x="44" y="1401.8" font-size="21" class="fg-t2">Built-in profiles: a detection curve with shape s, fitted to the published share of positive samples: LOD<tspan baseline-shift="-4.8" font-size="19">p</tspan> = LOD50 ×</text>
-<text x="44" y="1441.7" font-size="21" class="fg-t2">(−ln(1 − p) / ln 2)<tspan baseline-shift="8" font-size="19">1/s</tspan>.</text>
+<text x="44" y="1401.8" font-size="21" class="fg-t2">Built-in profiles: a detection curve with shape s, fitted to the published share of positive samples: LOD<tspan baseline-shift="-4.8" font-size="19">π</tspan> = LOD50 ×</text>
+<text x="44" y="1441.7" font-size="21" class="fg-t2">(−ln(1 − π) / ln 2)<tspan baseline-shift="8" font-size="19">1/s</tspan>.</text>
 <line x1="44" y1="1451.7" x2="1156" y2="1451.7" class="fg-grid"/>
 <text x="44" y="1478.7" font-size="19" font-weight="600" class="fg-ta">Built-in profile, fitted detection curve: LOD50 25 EPG, LOD95 154 EPG</text>
 </svg>
