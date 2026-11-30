@@ -10,8 +10,8 @@ https://maciejkochanowski.github.io/mcmaster-epg/
 |---|---|
 | `index.html` | the page: hero with engine status and privacy note, task navigation, one section per tool, printable-report dialog, footer |
 | `protocol.html` | the protocol page (https://maciejkochanowski.github.io/mcmaster-epg/protocol.html), written from `docs/protocol/protocol.toml` by `docs/protocol/tools/build_protocol.py`; do not edit by hand. Text and figures CC BY 4.0 |
-| `assets/protocol.css` | layout of the protocol page, on top of the tokens of `style.css` |
-| `assets/protocol.js` | small script of the protocol page (table of contents, copy and print buttons); stores nothing |
+| `assets/protocol.css` | layout of the protocol page, on top of the tokens of `style.css`; the figure classes at its end are written by `build_protocol.py` |
+| `assets/protocol.js` | small script of the protocol page (colour theme, table of contents, copy and print buttons); stores nothing |
 | `assets/config.js` | constants: the pinned Pyodide version, the PyPI fallback version, links |
 | `assets/app.js` | form definitions, the argv builder, the engine client, the output and the printable report |
 | `assets/results.js` | reads the program output into the result card (figures, notes, charts) and the report sheet |

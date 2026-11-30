@@ -1085,6 +1085,13 @@
   font-size: 0.8rem;
 }
 
+.cell-range {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 .table-notes {
   margin: -0.5rem 0 1.5rem;
   font-size: 0.9375rem;
@@ -1172,6 +1179,12 @@
     font-size: 10.5pt;
   }
 
+  .p-main p,
+  .p-main li,
+  .p-main dd {
+    max-width: none;
+  }
+
   .p-section {
     break-before: page;
     border-top: 0;
@@ -1244,4 +1257,63 @@
 }
 
 /* figure classes: begin (written by docs/protocol/tools/build_protocol.py) */
+.fig-svg{font-family:var(--sans)}
+.fig-svg .fg-h{font-family:var(--serif)}
+.fig-svg .fg-mono{font-family:var(--mono)}
+.fig-svg .fg-bg{fill:var(--surface)}
+.fig-svg .fg-lane{fill:var(--paper);stroke:var(--rule);stroke-width:1}
+.fig-svg .fg-box{fill:var(--surface);stroke:var(--rule-strong);stroke-width:1.5}
+.fig-svg .fg-box-soft{fill:var(--surface-2);stroke:var(--rule);stroke-width:1}
+.fig-svg .fg-box-acc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.fig-svg .fg-box-sig{fill:var(--signal-soft);stroke:var(--signal);stroke-width:1.5}
+.fig-svg .fg-box-ex{fill:var(--surface);stroke:var(--signal);stroke-width:1.5}
+.fig-svg .fg-box-dash{fill:var(--surface);stroke:var(--rule-strong);stroke-width:1.5;stroke-dasharray:6 4}
+.fig-svg .fg-fill-acc{fill:var(--accent)}
+.fig-svg .fg-tag{fill:var(--surface);stroke:var(--accent);stroke-width:1.2}
+.fig-svg .fg-t{fill:var(--ink)}
+.fig-svg .fg-t2{fill:var(--ink-2)}
+.fig-svg .fg-tm{fill:var(--muted)}
+.fig-svg .fg-ta{fill:var(--accent-text)}
+.fig-svg .fg-ts{fill:var(--signal-text)}
+.fig-svg .fg-ton{fill:var(--accent-ink)}
+.fig-svg .fg-flow{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fig-svg .fg-head{fill:var(--accent)}
+.fig-svg .fg-line{fill:none;stroke:var(--ink-2);stroke-width:1.5}
+.fig-svg .fg-thin{fill:none;stroke:var(--rule-strong);stroke-width:1}
+.fig-svg .fg-dim{fill:none;stroke:var(--muted);stroke-width:1.2}
+.fig-svg .fg-grid{fill:none;stroke:var(--rule);stroke-width:1}
+.fig-svg .fg-axis{fill:none;stroke:var(--rule-strong);stroke-width:1.2}
+.fig-svg .fg-ci{fill:none;stroke:var(--signal);stroke-width:3.5;stroke-linecap:butt}
+.fig-svg .fg-cap{fill:none;stroke:var(--signal);stroke-width:2}
+.fig-svg .fg-pt{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.fig-svg .fg-pt-open{fill:var(--surface);stroke:var(--accent);stroke-width:2.5}
+.fig-svg .fg-curve{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.fig-svg .fg-mark{fill:var(--surface);stroke:var(--ink-2);stroke-width:2}
+.fig-svg .fg-mark-fill{fill:var(--ink-2);stroke:var(--surface);stroke-width:1.5}
+.fig-svg .fg-ref1{fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:2 4}
+.fig-svg .fg-ref2{fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:9 5}
+.fig-svg .fg-band-bg{fill:var(--signal-soft)}
+.fig-svg .fg-hatch{stroke:var(--signal);stroke-opacity:0.6;stroke-width:1.2}
+.fig-svg .fg-band{fill:none;stroke:var(--signal);stroke-width:1.2;stroke-dasharray:5 3}
+.fig-svg .fg-open{fill:var(--signal)}
+.fig-svg .fg-s1{fill:var(--stage-1)}
+.fig-svg .fg-s2{fill:var(--stage-2)}
+.fig-svg .fg-s3{fill:var(--stage-3)}
+.fig-svg .fg-neg{fill:var(--surface-2);stroke:var(--rule-strong);stroke-width:1;stroke-dasharray:3 2}
+.fig-svg .fg-ts1{fill:var(--stage-1-ink)}
+.fig-svg .fg-ts2{fill:var(--stage-2-ink)}
+.fig-svg .fg-ts3{fill:var(--stage-3-ink)}
+.fig-svg .fg-gap{fill:none;stroke:var(--surface);stroke-width:2}
+.fig-svg .fg-slide{fill:var(--surface);stroke:var(--rule-strong);stroke-width:1.5}
+.fig-svg .fg-field{fill:var(--surface-2);stroke:var(--ink-2);stroke-width:1.5}
+.fig-svg .fg-grid-fill{fill:var(--accent);fill-opacity:0.2;stroke:var(--accent);stroke-width:1.8}
+.fig-svg .fg-engr{fill:none;stroke:var(--accent);stroke-width:1;stroke-opacity:0.8}
+.fig-svg .fg-read{fill:var(--accent);fill-opacity:0.42;stroke:var(--accent);stroke-width:2.5}
+.fig-svg .fg-unread{fill:var(--surface);stroke:var(--rule-strong);stroke-width:1.2;stroke-dasharray:4 3}
+.fig-svg .fg-liquid{fill:var(--accent-soft);stroke:none}
+.fig-svg .fg-glass{fill:none;stroke:var(--ink-2);stroke-width:2.2;stroke-linejoin:round}
+.fig-svg .fg-slip{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.8}
+.fig-svg .fg-egg{fill:var(--signal-soft);stroke:var(--signal);stroke-width:1.4}
+.fig-svg .fg-halo{paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}
+.fig-svg .fg-halo-paper{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
 /* figure classes: end */

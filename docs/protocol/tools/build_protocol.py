@@ -177,6 +177,8 @@ def plain_inline(nodes):
             out.append(plain_inline(nd[2]))
         elif k == "ref":
             out.append(f"[{nd[1]}]")
+        elif k == "range":
+            out.append(f" ({nd[1]})")
         elif k == "par":
             out.append(plain_inline(nd[2]))
         else:
@@ -287,8 +289,11 @@ class Ctx:
             return {"t": "p", "c": [("text", f"See Figure {num}.")]}
         self.fig_seen.append(num)
         meta = self.figs[num]
+        title = meta.get("title", "")
+        if title and title[-1] not in ".?!":
+            title += "."
         return {"t": "fig", "n": num,
-                "title": parse_inline(meta.get("title", ""), self, f"figure {num} title"),
+                "title": parse_inline(title, self, f"figure {num} title"),
                 "caption": parse_inline(meta.get("caption", ""), self, f"figure {num} caption"),
                 "alt": meta.get("alt", "")}
 
@@ -450,10 +455,10 @@ def profiles_block(ctx):
     for r in F.profiles_table():
         rows.append([inl(r["species_name"], ctx, "profiles"), [("text", r["matrix"])],
                      [("text", r["variant"])], [("text", r["factor"])],
-                     [("text", f"{r['recovery']} ({r['recovery_range']})")],
-                     [("text", f"{r['k']} ({r['k_range']})")],
-                     [("text", f"{r['lod50']} ({r['lod50_ci']})")],
-                     [("text", f"{r['lod95']} ({r['lod95_ci']})")]])
+                     [("text", r["recovery"]), ("range", r["recovery_range"])],
+                     [("text", r["k"]), ("range", r["k_range"])],
+                     [("text", r["lod50"]), ("range", r["lod50_ci"])],
+                     [("text", r["lod95"]), ("range", r["lod95_ci"])]])
         if r["example"] not in ctx.outputs_used:
             ctx.outputs_used.append(r["example"])
     cols = ["Parasite", "Faeces", "Variant", "Factor", "Recovery (95% range)",
@@ -848,6 +853,8 @@ def md_inline(nodes, table=False):
             out.append(md_inline(nd[2], table))
         elif k == "src":
             out.append("(source: " + md_inline(nd[1], table) + ")")
+        elif k == "range":
+            out.append(f" ({nd[1]})")
     return "".join(out)
 
 
@@ -1132,27 +1139,44 @@ class HtmlWriter:
             return "index.html" + rest if rest.startswith("#") or not rest else rest
         return u
 
-    def inline(self, nodes):
+    def crossrefs(self, text):
+        """Escaped text with references to steps, sections and figures as links."""
+        s = h(text)
+
+        def steps(m):
+            ids = re.sub(r"\b([A-G][1-9]\d?)\b",
+                         lambda k: f'<a href="#{k.group(1)}">{k.group(1)}</a>'
+                         if k.group(1) in self.ctx.step_ids else k.group(1), m.group(2))
+            return m.group(1) + ids
+        s = re.sub(r"\b(steps? )([A-G][1-9]\d?(?:(?:, | to | and | or )[A-G][1-9]\d?)*)", steps, s)
+        s = re.sub(r"\b(Section) ([A-G])\b",
+                   lambda m: f'{m.group(1)} <a href="#section-{m.group(2).lower()}">{m.group(2)}</a>', s)
+        s = re.sub(r"\b(Fig\.|Figure) ([1-9])\b",
+                   lambda m: f'<a href="#figure-{m.group(2)}">{m.group(1)} {m.group(2)}</a>'
+                   if int(m.group(2)) in self.ctx.figs else m.group(0), s)
+        return s
+
+    def inline(self, nodes, links=True):
         out = []
         for nd in nodes:
             k = nd[0]
             if k == "text":
-                out.append(h(nd[1]))
+                out.append(self.crossrefs(nd[1]) if links else h(nd[1]))
             elif k == "code":
                 out.append(f"<code>{h(nd[1])}</code>")
             elif k == "em":
-                out.append(f"<em>{self.inline(nd[1])}</em>")
+                out.append(f"<em>{self.inline(nd[1], links)}</em>")
             elif k == "strong":
-                out.append(f"<strong>{self.inline(nd[1])}</strong>")
+                out.append(f"<strong>{self.inline(nd[1], links)}</strong>")
             elif k == "link":
                 u = self.url(nd[1])
                 ext = u.startswith("http")
                 rel = ' rel="noopener"' if ext else ""
-                out.append(f'<a href="{h(u)}"{rel}>{self.inline(nd[2])}</a>')
+                out.append(f'<a href="{h(u)}"{rel}>{self.inline(nd[2], False)}</a>')
             elif k == "sup":
-                out.append(f"<sup>{self.inline(nd[1])}</sup>")
+                out.append(f"<sup>{self.inline(nd[1], links)}</sup>")
             elif k == "sub":
-                out.append(f"<sub>{self.inline(nd[1])}</sub>")
+                out.append(f"<sub>{self.inline(nd[1], links)}</sub>")
             elif k == "ref":
                 out.append(f'<a class="cite" href="#ref-{h(nd[2])}">[{nd[1]}]</a>')
             elif k == "par":
@@ -1161,9 +1185,11 @@ class HtmlWriter:
                     src = "Kochanowski et al. 2013, " + self.ctx.paper[key[6:]][1]
                 else:
                     src = self.ctx.params[key][1]
-                out.append(f'<span class="par" title="Source: {h(src)}">{self.inline(nd[2])}</span>')
+                out.append(f'<span class="par" title="Source: {h(src)}">{self.inline(nd[2], links)}</span>')
             elif k == "src":
-                out.append(f'<span class="src">Source: {self.inline(nd[1])}</span>')
+                out.append(f'<span class="src">Source: {self.inline(nd[1], links)}</span>')
+            elif k == "range":
+                out.append(f'<span class="cell-range">{h(nd[1])}</span>')
         return "".join(out)
 
     def render(self):
@@ -1301,7 +1327,7 @@ class HtmlWriter:
         for p in secs:
             n = len(p["children"])
             L.append(f'      <li><a href="#{p["id"]}"><span class="glance-letter" aria-hidden="true">{h(p["num"])}</span>'
-                     f'<span class="glance-title">{self.inline(p["title"])}</span>'
+                     f'<span class="glance-title">{self.inline(p["title"], False)}</span>'
                      f'<span class="glance-count">{n} step{"s" if n != 1 else ""}</span></a></li>')
         L.append("    </ol>")
         L.append("  </nav>")
@@ -1317,12 +1343,12 @@ class HtmlWriter:
              '    <summary class="toc-summary">Contents</summary>', '    <ol class="toc">']
         for p in self.parts:
             num = f'<span class="toc-num">{h(p["num"])}</span>' if p["num"] else '<span class="toc-num"></span>'
-            L.append(f'      <li><a href="#{p["id"]}">{num}<span class="toc-text">{self.inline(p["title"])}</span></a>')
+            L.append(f'      <li><a href="#{p["id"]}">{num}<span class="toc-text">{self.inline(p["title"], False)}</span></a>')
             if p["children"]:
                 L.append('        <ol class="toc-sub">')
                 for c in p["children"]:
                     L.append(f'          <li><a href="#{c["id"]}"><span class="toc-num">{h(c["num"])}</span>'
-                             f'<span class="toc-text">{self.inline(c["title"])}</span></a></li>')
+                             f'<span class="toc-text">{self.inline(c["title"], False)}</span></a></li>')
                 L.append("        </ol>")
             L.append("      </li>")
         L.append("    </ol>")
@@ -1334,7 +1360,7 @@ class HtmlWriter:
         pid = self.uid(p["id"])
         cls = "p-section" + (" p-procedure" if p["kind"] == "section" else "")
         L = [f'<section class="{cls}" id="{pid}" aria-labelledby="{pid}-h">',
-             f'<h2 id="{self.uid(pid + "-h")}">{self.num_label(p)}<span class="sec-title">{self.inline(p["title"])}</span></h2>']
+             f'<h2 id="{self.uid(pid + "-h")}">{self.num_label(p)}<span class="sec-title">{self.inline(p["title"], False)}</span></h2>']
         for b in p["blocks"]:
             L.append(self.block(b))
         for c in p["children"]:
@@ -1345,7 +1371,7 @@ class HtmlWriter:
     def sub(self, c):
         cid = self.uid(c["id"])
         L = [f'<section class="p-sub" id="{cid}" aria-labelledby="{cid}-h">',
-             f'<h3 id="{self.uid(cid + "-h")}"><span class="sub-num">{h(c["num"])}</span>{self.inline(c["title"])}</h3>']
+             f'<h3 id="{self.uid(cid + "-h")}"><span class="sub-num">{h(c["num"])}</span>{self.inline(c["title"], False)}</h3>']
         for b in c["blocks"]:
             L.append(self.block(b))
         L.append("</section>")
@@ -1357,7 +1383,7 @@ class HtmlWriter:
         L = [f'<article class="step{" step-lab" if c["lab"] else ""}" id="{sid}" aria-labelledby="{sid}-h">',
              '<header class="step-head">',
              f'<span class="step-id" aria-hidden="true">{h(c["num"])}</span>',
-             f'<h3 id="{self.uid(sid + "-h")}"><span class="visually-hidden">Step {h(c["num"])}: </span>{self.inline(c["title"])}</h3>',
+             f'<h3 id="{self.uid(sid + "-h")}"><span class="visually-hidden">Step {h(c["num"])}: </span>{self.inline(c["title"], False)}</h3>',
              f'<span class="step-kind">{kind}</span>',
              "</header>",
              '<dl class="step-fields">']
@@ -1543,6 +1569,8 @@ def txt_inline(nodes):
             out.append(txt_inline(nd[2]))
         elif k == "src":
             out.append("(source: " + txt_inline(nd[1]) + ")")
+        elif k == "range":
+            out.append(f" ({nd[1]})")
         else:
             out.append(txt_inline(nd[1]))
     return "".join(out)
@@ -1932,6 +1960,8 @@ def build_docx(path, doc, ctx, parts, figdir):
                 paragraph.add_run(f"[{nd[1]}]")
             elif k == "par":
                 runs(paragraph, nd[2], fmt)
+            elif k == "range":
+                r = paragraph.add_run(f" ({nd[1]})")
             elif k == "src":
                 r = paragraph.add_run("(source: " + txt_inline(nd[1]) + ")")
                 r.italic = True

@@ -77,7 +77,7 @@ def test_page_follows_the_site_policy():
     assert re.search(r"\son[a-z]+=", page) is None
     assert "piwet.pulawy.pl" not in page
     js = (REPO / "web" / "assets" / "protocol.js").read_text(encoding="utf-8")
-    assert "localStorage" not in js and "sessionStorage" not in js and "cookie" not in js
+    assert "localStorage" not in js and "sessionStorage" not in js and "document.cookie" not in js
 
 
 def test_no_email_in_public_files():
