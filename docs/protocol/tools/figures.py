@@ -476,12 +476,16 @@ class Style:
     def __init__(self, wide):
         self.wide = wide
         self.W = 1200 if wide else 600
-        self.m = 28 if wide else 22          # outer margin
-        self.f = 17 if wide else 25          # body text
-        self.fs = 15 if wide else 22         # small text
-        self.fh = 21 if wide else 29         # node titles
-        self.fp = 26 if wide else 32         # panel letters
-        self.pad = 14 if wide else 18
+        # The page shows the wide layout only in plates of at least 760 px (scale >= 0.63)
+        # and the narrow one down to plates of about 280 px (scale >= 0.45): the smallest
+        # text (fs) is then at least 12 px on screen. The PNG of the deposit is the wide
+        # layout at 2400 px.
+        self.m = 28 if wide else 20          # outer margin
+        self.f = 21 if wide else 29          # body text
+        self.fs = 19 if wide else 27         # small text, the smallest size used
+        self.fh = 25 if wide else 33         # titles
+        self.fp = 30 if wide else 37         # panel letters
+        self.pad = 16 if wide else 18
 
 
 def node(svg, st, x, y, w, title, body="", tags=(), cls="fg-box", title_cls="fg-t", body_cls="fg-t2",
@@ -521,7 +525,7 @@ def node(svg, st, x, y, w, title, body="", tags=(), cls="fg-box", title_cls="fg-
         svg.rect(x + pad, cy, w - 2 * pad, chip_h, "fg-box-soft", rx=chip_h / 2)
         svg.text(x + pad + 12, cy + chip_h * 0.68, label, st.fs, "fg-t")
         if tag:
-            svg.text(x + w - pad - 12, cy + chip_h * 0.68, tag, st.fs - 1, "fg-ta", anchor="end",
+            svg.text(x + w - pad - 12, cy + chip_h * 0.68, tag, st.fs, "fg-ta", anchor="end",
                      mono=True)
         cy += chip_h + 8
     return h
@@ -607,7 +611,7 @@ def fig1(doc, wide):
               [(t, b, g, c) for t, b, g, c in software]),
              ("Report", "steps " + step_range(doc, "G"), [(t, b, g, ()) for t, b, g in report])]
     gap_v = 34 if wide else 40
-    head_h = 70 if wide else 86
+    head_h = 80 if wide else 100
     title, desc = title_desc(doc, 1, "Workflow from sample to report")
     if wide:
         gap = 46
@@ -625,7 +629,7 @@ def fig1(doc, wide):
             y0 = st.m
             svg.rect(x, y0, w, lane_h, "fg-lane", rx=16)
             svg.text(x + 18, y0 + 34, name, st.fh + 3, "fg-t", serif=True, weight=600)
-            svg.text(x + 18, y0 + 56, sub, st.fs, "fg-tm")
+            svg.text(x + 18, y0 + 64, sub, st.fs, "fg-tm")
             y = y0 + head_h
             prev = None
             tops.append([])
@@ -666,7 +670,7 @@ def fig1(doc, wide):
     for (name, sub, nodes), lh in zip(lanes, blocks):
         svg.rect(st.m, y0, w, lh, "fg-lane", rx=16)
         svg.text(st.m + 18, y0 + 40, name, st.fh + 3, "fg-t", serif=True, weight=600)
-        svg.text(st.m + 18, y0 + 70, sub, st.fs, "fg-tm")
+        svg.text(st.m + 18, y0 + 80, sub, st.fs, "fg-tm")
         y = y0 + head_h
         prev = None
         for t, b, g, c in nodes:
@@ -737,7 +741,7 @@ def dim_v(svg, st, x, y1, y2, label, side="left"):
         svg.line(x - 6, yy, x + 6, yy, "fg-dim")
     ym = (y1 + y2) / 2
     svg.add(f'<text x="{fmt_n(x)}" y="{fmt_n(ym)}" font-size="{st.fs}" text-anchor="middle" '
-            f'dy="{-9 if side == "left" else 20}" transform="rotate(-90 {fmt_n(x)} {fmt_n(ym)})" '
+            f'dy="{-9 if side == "left" else st.fs + 6}" transform="rotate(-90 {fmt_n(x)} {fmt_n(ym)})" '
             f'class="fg-t2">{esc(label)}</text>')
 
 
@@ -786,7 +790,8 @@ def fig2(doc, wide):
         svg.text(ax, 46, "A", st.fp, "fg-t", serif=True, weight=700)
         svg.text(ax + 34, 46, "One McMaster chamber with two halves", st.fh, "fg-t", serif=True,
                  weight=600)
-        svg.text(ax + 34, 72, "plan view, schematic, not to scale; no depth is stated", st.fs, "fg-tm")
+        svg.text(ax + 34, 74, "plan view, schematic; halves and grids in their stated proportions; "
+                              "no depth is stated", st.fs, "fg-tm")
         scale = 6.2
         px, py = ax + 52, 128
         W, Hc, halves, grids = chamber_plan(svg, px, py, scale)
@@ -794,15 +799,16 @@ def fig2(doc, wide):
         dim_h(svg, st, h0x, h0x + h0w, py - 14, f"{fmt_n(hw)} mm")
         dim_v(svg, st, px - 18, h0y, h0y + h0h, f"{fmt_n(hh)} mm")
         gx, gy, gw, gh = grids[1]
-        dim_h(svg, st, gx, gx + gw, gy - 12, f"{fmt_n(g)} mm")
+        dim_v(svg, st, gx + gw + 12, gy, gy + gh, f"{fmt_n(g)} mm", side="right")
         for (hx, _, hwid, _), name in zip(halves, ("left half", "right half")):
             svg.text(hx + hwid / 2, py + Hc + 28, name, st.f, "fg-t2", anchor="middle", weight=600)
         yb = chamber_legend(svg, st, px + W + 30, py + 4, bx - 40 - (px + W + 30))
-        svg.para(px + W + 30, yb + 30, f"Whole chamber {par('chamber_ml')}. In the reference study "
-                                      "the eggs tended to collect in the central part of the "
-                                      "chamber, in the grids.", st.fs, bx - 40 - (px + W + 30), "fg-tm")
+        yb = svg.para(px + W + 30, yb + 30, f"Whole chamber {par('chamber_ml')}. In the reference "
+                                           "study the eggs tended to collect in the central part of "
+                                           "the chamber, in the grids.", st.fs, bx - 40 - (px + W + 30),
+                      "fg-tm")
         # reading variants
-        vy = py + Hc + 84
+        vy = max(py + Hc + 84, yb + 56)
         svg.text(ax, vy, "Reading variants", st.f + 1, "fg-t", weight=600)
         mini = 2.6
         mx = ax
@@ -837,9 +843,10 @@ def fig2(doc, wide):
     ax = st.m
     w = 600 - 2 * ax
     svg.text(ax, 46, "A", st.fp, "fg-t", serif=True, weight=700)
-    yb = svg.para(ax + 40, 46, "One McMaster chamber with two halves", st.fh, w - 40, "fg-t",
+    yb = svg.para(ax + 44, 46, "One McMaster chamber with two halves", st.fh, w - 90, "fg-t",
                   serif=True, weight=600)
-    yb = svg.para(ax + 40, yb + 30, "plan view, schematic, not to scale; no depth is stated",
+    yb = svg.para(ax + 40, yb + 30, "plan view, schematic; halves and grids in their stated "
+                                    "proportions; no depth is stated",
                   st.fs, w - 40, "fg-tm")
     scale = 7.5
     px, py = ax + 40, yb + 74
@@ -848,7 +855,7 @@ def fig2(doc, wide):
     dim_h(svg, st, h0x, h0x + h0w, py - 14, f"{fmt_n(hw)} mm")
     dim_v(svg, st, px - 16, h0y, h0y + h0h, f"{fmt_n(hh)} mm")
     gx, gy, gw, gh = grids[1]
-    dim_h(svg, st, gx, gx + gw, gy - 12, f"{fmt_n(g)} mm")
+    dim_v(svg, st, gx + gw + 12, gy, gy + gh, f"{fmt_n(g)} mm", side="right")
     for (hx, _, hwid, _), name in zip(halves, ("left half", "right half")):
         svg.text(hx + hwid / 2, py + Hc + 34, name, st.fs, "fg-t2", anchor="middle", weight=600)
     yb = chamber_legend(svg, st, ax, py + Hc + 74, w)
@@ -903,9 +910,9 @@ def tube(svg, st, x, y, width):
         svg.ellipse(x0 + tw_ * ex, sy + 16 + (i % 2) * 5, 8, 5, "fg-egg", rotate=(-15 + 15 * i))
     lx = x0 + tw_ + 46
     lw = x + width - lx
-    labels = [(sy + 3, "cover slip on top; the eggs float up to it"),
-              (top + 92, "suspension, filled to a convex meniscus"),
-              (top + th * 0.62, f"tube of {par('tube_ml')}")]
+    labels = [(sy + 3, "cover slip; eggs float up to it"),
+              (top + 110, "suspension to a convex meniscus"),
+              (top + th * 0.7, f"tube of {par('tube_ml')}")]
     for yy, text in labels:
         svg.line(x0 + tw_ + 22 if yy > sy + 10 else x0 + tw_ + 22, yy, lx - 8, yy, "fg-thin")
         svg.para(lx, yy + 6, text, st.fs, lw, "fg-t2")
@@ -915,6 +922,23 @@ def tube(svg, st, x, y, width):
 
 
 # ====================================================================== figure 3
+def stage_box(svg, st, x, y, w, name, what, fac, dry=False, height=None):
+    """Box of one reading stage; returns its height."""
+    lines = wrap(what, st.f + 1, w - 32)
+    h = height or 18 + st.fs + 10 + len(lines) * (st.f + 1) * 1.25 + 8 + st.fs + 16
+    if dry:
+        return h
+    svg.rect(x, y, w, h, "fg-box-acc", rx=12)
+    yy = y + 18 + st.fs * 0.85
+    svg.text(x + 16, yy, name, st.fs, "fg-ta", weight=600)
+    yy += 10
+    for line in lines:
+        yy += (st.f + 1) * 1.25
+        svg.text(x + 16, yy, line, st.f + 1, "fg-t", weight=600)
+    svg.text(x + 16, yy + 8 + st.fs, fac, st.fs, "fg-t2", mono=True)
+    return h
+
+
 def fig3(doc, wide):
     st = Style(wide)
     data = sequential_data()
@@ -944,101 +968,77 @@ def fig3(doc, wide):
             f"stopping rule. The grids see a share p of the eggs of the same chamber filling; "
             f"p = {p:.4f} for *A. suum* in pig faeces (built-in profiles).")
     if wide:
-        colw = 258
-        gap = 36
+        gap = 32
+        colw = (1200 - 2 * st.m - 3 * gap) / 4
         xs = [st.m + i * (colw + gap) for i in range(4)]
-        y_stage = 30
-        svg_h = 820
-        svg = Svg(1200, svg_h, "f3w", title, desc)
-        stage_h = 96
-        dia_y = y_stage + stage_h + 74
-        rec_y = dia_y + 92
+        svg = Svg(1200, 10, "f3w", title, desc)
+        y_stage = st.m
+        stage_h = max(stage_box(None, st, 0, 0, colw, *s, dry=True) for s in stages)
+        dia_y = y_stage + stage_h + 78
+        rec_y = dia_y + 96
+        rec_texts = [f"Stop. Record stage {i + 1} and the count" for i in range(3)]
+        rec_h = max(node(None, st, 0, 0, colw, t, dry=True) for t in rec_texts + ["Negative. Record stage 0"])
         for i, (name, what, fac) in enumerate(stages):
             x = xs[i]
-            svg.rect(x, y_stage, colw, stage_h, "fg-box-acc", rx=12)
-            svg.text(x + 16, y_stage + 30, name, st.fs, "fg-ta", weight=600)
-            svg.text(x + 16, y_stage + 58, what, st.f + 1, "fg-t", weight=600)
-            svg.text(x + 16, y_stage + 82, fac, st.fs, "fg-t2", mono=True)
+            stage_box(svg, st, x, y_stage, colw, name, what, fac, height=stage_h)
             cx = x + colw / 2
-            svg.arrow([(cx, y_stage + stage_h + 2), (cx, dia_y - 34)])
-            d = f"M{cx} {dia_y - 32} L{cx + 78} {dia_y} L{cx} {dia_y + 32} L{cx - 78} {dia_y} Z"
+            svg.arrow([(cx, y_stage + stage_h + 2), (cx, dia_y - 38)])
+            d = f"M{fmt_n(cx)} {fmt_n(dia_y - 36)} L{fmt_n(cx + 92)} {fmt_n(dia_y)} L{fmt_n(cx)} {fmt_n(dia_y + 36)} L{fmt_n(cx - 92)} {fmt_n(dia_y)} Z"
             svg.path(d, "fg-box")
-            svg.text(cx, dia_y + 6, "eggs seen?", st.fs, "fg-t", anchor="middle", weight=600)
-            svg.arrow([(cx, dia_y + 34), (cx, rec_y - 2)])
-            svg.text(cx + 8, dia_y + 58, "yes", st.fs, "fg-ta", weight=600)
-            svg.rect(x, rec_y, colw, 74, "fg-box", rx=10)
-            svg.para(x + 14, rec_y + 28, f"Stop. Record stage {i + 1} and the count", st.fs + 1,
-                     colw - 28, "fg-t", weight=600)
+            svg.text(cx, dia_y + 7, "eggs seen?", st.fs, "fg-t", anchor="middle", weight=600)
+            svg.arrow([(cx, dia_y + 38), (cx, rec_y - 2)])
+            svg.text(cx + 10, dia_y + 66, "yes", st.fs, "fg-ta", weight=600)
+            node(svg, st, x, rec_y, colw, rec_texts[i])
             nx = xs[i + 1]
-            ny = y_stage + stage_h / 2 if i < 2 else dia_y
             if i < 2:
-                svg.arrow([(cx + 80, dia_y), (x + colw + gap / 2, dia_y),
+                svg.arrow([(cx + 94, dia_y), (x + colw + gap / 2, dia_y),
                            (x + colw + gap / 2, y_stage + stage_h / 2), (nx - 2, y_stage + stage_h / 2)])
-                svg.text(cx + 92, dia_y - 10, "no", st.fs, "fg-ta", weight=600)
             else:
-                svg.arrow([(cx + 80, dia_y), (nx + colw / 2, dia_y), (nx + colw / 2, rec_y - 2)])
-                svg.text(cx + 92, dia_y - 10, "no", st.fs, "fg-ta", weight=600)
-            del ny
-        x = xs[3]
-        svg.rect(x, rec_y, colw, 74, "fg-box-dash", rx=10)
-        svg.para(x + 14, rec_y + 28, "Negative. Record stage 0", st.fs + 1, colw - 28, "fg-t",
-                 weight=600)
+                svg.arrow([(cx + 94, dia_y), (nx + colw / 2, dia_y), (nx + colw / 2, rec_y - 2)])
+            svg.text(cx + 100, dia_y - 12, "no", st.fs, "fg-ta", weight=600)
+        node(svg, st, xs[3], rec_y, colw, "Negative. Record stage 0", cls="fg-box-dash")
         # examples
-        ey = rec_y + 112
-        svg.text(st.m, ey - 12, "Examples: EPG and exact interval from the record "
+        ey = rec_y + rec_h + 70
+        svg.text(st.m, ey - 20, "Examples: EPG and exact interval from the record "
                                 "(*A. suum*, pig faeces)", st.f, "fg-t2", weight=600)
+        bottom = ey
         for col, items in examples.items():
-            y = ey + 8
+            y = ey
+            svg.line(xs[col] + colw / 2, rec_y + rec_h, xs[col] + colw / 2, ey - 46, "fg-thin")
             for head, body in items:
-                h = node(None, st, 0, 0, colw, head, body, dry=True)
-                node(svg, st, xs[col], y, colw, head, body, cls="fg-box-ex", body_cls="fg-t")
-                svg.line(xs[col] + colw / 2, rec_y + 74, xs[col] + colw / 2, ey - 34, "fg-thin")
+                h = node(svg, st, xs[col], y, colw, head, body, cls="fg-box-ex", body_cls="fg-t")
                 y += h + 14
-        # side note
-        sx = xs[2]
-        sy = ey + 8
-        sw = colw
-        hh = node(None, st, 0, 0, sw, "Why the zeros count", side, dry=True)
-        node(svg, st, sx, sy, sw, "Why the zeros count", side, cls="fg-box-soft")
-        svg.h = max(sy + hh, ey + 260) + st.m
+            bottom = max(bottom, y)
+        h = node(svg, st, xs[2], ey, colw, "Why the zeros count", side, cls="fg-box-soft")
+        svg.h = max(bottom, ey + h) + st.m
         return svg
     # narrow
     svg = Svg(600, 10, "f3n", title, desc)
     w = 600 - 2 * st.m
     y = st.m
+    pill_w = 176
+    rec_x = st.m + pill_w + 56
+    rec_w = 600 - st.m - rec_x
     for i, (name, what, fac) in enumerate(stages):
-        svg.rect(st.m, y, w, 118, "fg-box-acc", rx=12)
-        svg.text(st.m + 18, y + 34, name, st.fs, "fg-ta", weight=600)
-        svg.text(st.m + 18, y + 68, what, st.f, "fg-t", weight=600)
-        svg.text(st.m + 18, y + 100, fac, st.fs, "fg-t2", mono=True)
-        y += 118
-        svg.arrow([(st.m + 75, y + 2), (st.m + 75, y + 36)])
+        y += stage_box(svg, st, st.m, y, w, name, what, fac)
+        svg.arrow([(st.m + pill_w / 2, y + 2), (st.m + pill_w / 2, y + 36)])
         y += 38
-        rec_x = st.m + 230
-        svg.arrow([(st.m + 150, y + 30), (rec_x - 2, y + 30)])
-        svg.text(st.m + 166, y + 20, "yes", st.fs, "fg-ta", weight=600)
-        svg.rect(st.m, y, 150, 60, "fg-box", rx=30)
-        svg.text(st.m + 75, y + 38, "eggs seen?", st.fs, "fg-t", anchor="middle", weight=600)
-        hrec = node(None, st, 0, 0, w - 210 + st.m, f"Stop. Record stage {i + 1} and the count",
-                    dry=True)
-        node(svg, st, rec_x, y, 600 - st.m - rec_x, f"Stop. Record stage {i + 1} and the count")
-        yy = y + max(60, hrec) + 8
+        svg.rect(st.m, y, pill_w, 64, "fg-box", rx=32)
+        svg.text(st.m + pill_w / 2, y + 41, "eggs seen?", st.fs, "fg-t", anchor="middle", weight=600)
+        svg.arrow([(st.m + pill_w, y + 32), (rec_x - 2, y + 32)])
+        svg.text(st.m + pill_w + 10, y + 20, "yes", st.fs, "fg-ta", weight=600)
+        hrec = node(svg, st, rec_x, y, rec_w, f"Stop. Record stage {i + 1} and the count")
+        yy = y + max(64, hrec) + 12
         for head, body in examples.get(i, []):
-            h = node(None, st, 0, 0, 600 - st.m - rec_x, head, body, dry=True)
-            node(svg, st, rec_x, yy, 600 - st.m - rec_x, head, body, cls="fg-box-ex", body_cls="fg-t")
-            yy += h + 10
-        svg.arrow([(st.m + 75, y + 62), (st.m + 75, yy + 30)])
-        svg.text(st.m + 91, yy + 10, "no", st.fs, "fg-ta", weight=600)
+            h = node(svg, st, rec_x, yy, rec_w, head, body, cls="fg-box-ex", body_cls="fg-t")
+            yy += h + 12
+        svg.arrow([(st.m + pill_w / 2, y + 66), (st.m + pill_w / 2, yy + 30)])
+        svg.text(st.m + pill_w / 2 + 14, yy + 6, "no", st.fs, "fg-ta", weight=600)
         y = yy + 34
-    h = node(None, st, 0, 0, w, "Negative. Record stage 0", dry=True)
-    node(svg, st, st.m, y, w, "Negative. Record stage 0", cls="fg-box-dash")
-    y += h + 10
+    y += node(svg, st, st.m, y, w, "Negative. Record stage 0", cls="fg-box-dash") + 12
     for head, body in examples[3]:
-        h = node(None, st, 0, 0, w, head, body, dry=True)
-        node(svg, st, st.m, y, w, head, body, cls="fg-box-ex", body_cls="fg-t")
-        y += h + 30
-    h = node(None, st, 0, 0, w, "Why the zeros count", side, dry=True)
-    node(svg, st, st.m, y, w, "Why the zeros count", side, cls="fg-box-soft")
+        y += node(svg, st, st.m, y, w, head, body, cls="fg-box-ex", body_cls="fg-t") + 30
+    h = node(svg, st, st.m, y, w, "Why the zeros count", side, cls="fg-box-soft")
     svg.h = y + h + st.m
     return svg
 
@@ -1090,7 +1090,7 @@ def leaf_texts(r):
 
 def task_box(svg, st, x, y, w, task, cmd, anchor, steps, dry=False):
     fs = st.fs
-    ms = 14 if st.wide else 20
+    ms = st.fs
     lines = wrap_mono(cmd, ms, w - 28)
     h = 14 + (st.f + 1) + 8 + len(lines) * ms * 1.42 + 8 + fs * 1.4 + 6
     if dry:
@@ -1286,11 +1286,11 @@ def fig5(doc, wide):
     values = [v for r in rows for v in (r[2], *r[3])] + [m[1] for m in marks]
     lo, hi = log_bounds(values)
     W = st.W
-    label_w = 250 if wide else 0
+    label_w = 300 if wide else 0
     plot_l = st.m + label_w + (16 if wide else 8)
     plot_r = W - st.m - 14
     top = 70 if wide else 96
-    row_h = 92 if wide else 150
+    row_h = 120 if wide else 200
     axis_y = top + len(rows) * row_h
     H = axis_y + 2 * st.fs + 60
     svg = Svg(W, H, "f5w" if wide else "f5n", title, desc)
@@ -1308,13 +1308,15 @@ def fig5(doc, wide):
             svg.text(x + 8, top - 36, label, st.fs, "fg-t2 fg-halo", weight=600)
     for i, (name, sub, est, ci, dec) in enumerate(rows):
         y0 = top + i * row_h
-        yb = y0 + (row_h / 2 + 8 if wide else row_h - 46)
+        yb = y0 + (row_h / 2 + 8 if wide else row_h - 50)
         if wide:
             svg.text(st.m, yb - 14, name, st.f + 1, "fg-t", weight=600)
             svg.para(st.m, yb + 10, sub, st.fs, label_w, "fg-tm")
         else:
-            svg.text(st.m, y0 + 30, name, st.f, "fg-t fg-halo", weight=600)
-            svg.text(st.m, y0 + 60, sub, st.fs, "fg-tm fg-halo")
+            band = 12 + st.f + 10 + len(wrap(sub, st.fs, W - 2 * st.m)) * st.fs * 1.32
+            svg.rect(0, y0 + 2, W, band, "fg-bg")
+            svg.text(st.m, y0 + 30, name, st.f, "fg-t", weight=600)
+            svg.para(st.m, y0 + 64, sub, st.fs, W - 2 * st.m, "fg-tm")
         xl, xh, xe = scale(ci[0]), scale(ci[1]), scale(est)
         interval(svg, xl, xh, yb, xe, emph=(i == 1))
         svg.text(xe, yb - 16, f"{est:.0f}", st.f, "fg-t fg-halo", anchor="middle", weight=650)
@@ -1355,9 +1357,10 @@ def fig6(doc, wide):
     values += [q["est"] for _, _, two in var for q in two]
     lo, hi = log_bounds(values)
     W = st.W
-    plot_l = st.m + (74 if wide else 70)
+    plot_l = st.m + (74 if wide else 104)
     plot_r = W - st.m - 10
-    legend_h = 96 if wide else 372
+    # narrow: six legend lines of which one may wrap
+    legend_h = 116 if wide else 7 * (st.fs * 1.32 + 14) + 40
     top = st.m + legend_h
     plot_h = 400 if wide else 520
     axis_y = top + plot_h
@@ -1371,7 +1374,7 @@ def fig6(doc, wide):
     x_axis(svg, st, X, plot_l, plot_r, top, axis_y, "EPG (log scale)", ticks)
     for p in (0.25, 0.5, 0.75, 1.0):
         svg.line(plot_l, Y(p), plot_r, Y(p), "fg-grid")
-    for p in (0, 0.25, 0.5, 0.75, 1.0):
+    for p in ((0, 0.25, 0.5, 0.75, 1.0) if wide else (0.25, 0.5, 0.75, 1.0)):
         svg.text(plot_l - 10, Y(p) + 5, f"{p:g}", st.fs, "fg-tm", anchor="end")
     yl = (top + axis_y) / 2
     svg.add(f'<text x="{fmt_n(st.m + 4)}" y="{fmt_n(yl)}" font-size="{st.fs}" text-anchor="middle" '
@@ -1393,9 +1396,9 @@ def fig6(doc, wide):
     # legend
     lx = st.m
     ly = st.m + 18
-    items = [("curve", "whole chamber: estimate and 95% CI at seven probabilities")]
+    items = [("curve", "whole chamber: estimate and 95% CI")]
     items += [(shape, f"LOD50 and LOD95, {name}") for name, shape, _ in var]
-    items.append(("open", "open symbol: extrapolated above the highest tested level"))
+    items.append(("open", "open symbol: extrapolated value"))
     cols = 2 if wide else 1
     colw = (W - 2 * st.m) / cols
     for i, (kind, text) in enumerate(items):
@@ -1449,25 +1452,41 @@ def fig7(doc, wide):
         rows.append(("", "gamma model", "ci", (g["estimate"] * 100, g["ci"][0] * 100, g["ci"][1] * 100),
                      False))
     W = st.W
-    label_w = 300 if wide else 0
+    label_w = 330 if wide else 0
     plot_l = st.m + label_w + (12 if wide else 6)
     plot_r = W - st.m - 22
-    legend_h = 70 if wide else 190
+    legend_h = 84 if wide else 260
     top = st.m + legend_h + 20
-    row_h = 58 if wide else 122
-    axis_y = top + len(rows) * row_h + 26
+    row_h = 76 if wide else 156
+    extra = [0 if wide or not r[0] else st.fs * 1.3 for r in rows]
+    y0s = []
+    acc = top
+    for e in extra:
+        y0s.append(acc)
+        acc += row_h + e
+    axis_y = acc + 26
     mean = d["mean"]
     panel_b = axis_y + 2 * st.fs + 70
-    b_row = 70 if wide else 110
+    b_row = 96 if wide else 130
     b_axis = panel_b + 40 + b_row
     H = b_axis + 2 * st.fs + 60
     svg = Svg(W, H, "f7w" if wide else "f7n", title, desc)
     X = lambda v: plot_l + v / 100 * (plot_r - plot_l)  # noqa: E731
+
+    def end_label(x, y, text, cls="fg-tm fg-halo", weight=None):
+        """A label centred at x, kept inside the drawing."""
+        w = tw(text, st.fs)
+        if x - w / 2 < 4:
+            svg.text(4, y, text, st.fs, cls, weight=weight)
+        elif x + w / 2 > W - 4:
+            svg.text(W - 4, y, text, st.fs, cls, anchor="end", weight=weight)
+        else:
+            svg.text(x, y, text, st.fs, cls, anchor="middle", weight=weight)
     svg.text(st.m, st.m + st.fp - 6, "A", st.fp, "fg-t", serif=True, weight=700)
     svg.text(st.m + (34 if wide else 42), st.m + st.fp - 6, "Share of animals" if wide else "Animals",
              st.fh, "fg-t", serif=True, weight=600)
     # legend
-    ly = st.m + st.fp + 26
+    ly = st.m + st.fp + (26 if wide else 44)
     fill = svg.hatch()
     legend = [("band", "range without assumptions about the EPG distribution (95%)"),
               ("ci", "estimate and 95% interval (exact binomial, or gamma aggregation model)")]
@@ -1482,8 +1501,8 @@ def fig7(doc, wide):
         y = svg.para(st.m + 52, y, text, st.fs, W - 2 * st.m - 60, "fg-t2") + st.fs + 10
     x_axis(svg, st, X, plot_l, plot_r, top - 6, axis_y, "Animals (%)", [0, 25, 50, 75, 100], pct=True)
     for i, (name, sub, kind, vals, open_hi) in enumerate(rows):
-        y0 = top + i * row_h
-        yb = y0 + (row_h / 2 + 4 if wide else 76)
+        y0 = y0s[i]
+        yb = y0 + (row_h / 2 + 4 if wide else 96 + extra[i])
         if wide:
             if name:
                 svg.text(st.m, yb - 6, name, st.f, "fg-t", weight=600)
@@ -1491,8 +1510,11 @@ def fig7(doc, wide):
             else:
                 svg.text(st.m, yb + 5, sub, st.fs, "fg-tm")
         else:
-            lab = f"{name}: {sub}" if name else sub
-            svg.text(st.m, y0 + 30, lab, st.fs, "fg-t" if name else "fg-tm", weight=600 if name else None)
+            if name:
+                svg.text(st.m, y0 + 30, name, st.fs, "fg-t", weight=600)
+                svg.text(st.m, y0 + 30 + st.fs * 1.3, sub, st.fs, "fg-tm")
+            else:
+                svg.text(st.m, y0 + 30, sub, st.fs, "fg-tm")
         if kind == "band":
             a, b = vals
             xa, xb = X(a), X(b)
@@ -1503,19 +1525,19 @@ def fig7(doc, wide):
                          "fg-band")
                 svg.path(f"M{fmt_n(plot_r + 2)} {fmt_n(yb - 7)} L{fmt_n(plot_r + 11)} {fmt_n(yb)} "
                          f"L{fmt_n(plot_r + 2)} {fmt_n(yb + 7)} Z", "fg-open")
-                svg.text(xa, yb + st.fs + 14, f"{a:.1f}%", st.fs, "fg-tm fg-halo", anchor="middle")
+                end_label(xa, yb + st.fs + 14, f"{a:.1f}%")
                 svg.text(xb - 4, yb - 14, "no upper limit", st.fs, "fg-tm fg-halo", anchor="end")
             else:
                 svg.rect(xa, yb - 8, max(2, xb - xa), 16, "fg-band")
-                svg.text(xa, yb + st.fs + 14, f"{a:.1f}%", st.fs, "fg-tm fg-halo", anchor="middle")
-                svg.text(xb, yb + st.fs + 14, f"{b:.1f}%", st.fs, "fg-tm fg-halo", anchor="middle")
+                end_label(xa, yb + st.fs + 14, f"{a:.1f}%")
+                end_label(xb, yb + st.fs + 14, f"{b:.1f}%")
         else:
             est, a, b = vals
             interval(svg, X(a), X(b), yb, X(est))
             svg.text(X(est), yb - 14, f"{est:.1f}%", st.fs, "fg-t fg-halo", anchor="middle", weight=650)
-            svg.text(X(a), yb + st.fs + 14, f"{a:.1f}%", st.fs, "fg-tm fg-halo", anchor="middle")
+            end_label(X(a), yb + st.fs + 14, f"{a:.1f}%")
             if X(b) - X(a) > 70:
-                svg.text(X(b), yb + st.fs + 14, f"{b:.1f}%", st.fs, "fg-tm fg-halo", anchor="middle")
+                end_label(X(b), yb + st.fs + 14, f"{b:.1f}%")
     # panel B: mean EPG
     svg.text(st.m, panel_b, "B", st.fp, "fg-t", serif=True, weight=700)
     if wide:
@@ -1534,8 +1556,8 @@ def fig7(doc, wide):
     interval(svg, XB(mean["ci"][0]), XB(mean["ci"][1]), yb, XB(mean["mean_epg"]), emph=True)
     svg.text(XB(mean["mean_epg"]), yb - 14, f"{mean['mean_epg']:.0f}", st.f, "fg-t fg-halo", anchor="middle",
              weight=650)
-    svg.text(XB(mean["ci"][0]), yb + st.fs + 14, f"{mean['ci'][0]:.0f}", st.fs, "fg-tm fg-halo", anchor="middle")
-    svg.text(XB(mean["ci"][1]), yb + st.fs + 14, f"{mean['ci'][1]:.0f}", st.fs, "fg-tm fg-halo", anchor="middle")
+    end_label(XB(mean["ci"][0]), yb + st.fs + 14, f"{mean['ci'][0]:.0f}")
+    end_label(XB(mean["ci"][1]), yb + st.fs + 14, f"{mean['ci'][1]:.0f}")
     return svg
 
 
@@ -1547,13 +1569,13 @@ def fig8(doc, wide):
     rows = d["rows"]
     title, desc = title_desc(doc, 8, "Sequential protocol detection")
     W = st.W
-    plot_l = st.m + (64 if wide else 62)
+    plot_l = st.m + (64 if wide else 112)
     plot_r = W - st.m - 6
-    legend_h = 136 if wide else 300
+    legend_h = 150 if wide else 340
     top = st.m + legend_h
     plot_h = 380 if wide else 520
     axis_y = top + plot_h
-    H = axis_y + 2 * st.fs + (70 if wide else 110)
+    H = axis_y + 2 * st.fs + (70 if wide else 150)
     svg = Svg(W, H, "f8w" if wide else "f8n", title, desc)
     Y = lambda v: axis_y - v * plot_h  # noqa: E731
     n = len(rows)
@@ -1582,15 +1604,16 @@ def fig8(doc, wide):
         line_pts.append((cx, Y(r["two_grids_alone"])))
         lab = fmt_n(r["epg"])
         if wide or i % 2 == 0 or True:
-            svg.text(cx, axis_y + st.fs + 8, lab, st.fs if wide else st.fs - 4, "fg-tm", anchor="middle")
+            dy = 0 if wide or i % 2 == 0 else st.fs + 6
+            svg.text(cx, axis_y + st.fs + 8 + dy, lab, st.fs, "fg-tm", anchor="middle")
     svg.line(plot_l, axis_y, plot_r, axis_y, "fg-axis")
     if wide:
         svg.text((plot_l + plot_r) / 2, axis_y + 2 * st.fs + 22,
                  "True EPG (*A. suum*, pig faeces; categories, not to scale)", st.fs, "fg-t2", anchor="middle")
     else:
-        svg.text((plot_l + plot_r) / 2, axis_y + 2 * st.fs + 22, "True EPG (*A. suum*, pig faeces)",
+        svg.text((plot_l + plot_r) / 2, axis_y + 3 * st.fs + 30, "True EPG (*A. suum*, pig faeces)",
                  st.fs, "fg-t2", anchor="middle")
-        svg.text((plot_l + plot_r) / 2, axis_y + 3 * st.fs + 30, "categories, not to scale",
+        svg.text((plot_l + plot_r) / 2, axis_y + 4 * st.fs + 38, "categories, not to scale",
                  st.fs, "fg-tm", anchor="middle")
     svg.path("M" + " L".join(f"{fmt_n(x)} {fmt_n(y)}" for x, y in line_pts), "fg-line")
     for x, y in line_pts:
@@ -1645,12 +1668,23 @@ def inline(n, doc):
     return draw(n, doc, True).render(False), draw(n, doc, False).render(False)
 
 
-def file_name(n):
-    return f"fig{n:02d}-{slug(n)}.svg"
+def file_name(n, display):
+    """File of drawing n, named after its figure number in the protocol."""
+    return f"fig{display:02d}-{slug(n)}.svg"
 
 
-def all_files(doc):
-    return {file_name(n): standalone(n, doc) for n in FIGURES}
+def all_files(doc, display):
+    return {file_name(n, display[n]): standalone(n, doc) for n in FIGURES}
+
+
+def figure_numbers(doc):
+    """{drawing: figure number}, from the order of first mention in protocol.toml."""
+    import build_protocol
+    try:
+        ctx, _ = build_protocol.build_model(doc)
+    except build_protocol.BuildError as e:
+        raise FigureError(str(e)) from None
+    return ctx.display
 
 
 def load_doc(path):
@@ -1667,7 +1701,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         doc = load_doc(args.source)
-        files = all_files(doc)
+        files = all_files(doc, figure_numbers(doc))
     except (FigureError, OSError, ValueError, KeyError) as e:
         print(f"figures: error: {e}", file=sys.stderr)
         return 1

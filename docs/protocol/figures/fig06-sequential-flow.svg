@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 851.2" width="1200" height="851.2" role="img" aria-labelledby="f3w-title f3w-desc">
+<title id="f3w-title">Sequential reading protocol</title>
+<desc id="f3w-desc">Flow chart of the three reading stages, two grids, whole chamber and flotation slide, with example records and their EPG intervals.</desc>
+<style>
+svg{font-family:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif}
+.fg-h{font-family:"Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif}
+.fg-mono{font-family:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace}
+.fg-bg{fill:#ffffff}
+.fg-lane{fill:#f3f6f5;stroke:#c6d0cc;stroke-width:1}
+.fg-box{fill:#ffffff;stroke:#7c8c87;stroke-width:1.5}
+.fg-box-soft{fill:#e9efed;stroke:#c6d0cc;stroke-width:1}
+.fg-box-acc{fill:#d9eae6;stroke:#0b5d5b;stroke-width:1.5}
+.fg-box-sig{fill:#f3e3c4;stroke:#a9670f;stroke-width:1.5}
+.fg-box-ex{fill:#ffffff;stroke:#a9670f;stroke-width:1.5}
+.fg-box-dash{fill:#ffffff;stroke:#7c8c87;stroke-width:1.5;stroke-dasharray:6 4}
+.fg-fill-acc{fill:#0b5d5b}
+.fg-tag{fill:#ffffff;stroke:#0b5d5b;stroke-width:1.2}
+.fg-t{fill:#16201e}
+.fg-t2{fill:#364240}
+.fg-tm{fill:#55625e}
+.fg-ta{fill:#0a5553}
+.fg-ts{fill:#7c4a06}
+.fg-ton{fill:#ffffff}
+.fg-flow{fill:none;stroke:#0b5d5b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fg-head{fill:#0b5d5b}
+.fg-line{fill:none;stroke:#364240;stroke-width:1.5}
+.fg-thin{fill:none;stroke:#7c8c87;stroke-width:1}
+.fg-dim{fill:none;stroke:#55625e;stroke-width:1.2}
+.fg-grid{fill:none;stroke:#c6d0cc;stroke-width:1}
+.fg-axis{fill:none;stroke:#7c8c87;stroke-width:1.2}
+.fg-ci{fill:none;stroke:#a9670f;stroke-width:3.5;stroke-linecap:butt}
+.fg-cap{fill:none;stroke:#a9670f;stroke-width:2}
+.fg-pt{fill:#0b5d5b;stroke:#ffffff;stroke-width:2}
+.fg-pt-open{fill:#ffffff;stroke:#0b5d5b;stroke-width:2.5}
+.fg-curve{fill:none;stroke:#0b5d5b;stroke-width:2;stroke-linejoin:round}
+.fg-mark{fill:#ffffff;stroke:#364240;stroke-width:2}
+.fg-mark-fill{fill:#364240;stroke:#ffffff;stroke-width:1.5}
+.fg-ref1{fill:none;stroke:#364240;stroke-width:1.5;stroke-dasharray:2 4}
+.fg-ref2{fill:none;stroke:#364240;stroke-width:1.5;stroke-dasharray:9 5}
+.fg-band-bg{fill:#f3e3c4}
+.fg-hatch{stroke:#a9670f;stroke-opacity:0.6;stroke-width:1.2}
+.fg-band{fill:none;stroke:#a9670f;stroke-width:1.2;stroke-dasharray:5 3}
+.fg-open{fill:#a9670f}
+.fg-s1{fill:#0b5d5b}
+.fg-s2{fill:#4a948b}
+.fg-s3{fill:#93c6bd}
+.fg-neg{fill:#e9efed;stroke:#7c8c87;stroke-width:1;stroke-dasharray:3 2}
+.fg-ts1{fill:#ffffff}
+.fg-ts2{fill:#16201e}
+.fg-ts3{fill:#16201e}
+.fg-gap{fill:none;stroke:#ffffff;stroke-width:2}
+.fg-slide{fill:#ffffff;stroke:#7c8c87;stroke-width:1.5}
+.fg-field{fill:#e9efed;stroke:#364240;stroke-width:1.5}
+.fg-grid-fill{fill:#0b5d5b;fill-opacity:0.2;stroke:#0b5d5b;stroke-width:1.8}
+.fg-engr{fill:none;stroke:#0b5d5b;stroke-width:1;stroke-opacity:0.8}
+.fg-read{fill:#0b5d5b;fill-opacity:0.42;stroke:#0b5d5b;stroke-width:2.5}
+.fg-unread{fill:#ffffff;stroke:#7c8c87;stroke-width:1.2;stroke-dasharray:4 3}
+.fg-liquid{fill:#d9eae6;stroke:none}
+.fg-glass{fill:none;stroke:#364240;stroke-width:2.2;stroke-linejoin:round}
+.fg-slip{fill:#ffffff;stroke:#364240;stroke-width:1.8}
+.fg-egg{fill:#f3e3c4;stroke:#a9670f;stroke-width:1.4}
+.fg-halo{paint-order:stroke;stroke:#ffffff;stroke-width:5px;stroke-linejoin:round}
+.fg-halo-paper{paint-order:stroke;stroke:#f3f6f5;stroke-width:5px;stroke-linejoin:round}
+@media (prefers-color-scheme: dark) {
+  .fg-bg{fill:#131c1a}
+  .fg-lane{fill:#0d1413;stroke:#2b3836;stroke-width:1}
+  .fg-box{fill:#131c1a;stroke:#64776f;stroke-width:1.5}
+  .fg-box-soft{fill:#1a2523;stroke:#2b3836;stroke-width:1}
+  .fg-box-acc{fill:#15332f;stroke:#5fc1b4;stroke-width:1.5}
+  .fg-box-sig{fill:#3a2d15;stroke:#e2a84a;stroke-width:1.5}
+  .fg-box-ex{fill:#131c1a;stroke:#e2a84a;stroke-width:1.5}
+  .fg-box-dash{fill:#131c1a;stroke:#64776f;stroke-width:1.5;stroke-dasharray:6 4}
+  .fg-fill-acc{fill:#5fc1b4}
+  .fg-tag{fill:#131c1a;stroke:#5fc1b4;stroke-width:1.2}
+  .fg-t{fill:#e2e9e6}
+  .fg-t2{fill:#c2cdc9}
+  .fg-tm{fill:#9aa8a4}
+  .fg-ta{fill:#7fd0c5}
+  .fg-ts{fill:#edc078}
+  .fg-ton{fill:#052220}
+  .fg-flow{fill:none;stroke:#5fc1b4;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .fg-head{fill:#5fc1b4}
+  .fg-line{fill:none;stroke:#c2cdc9;stroke-width:1.5}
+  .fg-thin{fill:none;stroke:#64776f;stroke-width:1}
+  .fg-dim{fill:none;stroke:#9aa8a4;stroke-width:1.2}
+  .fg-grid{fill:none;stroke:#2b3836;stroke-width:1}
+  .fg-axis{fill:none;stroke:#64776f;stroke-width:1.2}
+  .fg-ci{fill:none;stroke:#e2a84a;stroke-width:3.5;stroke-linecap:butt}
+  .fg-cap{fill:none;stroke:#e2a84a;stroke-width:2}
+  .fg-pt{fill:#5fc1b4;stroke:#131c1a;stroke-width:2}
+  .fg-pt-open{fill:#131c1a;stroke:#5fc1b4;stroke-width:2.5}
+  .fg-curve{fill:none;stroke:#5fc1b4;stroke-width:2;stroke-linejoin:round}
+  .fg-mark{fill:#131c1a;stroke:#c2cdc9;stroke-width:2}
+  .fg-mark-fill{fill:#c2cdc9;stroke:#131c1a;stroke-width:1.5}
+  .fg-ref1{fill:none;stroke:#c2cdc9;stroke-width:1.5;stroke-dasharray:2 4}
+  .fg-ref2{fill:none;stroke:#c2cdc9;stroke-width:1.5;stroke-dasharray:9 5}
+  .fg-band-bg{fill:#3a2d15}
+  .fg-hatch{stroke:#e2a84a;stroke-opacity:0.6;stroke-width:1.2}
+  .fg-band{fill:none;stroke:#e2a84a;stroke-width:1.2;stroke-dasharray:5 3}
+  .fg-open{fill:#e2a84a}
+  .fg-s1{fill:#6fcabd}
+  .fg-s2{fill:#2a7067}
+  .fg-s3{fill:#1c3f3b}
+  .fg-neg{fill:#1a2523;stroke:#64776f;stroke-width:1;stroke-dasharray:3 2}
+  .fg-ts1{fill:#052220}
+  .fg-ts2{fill:#e2e9e6}
+  .fg-ts3{fill:#e2e9e6}
+  .fg-gap{fill:none;stroke:#131c1a;stroke-width:2}
+  .fg-slide{fill:#131c1a;stroke:#64776f;stroke-width:1.5}
+  .fg-field{fill:#1a2523;stroke:#c2cdc9;stroke-width:1.5}
+  .fg-grid-fill{fill:#5fc1b4;fill-opacity:0.2;stroke:#5fc1b4;stroke-width:1.8}
+  .fg-engr{fill:none;stroke:#5fc1b4;stroke-width:1;stroke-opacity:0.8}
+  .fg-read{fill:#5fc1b4;fill-opacity:0.42;stroke:#5fc1b4;stroke-width:2.5}
+  .fg-unread{fill:#131c1a;stroke:#64776f;stroke-width:1.2;stroke-dasharray:4 3}
+  .fg-liquid{fill:#15332f;stroke:none}
+  .fg-glass{fill:none;stroke:#c2cdc9;stroke-width:2.2;stroke-linejoin:round}
+  .fg-slip{fill:#131c1a;stroke:#c2cdc9;stroke-width:1.8}
+  .fg-egg{fill:#3a2d15;stroke:#e2a84a;stroke-width:1.4}
+  .fg-halo{paint-order:stroke;stroke:#131c1a;stroke-width:5px;stroke-linejoin:round}
+  .fg-halo-paper{paint-order:stroke;stroke:#0d1413;stroke-width:5px;stroke-linejoin:round}
+}
+</style>
+<rect x="0" y="0" width="1200" height="851.2" class="fg-bg"/>
+<rect x="28" y="28" width="262" height="145" rx="12" class="fg-box-acc"/>
+<text x="44" y="62.1" font-size="19" font-weight="600" class="fg-ta">Stage 1</text>
+<text x="44" y="99.7" font-size="22" font-weight="600" class="fg-t">Read the two grids</text>
+<text x="44" y="126.7" font-size="19" class="fg-t2 fg-mono">factor 50</text>
+<path d="M159 175 L159 207.6" class="fg-flow"/>
+<path d="M159 213 L154.1 204 L163.9 204 Z" class="fg-head"/>
+<path d="M159 215 L251 251 L159 287 L67 251 Z" class="fg-box"/>
+<text x="159" y="258" font-size="19" text-anchor="middle" font-weight="600" class="fg-t">eggs seen?</text>
+<path d="M159 289 L159 339.6" class="fg-flow"/>
+<path d="M159 345 L154.1 336 L163.9 336 Z" class="fg-head"/>
+<text x="169" y="317" font-size="19" font-weight="600" class="fg-ta">yes</text>
+<rect x="28" y="347" width="262" height="89.2" rx="10" class="fg-box"/>
+<text x="44" y="383.9" font-size="22" font-weight="600" class="fg-t">Stop. Record stage 1</text>
+<text x="44" y="412.5" font-size="22" font-weight="600" class="fg-t">and the count</text>
+<path d="M253 251 L306 251 L306 100.5 L314.6 100.5" class="fg-flow"/>
+<path d="M320 100.5 L311 105.5 L311 95.5 Z" class="fg-head"/>
+<text x="259" y="239" font-size="19" font-weight="600" class="fg-ta">no</text>
+<rect x="322" y="28" width="262" height="145" rx="12" class="fg-box-acc"/>
+<text x="338" y="62.1" font-size="19" font-weight="600" class="fg-ta">Stage 2</text>
+<text x="338" y="99.7" font-size="22" font-weight="600" class="fg-t">Read the whole</text>
+<text x="338" y="127.2" font-size="22" font-weight="600" class="fg-t">chamber</text>
+<text x="338" y="154.2" font-size="19" class="fg-t2 fg-mono">factor 15</text>
+<path d="M453 175 L453 207.6" class="fg-flow"/>
+<path d="M453 213 L448.1 204 L457.9 204 Z" class="fg-head"/>
+<path d="M453 215 L545 251 L453 287 L361 251 Z" class="fg-box"/>
+<text x="453" y="258" font-size="19" text-anchor="middle" font-weight="600" class="fg-t">eggs seen?</text>
+<path d="M453 289 L453 339.6" class="fg-flow"/>
+<path d="M453 345 L448.1 336 L457.9 336 Z" class="fg-head"/>
+<text x="463" y="317" font-size="19" font-weight="600" class="fg-ta">yes</text>
+<rect x="322" y="347" width="262" height="89.2" rx="10" class="fg-box"/>
+<text x="338" y="383.9" font-size="22" font-weight="600" class="fg-t">Stop. Record stage 2</text>
+<text x="338" y="412.5" font-size="22" font-weight="600" class="fg-t">and the count</text>
+<path d="M547 251 L600 251 L600 100.5 L608.6 100.5" class="fg-flow"/>
+<path d="M614 100.5 L605 105.5 L605 95.5 Z" class="fg-head"/>
+<text x="553" y="239" font-size="19" font-weight="600" class="fg-ta">no</text>
+<rect x="616" y="28" width="262" height="145" rx="12" class="fg-box-acc"/>
+<text x="632" y="62.1" font-size="19" font-weight="600" class="fg-ta">Stage 3</text>
+<text x="632" y="99.7" font-size="22" font-weight="600" class="fg-t">Read a flotation slide</text>
+<text x="632" y="126.7" font-size="19" class="fg-t2 fg-mono">factor 7</text>
+<path d="M747 175 L747 207.6" class="fg-flow"/>
+<path d="M747 213 L742 204 L752 204 Z" class="fg-head"/>
+<path d="M747 215 L839 251 L747 287 L655 251 Z" class="fg-box"/>
+<text x="747" y="258" font-size="19" text-anchor="middle" font-weight="600" class="fg-t">eggs seen?</text>
+<path d="M747 289 L747 339.6" class="fg-flow"/>
+<path d="M747 345 L742 336 L752 336 Z" class="fg-head"/>
+<text x="757" y="317" font-size="19" font-weight="600" class="fg-ta">yes</text>
+<rect x="616" y="347" width="262" height="89.2" rx="10" class="fg-box"/>
+<text x="632" y="383.9" font-size="22" font-weight="600" class="fg-t">Stop. Record stage 3</text>
+<text x="632" y="412.5" font-size="22" font-weight="600" class="fg-t">and the count</text>
+<path d="M841 251 L1041 251 L1041 339.6" class="fg-flow"/>
+<path d="M1041 345 L1036 336 L1046 336 Z" class="fg-head"/>
+<text x="847" y="239" font-size="19" font-weight="600" class="fg-ta">no</text>
+<rect x="910" y="347" width="262" height="89.2" rx="10" class="fg-box-dash"/>
+<text x="926" y="383.9" font-size="22" font-weight="600" class="fg-t">Negative. Record stage</text>
+<text x="926" y="412.5" font-size="22" font-weight="600" class="fg-t">0</text>
+<text x="28" y="486.2" font-size="21" font-weight="600" class="fg-t2">Examples: EPG and exact interval from the record (<tspan font-style="italic">A. suum</tspan>, pig faeces)</text>
+<line x1="159" y1="436.2" x2="159" y2="460.2" class="fg-thin"/>
+<rect x="28" y="506.2" width="262" height="115.9" rx="10" class="fg-box-ex"/>
+<text x="44" y="543.1" font-size="22" font-weight="600" class="fg-t">3 eggs on the grids</text>
+<text x="44" y="572.9" font-size="19" class="fg-t">EPG 149 (95% CI 19.9 to</text>
+<text x="44" y="598.5" font-size="19" class="fg-t">637.6); stored as 150</text>
+<line x1="453" y1="436.2" x2="453" y2="460.2" class="fg-thin"/>
+<rect x="322" y="506.2" width="262" height="144.5" rx="10" class="fg-box-ex"/>
+<text x="338" y="543.1" font-size="22" font-weight="600" class="fg-t">grids empty, 5 eggs in</text>
+<text x="338" y="571.7" font-size="22" font-weight="600" class="fg-t">the chamber</text>
+<text x="338" y="601.5" font-size="19" class="fg-t">EPG 101 (95% CI 9.4 to</text>
+<text x="338" y="627.1" font-size="19" class="fg-t">396.2); stored as 75</text>
+<rect x="322" y="664.7" width="262" height="144.5" rx="10" class="fg-box-ex"/>
+<text x="338" y="701.6" font-size="22" font-weight="600" class="fg-t">grids empty, 12 eggs in</text>
+<text x="338" y="730.2" font-size="22" font-weight="600" class="fg-t">the chamber</text>
+<text x="338" y="760" font-size="19" class="fg-t">EPG 243 (95% CI 48.6 to</text>
+<text x="338" y="785.6" font-size="19" class="fg-t">746.3); stored as 180</text>
+<line x1="1041" y1="436.2" x2="1041" y2="460.2" class="fg-thin"/>
+<rect x="910" y="506.2" width="262" height="115.9" rx="10" class="fg-box-ex"/>
+<text x="926" y="543.1" font-size="22" font-weight="600" class="fg-t">no eggs at any stage</text>
+<text x="926" y="572.9" font-size="19" class="fg-t">EPG 0.0 (95% CI 0.0 to</text>
+<text x="926" y="598.5" font-size="19" class="fg-t">70.8)</text>
+<rect x="616" y="506.2" width="262" height="295.5" rx="10" class="fg-box-soft"/>
+<text x="632" y="543.1" font-size="22" font-weight="600" class="fg-t">Why the zeros count</text>
+<text x="632" y="572.9" font-size="19" class="fg-t2">The interval uses the</text>
+<text x="632" y="598.5" font-size="19" class="fg-t2">zeros of the earlier stages,</text>
+<text x="632" y="624.1" font-size="19" class="fg-t2">so it is not biased by the</text>
+<text x="632" y="649.8" font-size="19" class="fg-t2">stopping rule. The grids</text>
+<text x="632" y="675.5" font-size="19" class="fg-t2">see a share p of the eggs</text>
+<text x="632" y="701.1" font-size="19" class="fg-t2">of the same chamber</text>
+<text x="632" y="726.8" font-size="19" class="fg-t2">filling; p = 0.4088 for <tspan font-style="italic">A.</tspan></text>
+<text x="632" y="752.4" font-size="19" class="fg-t2"><tspan font-style="italic">suum</tspan> in pig faeces</text>
+<text x="632" y="778.1" font-size="19" class="fg-t2">(built-in profiles).</text>
+</svg>

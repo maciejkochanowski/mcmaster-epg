@@ -1,0 +1,317 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1894.4" width="1200" height="1894.4" role="img" aria-labelledby="f4w-title f4w-desc">
+<title id="f4w-title">Choosing a task</title>
+<desc id="f4w-desc">Decision tree leading from typical questions to the commands epg, batch, lod, plan, profile, calibrate, sequential, herd and survey.</desc>
+<style>
+svg{font-family:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif}
+.fg-h{font-family:"Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif}
+.fg-mono{font-family:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace}
+.fg-bg{fill:#ffffff}
+.fg-lane{fill:#f3f6f5;stroke:#c6d0cc;stroke-width:1}
+.fg-box{fill:#ffffff;stroke:#7c8c87;stroke-width:1.5}
+.fg-box-soft{fill:#e9efed;stroke:#c6d0cc;stroke-width:1}
+.fg-box-acc{fill:#d9eae6;stroke:#0b5d5b;stroke-width:1.5}
+.fg-box-sig{fill:#f3e3c4;stroke:#a9670f;stroke-width:1.5}
+.fg-box-ex{fill:#ffffff;stroke:#a9670f;stroke-width:1.5}
+.fg-box-dash{fill:#ffffff;stroke:#7c8c87;stroke-width:1.5;stroke-dasharray:6 4}
+.fg-fill-acc{fill:#0b5d5b}
+.fg-tag{fill:#ffffff;stroke:#0b5d5b;stroke-width:1.2}
+.fg-t{fill:#16201e}
+.fg-t2{fill:#364240}
+.fg-tm{fill:#55625e}
+.fg-ta{fill:#0a5553}
+.fg-ts{fill:#7c4a06}
+.fg-ton{fill:#ffffff}
+.fg-flow{fill:none;stroke:#0b5d5b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fg-head{fill:#0b5d5b}
+.fg-line{fill:none;stroke:#364240;stroke-width:1.5}
+.fg-thin{fill:none;stroke:#7c8c87;stroke-width:1}
+.fg-dim{fill:none;stroke:#55625e;stroke-width:1.2}
+.fg-grid{fill:none;stroke:#c6d0cc;stroke-width:1}
+.fg-axis{fill:none;stroke:#7c8c87;stroke-width:1.2}
+.fg-ci{fill:none;stroke:#a9670f;stroke-width:3.5;stroke-linecap:butt}
+.fg-cap{fill:none;stroke:#a9670f;stroke-width:2}
+.fg-pt{fill:#0b5d5b;stroke:#ffffff;stroke-width:2}
+.fg-pt-open{fill:#ffffff;stroke:#0b5d5b;stroke-width:2.5}
+.fg-curve{fill:none;stroke:#0b5d5b;stroke-width:2;stroke-linejoin:round}
+.fg-mark{fill:#ffffff;stroke:#364240;stroke-width:2}
+.fg-mark-fill{fill:#364240;stroke:#ffffff;stroke-width:1.5}
+.fg-ref1{fill:none;stroke:#364240;stroke-width:1.5;stroke-dasharray:2 4}
+.fg-ref2{fill:none;stroke:#364240;stroke-width:1.5;stroke-dasharray:9 5}
+.fg-band-bg{fill:#f3e3c4}
+.fg-hatch{stroke:#a9670f;stroke-opacity:0.6;stroke-width:1.2}
+.fg-band{fill:none;stroke:#a9670f;stroke-width:1.2;stroke-dasharray:5 3}
+.fg-open{fill:#a9670f}
+.fg-s1{fill:#0b5d5b}
+.fg-s2{fill:#4a948b}
+.fg-s3{fill:#93c6bd}
+.fg-neg{fill:#e9efed;stroke:#7c8c87;stroke-width:1;stroke-dasharray:3 2}
+.fg-ts1{fill:#ffffff}
+.fg-ts2{fill:#16201e}
+.fg-ts3{fill:#16201e}
+.fg-gap{fill:none;stroke:#ffffff;stroke-width:2}
+.fg-slide{fill:#ffffff;stroke:#7c8c87;stroke-width:1.5}
+.fg-field{fill:#e9efed;stroke:#364240;stroke-width:1.5}
+.fg-grid-fill{fill:#0b5d5b;fill-opacity:0.2;stroke:#0b5d5b;stroke-width:1.8}
+.fg-engr{fill:none;stroke:#0b5d5b;stroke-width:1;stroke-opacity:0.8}
+.fg-read{fill:#0b5d5b;fill-opacity:0.42;stroke:#0b5d5b;stroke-width:2.5}
+.fg-unread{fill:#ffffff;stroke:#7c8c87;stroke-width:1.2;stroke-dasharray:4 3}
+.fg-liquid{fill:#d9eae6;stroke:none}
+.fg-glass{fill:none;stroke:#364240;stroke-width:2.2;stroke-linejoin:round}
+.fg-slip{fill:#ffffff;stroke:#364240;stroke-width:1.8}
+.fg-egg{fill:#f3e3c4;stroke:#a9670f;stroke-width:1.4}
+.fg-halo{paint-order:stroke;stroke:#ffffff;stroke-width:5px;stroke-linejoin:round}
+.fg-halo-paper{paint-order:stroke;stroke:#f3f6f5;stroke-width:5px;stroke-linejoin:round}
+@media (prefers-color-scheme: dark) {
+  .fg-bg{fill:#131c1a}
+  .fg-lane{fill:#0d1413;stroke:#2b3836;stroke-width:1}
+  .fg-box{fill:#131c1a;stroke:#64776f;stroke-width:1.5}
+  .fg-box-soft{fill:#1a2523;stroke:#2b3836;stroke-width:1}
+  .fg-box-acc{fill:#15332f;stroke:#5fc1b4;stroke-width:1.5}
+  .fg-box-sig{fill:#3a2d15;stroke:#e2a84a;stroke-width:1.5}
+  .fg-box-ex{fill:#131c1a;stroke:#e2a84a;stroke-width:1.5}
+  .fg-box-dash{fill:#131c1a;stroke:#64776f;stroke-width:1.5;stroke-dasharray:6 4}
+  .fg-fill-acc{fill:#5fc1b4}
+  .fg-tag{fill:#131c1a;stroke:#5fc1b4;stroke-width:1.2}
+  .fg-t{fill:#e2e9e6}
+  .fg-t2{fill:#c2cdc9}
+  .fg-tm{fill:#9aa8a4}
+  .fg-ta{fill:#7fd0c5}
+  .fg-ts{fill:#edc078}
+  .fg-ton{fill:#052220}
+  .fg-flow{fill:none;stroke:#5fc1b4;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .fg-head{fill:#5fc1b4}
+  .fg-line{fill:none;stroke:#c2cdc9;stroke-width:1.5}
+  .fg-thin{fill:none;stroke:#64776f;stroke-width:1}
+  .fg-dim{fill:none;stroke:#9aa8a4;stroke-width:1.2}
+  .fg-grid{fill:none;stroke:#2b3836;stroke-width:1}
+  .fg-axis{fill:none;stroke:#64776f;stroke-width:1.2}
+  .fg-ci{fill:none;stroke:#e2a84a;stroke-width:3.5;stroke-linecap:butt}
+  .fg-cap{fill:none;stroke:#e2a84a;stroke-width:2}
+  .fg-pt{fill:#5fc1b4;stroke:#131c1a;stroke-width:2}
+  .fg-pt-open{fill:#131c1a;stroke:#5fc1b4;stroke-width:2.5}
+  .fg-curve{fill:none;stroke:#5fc1b4;stroke-width:2;stroke-linejoin:round}
+  .fg-mark{fill:#131c1a;stroke:#c2cdc9;stroke-width:2}
+  .fg-mark-fill{fill:#c2cdc9;stroke:#131c1a;stroke-width:1.5}
+  .fg-ref1{fill:none;stroke:#c2cdc9;stroke-width:1.5;stroke-dasharray:2 4}
+  .fg-ref2{fill:none;stroke:#c2cdc9;stroke-width:1.5;stroke-dasharray:9 5}
+  .fg-band-bg{fill:#3a2d15}
+  .fg-hatch{stroke:#e2a84a;stroke-opacity:0.6;stroke-width:1.2}
+  .fg-band{fill:none;stroke:#e2a84a;stroke-width:1.2;stroke-dasharray:5 3}
+  .fg-open{fill:#e2a84a}
+  .fg-s1{fill:#6fcabd}
+  .fg-s2{fill:#2a7067}
+  .fg-s3{fill:#1c3f3b}
+  .fg-neg{fill:#1a2523;stroke:#64776f;stroke-width:1;stroke-dasharray:3 2}
+  .fg-ts1{fill:#052220}
+  .fg-ts2{fill:#e2e9e6}
+  .fg-ts3{fill:#e2e9e6}
+  .fg-gap{fill:none;stroke:#131c1a;stroke-width:2}
+  .fg-slide{fill:#131c1a;stroke:#64776f;stroke-width:1.5}
+  .fg-field{fill:#1a2523;stroke:#c2cdc9;stroke-width:1.5}
+  .fg-grid-fill{fill:#5fc1b4;fill-opacity:0.2;stroke:#5fc1b4;stroke-width:1.8}
+  .fg-engr{fill:none;stroke:#5fc1b4;stroke-width:1;stroke-opacity:0.8}
+  .fg-read{fill:#5fc1b4;fill-opacity:0.42;stroke:#5fc1b4;stroke-width:2.5}
+  .fg-unread{fill:#131c1a;stroke:#64776f;stroke-width:1.2;stroke-dasharray:4 3}
+  .fg-liquid{fill:#15332f;stroke:none}
+  .fg-glass{fill:none;stroke:#c2cdc9;stroke-width:2.2;stroke-linejoin:round}
+  .fg-slip{fill:#131c1a;stroke:#c2cdc9;stroke-width:1.8}
+  .fg-egg{fill:#3a2d15;stroke:#e2a84a;stroke-width:1.4}
+  .fg-halo{paint-order:stroke;stroke:#131c1a;stroke-width:5px;stroke-linejoin:round}
+  .fg-halo-paper{paint-order:stroke;stroke:#0d1413;stroke-width:5px;stroke-linejoin:round}
+}
+</style>
+<rect x="0" y="0" width="1200" height="1894.4" class="fg-bg"/>
+<rect x="28" y="893" width="196" height="96.5" rx="12" class="fg-box-acc"/>
+<text x="46" y="932.5" font-size="25" font-weight="600" class="fg-t fg-h">What do you</text>
+<text x="46" y="963.7" font-size="25" font-weight="600" class="fg-t fg-h">need to know?</text>
+<rect x="264" y="84" width="214" height="80.6" rx="10" class="fg-box"/>
+<circle cx="288" cy="124.3" r="15" class="fg-fill-acc"/>
+<text x="288" y="130.3" font-size="21" text-anchor="middle" font-weight="700" class="fg-ton fg-h">B</text>
+<text x="314" y="118" font-size="21" font-weight="600" class="fg-t">Choose the</text>
+<text x="314" y="145.3" font-size="21" font-weight="600" class="fg-t">method profile</text>
+<path d="M224 941.2 L244 941.2 L244 124.3 L256.6 124.3" class="fg-flow"/>
+<path d="M262 124.3 L253 129.2 L253 119.3 Z" class="fg-head"/>
+<path d="M478 124.3 L498 124.3 L498 124.3 L510.6 124.3" class="fg-flow"/>
+<path d="M516 124.3 L507 129.2 L507 119.3 Z" class="fg-head"/>
+<rect x="518" y="28" width="300" height="192.5" rx="10" class="fg-box-soft"/>
+<text x="532" y="117.7" font-size="21" class="fg-t">My procedure is not the 2013</text>
+<text x="532" y="145.5" font-size="21" class="fg-t">procedure.</text>
+<path d="M818 124.3 L844.6 124.3" class="fg-flow"/>
+<path d="M850 124.3 L841 129.2 L841 119.3 Z" class="fg-head"/>
+<rect x="852" y="28" width="320" height="192.5" rx="10" class="fg-box"/>
+<text x="866" y="63" font-size="21" font-weight="600" class="fg-t">profile, calibrate</text>
+<text x="866" y="100" font-size="19" class="fg-t2 fg-mono">mcmaster-epg profile ...</text>
+<text x="866" y="127" font-size="19" class="fg-t2 fg-mono">--out FILE.json;</text>
+<text x="866" y="153.9" font-size="19" class="fg-t2 fg-mono">mcmaster-epg calibrate</text>
+<text x="866" y="180.9" font-size="19" class="fg-t2 fg-mono">SPIKED.csv --multiplier F</text>
+<text x="866" y="211.5" font-size="19" class="fg-ta fg-mono">#calibrate</text>
+<text x="1158" y="211.5" font-size="19" text-anchor="end" class="fg-tm">steps B2, B3, B4</text>
+<rect x="264" y="430.1" width="214" height="80.6" rx="10" class="fg-box"/>
+<circle cx="288" cy="470.4" r="15" class="fg-fill-acc"/>
+<text x="288" y="476.4" font-size="21" text-anchor="middle" font-weight="700" class="fg-ton fg-h">C</text>
+<text x="314" y="464.1" font-size="21" font-weight="600" class="fg-t">Single</text>
+<text x="314" y="491.4" font-size="21" font-weight="600" class="fg-t">samples</text>
+<path d="M224 941.2 L244 941.2 L244 470.4 L256.6 470.4" class="fg-flow"/>
+<path d="M262 470.4 L253 475.3 L253 465.4 Z" class="fg-head"/>
+<path d="M478 470.4 L498 470.4 L498 319.8 L510.6 319.8" class="fg-flow"/>
+<path d="M516 319.8 L507 324.7 L507 314.8 Z" class="fg-head"/>
+<rect x="518" y="250.5" width="300" height="138.6" rx="10" class="fg-box-soft"/>
+<text x="532" y="299.4" font-size="21" class="fg-t">What is the EPG of one</text>
+<text x="532" y="327.1" font-size="21" class="fg-t">sample, and how certain is</text>
+<text x="532" y="354.9" font-size="21" class="fg-t">it?</text>
+<path d="M818 319.8 L844.6 319.8" class="fg-flow"/>
+<path d="M850 319.8 L841 324.7 L841 314.8 Z" class="fg-head"/>
+<rect x="852" y="250.5" width="320" height="138.6" rx="10" class="fg-box"/>
+<text x="866" y="285.5" font-size="21" font-weight="600" class="fg-t">epg</text>
+<text x="866" y="322.5" font-size="19" class="fg-t2 fg-mono">mcmaster-epg epg COUNT</text>
+<text x="866" y="349.5" font-size="19" class="fg-t2 fg-mono">--variant V [--species S]</text>
+<text x="866" y="380.1" font-size="19" class="fg-ta fg-mono">#epg</text>
+<text x="1158" y="380.1" font-size="19" text-anchor="end" class="fg-tm">steps C1, C2</text>
+<path d="M478 470.4 L498 470.4 L498 470.4 L510.6 470.4" class="fg-flow"/>
+<path d="M516 470.4 L507 475.3 L507 465.4 Z" class="fg-head"/>
+<rect x="518" y="401.1" width="300" height="138.6" rx="10" class="fg-box-soft"/>
+<text x="532" y="463.9" font-size="21" class="fg-t">Do several readings of one</text>
+<text x="532" y="491.6" font-size="21" class="fg-t">sample agree?</text>
+<path d="M818 470.4 L844.6 470.4" class="fg-flow"/>
+<path d="M850 470.4 L841 475.3 L841 465.4 Z" class="fg-head"/>
+<rect x="852" y="401.1" width="320" height="138.6" rx="10" class="fg-box"/>
+<text x="866" y="436.1" font-size="21" font-weight="600" class="fg-t">epg with replicates</text>
+<text x="866" y="473.1" font-size="19" class="fg-t2 fg-mono">mcmaster-epg epg N1 N2</text>
+<text x="866" y="500" font-size="19" class="fg-t2 fg-mono">... --variant V</text>
+<text x="866" y="530.6" font-size="19" class="fg-ta fg-mono">#epg</text>
+<text x="1158" y="530.6" font-size="19" text-anchor="end" class="fg-tm">step C3</text>
+<path d="M478 470.4 L498 470.4 L498 620.9 L510.6 620.9" class="fg-flow"/>
+<path d="M516 620.9 L507 625.9 L507 616 Z" class="fg-head"/>
+<rect x="518" y="551.6" width="300" height="138.6" rx="10" class="fg-box-soft"/>
+<text x="532" y="614.4" font-size="21" class="fg-t">How do I analyse many</text>
+<text x="532" y="642.1" font-size="21" class="fg-t">samples at once?</text>
+<path d="M818 620.9 L844.6 620.9" class="fg-flow"/>
+<path d="M850 620.9 L841 625.9 L841 616 Z" class="fg-head"/>
+<rect x="852" y="551.6" width="320" height="138.6" rx="10" class="fg-box"/>
+<text x="866" y="586.6" font-size="21" font-weight="600" class="fg-t">batch</text>
+<text x="866" y="623.6" font-size="19" class="fg-t2 fg-mono">mcmaster-epg batch</text>
+<text x="866" y="650.6" font-size="19" class="fg-t2 fg-mono">FILE.csv</text>
+<text x="866" y="681.2" font-size="19" class="fg-ta fg-mono">#batch</text>
+<text x="1158" y="681.2" font-size="19" text-anchor="end" class="fg-tm">step C5</text>
+<rect x="264" y="837.6" width="214" height="135.2" rx="10" class="fg-box"/>
+<circle cx="288" cy="905.2" r="15" class="fg-fill-acc"/>
+<text x="288" y="911.2" font-size="21" text-anchor="middle" font-weight="700" class="fg-ton fg-h">D</text>
+<text x="314" y="871.6" font-size="21" font-weight="600" class="fg-t">Detection</text>
+<text x="314" y="898.9" font-size="21" font-weight="600" class="fg-t">limits and</text>
+<text x="314" y="926.2" font-size="21" font-weight="600" class="fg-t">replicate</text>
+<text x="314" y="953.5" font-size="21" font-weight="600" class="fg-t">planning</text>
+<path d="M224 941.2 L244 941.2 L244 905.2 L256.6 905.2" class="fg-flow"/>
+<path d="M262 905.2 L253 910.2 L253 900.3 Z" class="fg-head"/>
+<path d="M478 905.2 L498 905.2 L498 816.5 L510.6 816.5" class="fg-flow"/>
+<path d="M516 816.5 L507 821.4 L507 811.5 Z" class="fg-head"/>
+<rect x="518" y="720.2" width="300" height="192.5" rx="10" class="fg-box-soft"/>
+<text x="532" y="810" font-size="21" class="fg-t">What is the smallest EPG</text>
+<text x="532" y="837.7" font-size="21" class="fg-t">that the method detects?</text>
+<path d="M818 816.5 L844.6 816.5" class="fg-flow"/>
+<path d="M850 816.5 L841 821.4 L841 811.5 Z" class="fg-head"/>
+<rect x="852" y="720.2" width="320" height="192.5" rx="10" class="fg-box"/>
+<text x="866" y="755.2" font-size="21" font-weight="600" class="fg-t">lod</text>
+<text x="866" y="792.2" font-size="19" class="fg-t2 fg-mono">mcmaster-epg lod</text>
+<text x="866" y="819.2" font-size="19" class="fg-t2 fg-mono">--variant V [--species S]</text>
+<text x="866" y="846.1" font-size="19" class="fg-t2 fg-mono">--probability 0.5 (or</text>
+<text x="866" y="873.1" font-size="19" class="fg-t2 fg-mono">0.95)</text>
+<text x="866" y="903.7" font-size="19" class="fg-ta fg-mono">#lod</text>
+<text x="1158" y="903.7" font-size="19" text-anchor="end" class="fg-tm">step D1</text>
+<path d="M478 905.2 L498 905.2 L498 1007.5 L510.6 1007.5" class="fg-flow"/>
+<path d="M516 1007.5 L507 1012.4 L507 1002.5 Z" class="fg-head"/>
+<rect x="518" y="924.7" width="300" height="165.5" rx="10" class="fg-box-soft"/>
+<text x="532" y="987.1" font-size="21" class="fg-t">How many replicate</text>
+<text x="532" y="1014.8" font-size="21" class="fg-t">preparations give the</text>
+<text x="532" y="1042.6" font-size="21" class="fg-t">precision I need?</text>
+<path d="M818 1007.5 L844.6 1007.5" class="fg-flow"/>
+<path d="M850 1007.5 L841 1012.4 L841 1002.5 Z" class="fg-head"/>
+<rect x="852" y="924.7" width="320" height="165.5" rx="10" class="fg-box"/>
+<text x="866" y="959.7" font-size="21" font-weight="600" class="fg-t">plan</text>
+<text x="866" y="996.7" font-size="19" class="fg-t2 fg-mono">mcmaster-epg plan EPG</text>
+<text x="866" y="1023.7" font-size="19" class="fg-t2 fg-mono">--variant V --cv CV</text>
+<text x="866" y="1050.7" font-size="19" class="fg-t2 fg-mono">[--species S]</text>
+<text x="866" y="1081.3" font-size="19" class="fg-ta fg-mono">#plan</text>
+<text x="1158" y="1081.3" font-size="19" text-anchor="end" class="fg-tm">step D2</text>
+<rect x="264" y="1135.6" width="214" height="107.9" rx="10" class="fg-box"/>
+<circle cx="288" cy="1189.5" r="15" class="fg-fill-acc"/>
+<text x="288" y="1195.5" font-size="21" text-anchor="middle" font-weight="700" class="fg-ton fg-h">E</text>
+<text x="314" y="1169.6" font-size="21" font-weight="600" class="fg-t">Sequential</text>
+<text x="314" y="1196.9" font-size="21" font-weight="600" class="fg-t">reading</text>
+<text x="314" y="1224.2" font-size="21" font-weight="600" class="fg-t">protocol</text>
+<path d="M224 941.2 L244 941.2 L244 1189.5 L256.6 1189.5" class="fg-flow"/>
+<path d="M262 1189.5 L253 1194.5 L253 1184.6 Z" class="fg-head"/>
+<path d="M478 1189.5 L498 1189.5 L498 1189.5 L510.6 1189.5" class="fg-flow"/>
+<path d="M516 1189.5 L507 1194.5 L507 1184.6 Z" class="fg-head"/>
+<rect x="518" y="1120.3" width="300" height="138.6" rx="10" class="fg-box-soft"/>
+<text x="532" y="1169.2" font-size="21" class="fg-t">I read the grids first, then the</text>
+<text x="532" y="1196.9" font-size="21" class="fg-t">whole chamber, then a</text>
+<text x="532" y="1224.6" font-size="21" class="fg-t">slide.</text>
+<path d="M818 1189.5 L844.6 1189.5" class="fg-flow"/>
+<path d="M850 1189.5 L841 1194.5 L841 1184.6 Z" class="fg-head"/>
+<rect x="852" y="1120.3" width="320" height="138.6" rx="10" class="fg-box"/>
+<text x="866" y="1155.3" font-size="21" font-weight="600" class="fg-t">sequential</text>
+<text x="866" y="1192.2" font-size="19" class="fg-t2 fg-mono">sequential_epg(stage,</text>
+<text x="866" y="1219.2" font-size="19" class="fg-t2 fg-mono">count, protocol) (Python)</text>
+<text x="866" y="1249.8" font-size="19" class="fg-ta fg-mono">#sequential</text>
+<text x="1158" y="1249.8" font-size="19" text-anchor="end" class="fg-tm">steps E1 to E5</text>
+<rect x="264" y="1445.8" width="214" height="56" rx="10" class="fg-box"/>
+<circle cx="288" cy="1473.8" r="15" class="fg-fill-acc"/>
+<text x="288" y="1479.8" font-size="21" text-anchor="middle" font-weight="700" class="fg-ton fg-h">F</text>
+<text x="314" y="1481.2" font-size="21" font-weight="600" class="fg-t">Herds</text>
+<path d="M224 941.2 L244 941.2 L244 1473.8 L256.6 1473.8" class="fg-flow"/>
+<path d="M262 1473.8 L253 1478.8 L253 1468.9 Z" class="fg-head"/>
+<path d="M478 1473.8 L498 1473.8 L498 1371.6 L510.6 1371.6" class="fg-flow"/>
+<path d="M516 1371.6 L507 1376.5 L507 1366.6 Z" class="fg-head"/>
+<rect x="518" y="1288.8" width="300" height="165.5" rx="10" class="fg-box-soft"/>
+<text x="532" y="1337.4" font-size="21" class="fg-t">Herd: what are the mean</text>
+<text x="532" y="1365.1" font-size="21" class="fg-t">EPG and the share of</text>
+<text x="532" y="1392.8" font-size="21" class="fg-t">animals above a treatment</text>
+<text x="532" y="1420.5" font-size="21" class="fg-t">threshold?</text>
+<path d="M818 1371.6 L844.6 1371.6" class="fg-flow"/>
+<path d="M850 1371.6 L841 1376.5 L841 1366.6 Z" class="fg-head"/>
+<rect x="852" y="1288.8" width="320" height="165.5" rx="10" class="fg-box"/>
+<text x="866" y="1323.8" font-size="21" font-weight="600" class="fg-t">herd</text>
+<text x="866" y="1360.8" font-size="19" class="fg-t2 fg-mono">mcmaster-epg herd COUNTS</text>
+<text x="866" y="1387.8" font-size="19" class="fg-t2 fg-mono">--variant V --species S</text>
+<text x="866" y="1414.8" font-size="19" class="fg-t2 fg-mono">--threshold T</text>
+<text x="866" y="1445.4" font-size="19" class="fg-ta fg-mono">#herd</text>
+<text x="1158" y="1445.4" font-size="19" text-anchor="end" class="fg-tm">steps F1 to F4</text>
+<path d="M478 1473.8 L498 1473.8 L498 1562.6 L510.6 1562.6" class="fg-flow"/>
+<path d="M516 1562.6 L507 1567.6 L507 1557.7 Z" class="fg-head"/>
+<rect x="518" y="1466.4" width="300" height="192.5" rx="10" class="fg-box-soft"/>
+<text x="532" y="1542.2" font-size="21" class="fg-t">Herd: how many animals</text>
+<text x="532" y="1570" font-size="21" class="fg-t">must I examine to find</text>
+<text x="532" y="1597.7" font-size="21" class="fg-t">infection?</text>
+<path d="M818 1562.6 L844.6 1562.6" class="fg-flow"/>
+<path d="M850 1562.6 L841 1567.6 L841 1557.7 Z" class="fg-head"/>
+<rect x="852" y="1466.4" width="320" height="192.5" rx="10" class="fg-box"/>
+<text x="866" y="1501.4" font-size="21" font-weight="600" class="fg-t">survey</text>
+<text x="866" y="1538.3" font-size="19" class="fg-t2 fg-mono">mcmaster-epg survey</text>
+<text x="866" y="1565.3" font-size="19" class="fg-t2 fg-mono">--variant V --species S</text>
+<text x="866" y="1592.3" font-size="19" class="fg-t2 fg-mono">--prevalence P</text>
+<text x="866" y="1619.3" font-size="19" class="fg-t2 fg-mono">--threshold T</text>
+<text x="866" y="1649.9" font-size="19" class="fg-ta fg-mono">#survey</text>
+<text x="1158" y="1649.9" font-size="19" text-anchor="end" class="fg-tm">step F5</text>
+<rect x="264" y="1731.3" width="214" height="80.6" rx="10" class="fg-box"/>
+<circle cx="288" cy="1771.6" r="15" class="fg-fill-acc"/>
+<text x="288" y="1777.6" font-size="21" text-anchor="middle" font-weight="700" class="fg-ton fg-h">G</text>
+<text x="314" y="1765.3" font-size="21" font-weight="600" class="fg-t">Reporting and</text>
+<text x="314" y="1792.6" font-size="21" font-weight="600" class="fg-t">citing</text>
+<path d="M224 941.2 L244 941.2 L244 1771.6 L256.6 1771.6" class="fg-flow"/>
+<path d="M262 1771.6 L253 1776.6 L253 1766.7 Z" class="fg-head"/>
+<path d="M478 1771.6 L498 1771.6 L498 1771.6 L510.6 1771.6" class="fg-flow"/>
+<path d="M516 1771.6 L507 1776.6 L507 1766.7 Z" class="fg-head"/>
+<rect x="518" y="1688.9" width="300" height="165.5" rx="10" class="fg-box-soft"/>
+<text x="532" y="1751.3" font-size="21" class="fg-t">How do I pass the data to</text>
+<text x="532" y="1779" font-size="21" class="fg-t">eggCounts or a reduction</text>
+<text x="532" y="1806.7" font-size="21" class="fg-t">test?</text>
+<path d="M818 1771.6 L844.6 1771.6" class="fg-flow"/>
+<path d="M850 1771.6 L841 1776.6 L841 1766.7 Z" class="fg-head"/>
+<rect x="852" y="1688.9" width="320" height="165.5" rx="10" class="fg-box"/>
+<text x="866" y="1723.9" font-size="21" font-weight="600" class="fg-t">epg --json</text>
+<text x="866" y="1760.9" font-size="19" class="fg-t2 fg-mono">mcmaster-epg epg ...</text>
+<text x="866" y="1787.8" font-size="19" class="fg-t2 fg-mono">--json (fields</text>
+<text x="866" y="1814.8" font-size="19" class="fg-t2 fg-mono">total_count, cf_total)</text>
+<text x="866" y="1845.4" font-size="19" class="fg-ta fg-mono">#epg</text>
+<text x="1158" y="1845.4" font-size="19" text-anchor="end" class="fg-tm">step G1</text>
+</svg>

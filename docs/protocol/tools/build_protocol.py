@@ -46,12 +46,15 @@ columns, rows}, after, note, warning, important, figures, notes, paragraphs, and
 examples = ["E10a", ..., "E10p"] (the table of built-in profiles).
 
 Inline markup: `code`, *italic*, **bold**, [text](url), ^sup^, ~sub~, \\ escapes, and
-{{out:ID}} (captured output, a block of its own), {{fig:N}} (figure with caption;
-figures are numbered in the order of their first placement, and "Fig. N" or "Figure N"
-in the text is renumbered with them),
+{{out:ID}} (captured output, a block of its own), {{fig:NAME}} (figure with caption),
+{{figref:NAME}} and {{figure:NAME}} ("Fig. N", "Figure N"), {{tabref:NAME}} ("Table N"),
+{{paperfig:N}} and {{papertab:N}} (figure or table N of Kochanowski et al. 2013),
 {{ref:KEY}} (citation number), {{par:KEY}} and {{paper:KEY}} (registers). Anything
-else, a missing output, an unused figure or reference, or a broken anchor stops the
-build.
+else, a missing output, an unused figure or reference, a figure that the text never
+refers to, a figure number written by hand ("Fig. 2") or a broken anchor stops the build.
+Figures and tables are numbered in the order of their first mention: a reference in the
+text or the placement, whichever comes first. NAME is the name of a drawing in figures.py
+(workflow, chamber, ...) or its [[figure]] number; tables are named after their part.
 """
 
 import argparse
@@ -76,7 +79,7 @@ CSS_END = "/* figure classes: end */"
 
 sys.path.insert(0, str(TOOLS))
 import figures as F  # noqa: E402
-from registers import PAPER, PARAMETERS  # noqa: E402
+from registers import LABELS, PAPER, PARAMETERS  # noqa: E402
 
 
 class BuildError(Exception):
@@ -84,6 +87,9 @@ class BuildError(Exception):
 
 
 # ====================================================================== inline markup
+HAND_FIG = re.compile(r"\b(?:Figs?|Figures?)\.?\s*\d", re.I)
+
+
 def parse_inline(s, ctx, where):
     """Parse the inline markup of s into a list of nodes."""
     out = []
@@ -93,7 +99,12 @@ def parse_inline(s, ctx, where):
 
     def flush():
         if buf:
-            out.append(("text", "".join(buf)))
+            text = "".join(buf)
+            m = HAND_FIG.search(text)
+            if m:
+                raise BuildError(f"{where}: figure number written by hand ({m.group(0)!r}); use "
+                                 "{{figref:NAME}}, {{figure:NAME}} or, for the paper, {{paperfig:N}}")
+            out.append(("text", text))
             buf.clear()
 
     def close(marker, start):
@@ -181,8 +192,8 @@ def plain_inline(nodes):
             out.append(f"[{nd[1]}]")
         elif k == "range":
             out.append(f" ({nd[1]})")
-        elif k == "figref":
-            out.append(f"{nd[1]} {nd[2]}")
+        elif k == "xref":
+            out.append(nd[2])
         elif k == "par":
             out.append(plain_inline(nd[2]))
         else:
@@ -205,16 +216,21 @@ class Ctx:
         self.manifest = self._manifest()
         self.params = dict(PARAMETERS)
         self.paper = dict(PAPER)
+        self.labels = dict(LABELS)
         for key, v in (doc.get("parameters") or {}).items():
             val = (v.get("value"), v.get("source")) if isinstance(v, dict) else (str(v), "protocol.toml")
             if key in self.params and self.params[key][0] != val[0]:
                 raise BuildError(f"parameter {key}: protocol.toml and registers.py differ")
             self.params[key] = val
+            if isinstance(v, dict) and v.get("label"):
+                self.labels[key] = v["label"]
         for key, v in (doc.get("paper") or {}).items():
             val = (v.get("text"), v.get("locator", "")) if isinstance(v, dict) else (str(v), "")
             if key in self.paper and self.paper[key][0] != val[0]:
                 raise BuildError(f"paper statement {key}: protocol.toml and registers.py differ")
             self.paper[key] = val
+            if isinstance(v, dict) and v.get("label"):
+                self.labels[key] = v["label"]
         self.refs = {}
         for r in doc.get("reference", []):
             key = r.get("key")
@@ -231,6 +247,12 @@ class Ctx:
                 raise BuildError(f"[[figure]] number {num} has no drawing (1 to {len(F.FIGURES)})")
             self.figs[num] = f
         self.fig_seen = []
+        self.fig_names = {F.slug(n): n for n in F.FIGURES}
+        self.fig_mentions = []
+        self.fig_cited = set()
+        self.tab_mentions = []
+        self.tab_names = set()
+        self.tab_referenced = set()
         self.used_pars = []
         self.used_papers = []
         self.tables = 0
@@ -278,19 +300,56 @@ class Ctx:
             if arg not in self.used_papers:
                 self.used_papers.append(arg)
             return ("par", "paper:" + arg, parse_inline(self.paper[arg][0], self, f"paper {arg}"))
+        if kind in ("figref", "figure"):
+            n = self.fig_number(arg, where)
+            self.mention_fig(n)
+            if not where.startswith(f"figure {n} "):
+                self.fig_cited.add(n)
+            return ("figref", n, "Fig." if kind == "figref" else "Figure")
+        if kind == "tabref":
+            if arg not in self.tab_mentions:
+                self.tab_mentions.append(arg)
+            self.tab_referenced.add(arg)
+            return ("tabref", arg)
+        if kind == "paperfig":
+            return ("text", f"Fig. {arg} of Kochanowski et al. (2013)")
+        if kind == "papertab":
+            return ("text", f"Table {arg} of Kochanowski et al. (2013)")
         if kind in ("out", "fig"):
             raise BuildError(f"{where}: {{{{{body}}}}} must stand in a paragraph of its own")
         raise BuildError(f"{where}: unknown placeholder {{{{{body}}}}}")
 
-    def figure_block(self, num, where):
-        try:
-            num = int(num)
-        except ValueError:
-            raise BuildError(f"{where}: figure number {num!r}") from None
+    def fig_number(self, arg, where):
+        """The drawing named by arg: its name in figures.py or its [[figure]] number."""
+        arg = str(arg).strip()
+        if arg in self.fig_names:
+            num = self.fig_names[arg]
+        else:
+            try:
+                num = int(arg)
+            except ValueError:
+                raise BuildError(f"{where}: unknown figure {arg!r}; names: "
+                                 + ", ".join(self.fig_names)) from None
         if num not in self.figs:
-            raise BuildError(f"{where}: figure {num} has no [[figure]] entry")
+            raise BuildError(f"{where}: figure {arg} has no [[figure]] entry")
+        return num
+
+    def mention_fig(self, num):
+        if num not in self.fig_mentions:
+            self.fig_mentions.append(num)
+
+    def mention_table(self, name, where):
+        if name in self.tab_names:
+            raise BuildError(f"{where}: two tables are named {name}")
+        self.tab_names.add(name)
+        if name not in self.tab_mentions:
+            self.tab_mentions.append(name)
+
+    def figure_block(self, num, where):
+        num = self.fig_number(num, where)
         if num in self.fig_seen:
-            return {"t": "p", "c": [("text", f"See Figure {num}.")]}
+            return {"t": "p", "c": [("text", "See "), ("figref", num, "Figure"), ("text", ".")]}
+        self.mention_fig(num)
         self.fig_seen.append(num)
         meta = self.figs[num]
         title = meta.get("title", "")
@@ -367,16 +426,28 @@ def inl(text, ctx, where):
     return parse_inline(str(text), ctx, where)
 
 
+TABLE_NAMES = {"lab": "materials", "decision_guide": "decision-guide",
+               "expected_results": "expected-results"}
+
+
+def table_name(where):
+    key = where.rsplit(".", 1)[-1]
+    return TABLE_NAMES.get(key, key.replace("_", "-"))
+
+
 def table_block(ctx, columns, rows, caption=None, where="table", cls=None, link_steps=None,
                 link_examples=None):
     ctx.tables += 1
+    name = table_name(where)
+    ctx.mention_table(name, where)
     head = [inl(c, ctx, where) for c in columns]
     body = []
     for r in rows:
         if len(r) != len(columns):
             raise BuildError(f"{where}: a row has {len(r)} cells, the table {len(columns)} columns")
         body.append([c if isinstance(c, list) else inl(c, ctx, where) for c in r])
-    return {"t": "table", "num": ctx.tables, "caption": inl(caption, ctx, where) if caption else None,
+    return {"t": "table", "name": name, "num": None,
+            "caption": inl(caption, ctx, where) if caption else None,
             "head": head, "rows": body, "cls": cls, "link_steps": link_steps or [],
             "link_examples": link_examples or []}
 
@@ -674,9 +745,13 @@ def build_model(doc):
             blocks = generic_block(ctx, cl, "changelog")
         part("changelog", next_num(), "Changelog of the protocol", blocks)
     # sources of stated values
-    rows = [[[("code", k)], parse_inline(ctx.params[k][0], ctx, k), inl(ctx.params[k][1], ctx, k)]
+    unlabelled = [k for k in ctx.used_pars + ctx.used_papers if k not in ctx.labels]
+    if unlabelled:
+        raise BuildError("stated values without a label (registers.LABELS or label = in "
+                         "protocol.toml): " + ", ".join(unlabelled))
+    rows = [[inl(ctx.labels[k], ctx, k), parse_inline(ctx.params[k][0], ctx, k), inl(ctx.params[k][1], ctx, k)]
             for k in ctx.used_pars]
-    rows += [[[("code", k)], [("text", "statement of the paper")],
+    rows += [[inl(ctx.labels[k], ctx, k), parse_inline(ctx.paper[k][0], ctx, k),
               [("text", f"Kochanowski et al. 2013, {ctx.paper[k][1]}" if ctx.paper[k][1] else "Kochanowski et al. 2013")]]
              for k in ctx.used_papers]
     if rows:
@@ -684,8 +759,8 @@ def build_model(doc):
              [{"t": "p", "c": [("text", "Every laboratory or numeric value stated in the text, with the "
                                         "file or publication it is taken from. Program output is "
                                         "captured, not typed: docs/protocol/outputs/MANIFEST.json.")]},
-              table_block(ctx, ["Key", "Value", "Source"], rows, "Register of stated values.", "sources",
-                          cls="wide")])
+              table_block(ctx, ["Value stated", "Value", "Source"], rows, "Register of stated values.",
+                          "sources", cls="wide")])
     missing = [n for n in ctx.figs if n not in ctx.fig_seen]
     if missing:
         raise BuildError("figures never placed with {{fig:N}} or figures = [N]: "
@@ -693,82 +768,45 @@ def build_model(doc):
     undefined = [n for n in F.FIGURES if n not in ctx.figs]
     if undefined:
         raise BuildError("figures without a [[figure]] entry: " + ", ".join(str(n) for n in undefined))
-    # Figures are numbered in the order in which they are first placed in the text; the
-    # numbers of protocol.toml ([[figure]] number, {{fig:N}}, "Fig. N" in the prose) only
-    # identify the drawing.
-    ctx.display = {n: i + 1 for i, n in enumerate(ctx.fig_seen)}
-    renumber_parts(parts, ctx.display)
+    unplaced = [F.slug(n) for n in ctx.fig_mentions if n not in ctx.fig_seen]
+    if unplaced:
+        raise BuildError("the text refers to figures that are never placed: " + ", ".join(unplaced))
+    uncited = [F.slug(n) for n in ctx.fig_seen if n not in ctx.fig_cited]
+    if uncited:
+        raise BuildError("figures placed but never referred to with {{figref:NAME}} in the text: "
+                         + ", ".join(uncited))
+    unknown = [t for t in ctx.tab_mentions if t not in ctx.tab_names]
+    if unknown:
+        raise BuildError("{{tabref:NAME}} names no table: " + ", ".join(unknown)
+                         + "; tables: " + ", ".join(sorted(ctx.tab_names)))
+    # Figures and tables are numbered in the order of their first mention (a reference in
+    # the text or the placement, whichever comes first).
+    ctx.display = {n: i + 1 for i, n in enumerate(ctx.fig_mentions)}
+    ctx.tab_display = {t: i + 1 for i, t in enumerate(ctx.tab_mentions)}
+    parts = resolve_numbers(parts, ctx)
     return ctx, parts
 
 
-FIG_REF = re.compile(r"\b(Fig\.|Figure) ([1-9])\b")
-
-
-def renumber_inline(nodes, display):
-    """Inline nodes with "Fig. N" and "Figure N" of the prose as references to figure N."""
-    out = []
-    for nd in nodes:
-        k = nd[0]
-        if k == "text":
-            pos = 0
-            for m in FIG_REF.finditer(nd[1]):
-                n = int(m.group(2))
-                if n not in display:
-                    raise BuildError(f"the text names {m.group(0)}, which is not placed")
-                if m.start() > pos:
-                    out.append(("text", nd[1][pos:m.start()]))
-                out.append(("figref", m.group(1), display[n]))
-                pos = m.end()
-            if pos < len(nd[1]):
-                out.append(("text", nd[1][pos:]))
-        elif k in ("em", "strong", "sup", "sub"):
-            out.append((k, renumber_inline(nd[1], display)))
-        elif k == "link":
-            out.append((k, nd[1], renumber_inline(nd[2], display)))
-        else:  # code, ref, par (register values), src (sources name the paper's figures)
-            out.append(nd)
-    return out
-
-
-def renumber_blocks(blocks, display):
-    for b in blocks:
-        t = b["t"]
-        if t == "p":
-            b["c"] = renumber_inline(b["c"], display)
-        elif t in ("ul", "ol", "notes"):
-            b["items"] = [renumber_inline(it, display) for it in b["items"]]
-        elif t == "dl":
-            b["items"] = [(renumber_inline(term, display), renumber_blocks(bb, display))
-                          for term, bb in b["items"]]
-        elif t == "checklist":
-            for it in b["items"]:
-                if it["title"]:
-                    it["title"] = renumber_inline(it["title"], display)
-                renumber_blocks(it["blocks"], display)
-        elif t == "table":
-            skip = {i for i, hd in enumerate(b["head"]) if plain_inline(hd).strip() == "Source"}
-            b["rows"] = [[c if i in skip else renumber_inline(c, display) for i, c in enumerate(r)]
-                         for r in b["rows"]]
-            if b["caption"]:
-                b["caption"] = renumber_inline(b["caption"], display)
-        elif t == "alert":
-            renumber_blocks(b["blocks"], display)
-        elif t == "fig":
-            b["display"] = display[b["n"]]
-            b["caption"] = renumber_inline(b["caption"], display)
-    return blocks
-
-
-def renumber_parts(parts, display):
-    for p in parts:
-        renumber_blocks(p["blocks"], display)
-        for c in p["children"]:
-            if c.get("kind") == "step":
-                c["fields"] = [(label, bl if label == "Source" else renumber_blocks(bl, display))
-                               for label, bl in c["fields"]]
-                renumber_blocks(c["figures"], display)
-            else:
-                renumber_blocks(c["blocks"], display)
+def resolve_numbers(obj, ctx):
+    """Replace figure and table references by their numbers (inline node "xref")."""
+    if isinstance(obj, tuple):
+        if obj and obj[0] == "figref":
+            d = ctx.display[obj[1]]
+            return ("xref", f"figure-{d}", f"{obj[2]} {d}")
+        if obj and obj[0] == "tabref":
+            d = ctx.tab_display[obj[1]]
+            return ("xref", f"table-{d}", f"Table {d}")
+        return tuple(resolve_numbers(x, ctx) for x in obj)
+    if isinstance(obj, list):
+        return [resolve_numbers(x, ctx) for x in obj]
+    if isinstance(obj, dict):
+        out = {k: resolve_numbers(v, ctx) for k, v in obj.items()}
+        if out.get("t") == "fig":
+            out["display"] = ctx.display[out["n"]]
+        elif out.get("t") == "table":
+            out["num"] = ctx.tab_display[out["name"]]
+        return out
+    return obj
 
 
 def keywords(doc):
@@ -924,16 +962,20 @@ def md_inline(nodes, table=False):
         elif k == "sub":
             out.append(f"<sub>{md_inline(nd[1], table)}</sub>")
         elif k == "ref":
-            out.append(f"[\\[{nd[1]}\\]](#references)")
+            out.append(f"[\\[{nd[1]}\\]](#{MD_ANCHORS.get('references', 'references')})")
         elif k == "par":
             out.append(md_inline(nd[2], table))
         elif k == "src":
             out.append("(source: " + md_inline(nd[1], table) + ")")
         elif k == "range":
             out.append(f" ({nd[1]})")
-        elif k == "figref":
-            out.append(f"{nd[1]} {nd[2]}")
+        elif k == "xref":
+            out.append(f"[{md_esc(nd[2])}](#{nd[1]})")
     return "".join(out)
+
+
+# Anchors of the Markdown target that inline rendering needs (set by MdWriter).
+MD_ANCHORS = {}
 
 
 class MdWriter:
@@ -941,8 +983,17 @@ class MdWriter:
         self.ctx = ctx
         self.doc = doc
         self.parts = parts
-        self.seen = {}
-        self.anchors = {}
+        # GitHub's heading anchors, in document order (title, contents, parts, children)
+        seen = {}
+        gh_slug(plain_inline(inl(doc["meta"]["title"], ctx, "meta")), seen)
+        gh_slug("Contents", seen)
+        self.slugs = {}
+        for p in parts:
+            self.slugs[p["id"]] = gh_slug(self.heading_plain(p), seen)
+            for c in p["children"]:
+                self.slugs[c["id"]] = gh_slug(self.heading_plain(c), seen)
+        MD_ANCHORS.clear()
+        MD_ANCHORS["references"] = self.slugs.get("references", "references")
 
     def heading_text(self, item):
         title = md_inline(item["title"])
@@ -957,8 +1008,7 @@ class MdWriter:
         return title
 
     def slug_for(self, item):
-        text = plain_inline([("text", self.heading_plain(item))])
-        return gh_slug(text, self.seen)
+        return self.slugs[item["id"]]
 
     def heading_plain(self, item):
         title = plain_inline(item["title"])
@@ -1108,6 +1158,8 @@ class MdWriter:
             return out + [""]
         if t == "table":
             out = []
+            if b["name"] in self.ctx.tab_referenced:
+                out += [f'<a id="table-{b["num"]}"></a>', ""]
             cap = f"**Table {b['num']}.**"
             if b["caption"]:
                 cap += " " + md_inline(b["caption"])
@@ -1153,7 +1205,8 @@ class MdWriter:
             cap = f"**Figure {b['display']}.** *{md_inline(b['title'])}*"
             if b["caption"]:
                 cap += " " + md_inline(b["caption"])
-            return [f"![{md_esc(alt)}](figures/{F.file_name(n)})", "", cap, ""]
+            return [f'<a id="figure-{b["display"]}"></a>', "",
+                    f"![{md_esc(alt)}](figures/{F.file_name(n, b['display'])})", "", cap, ""]
         if t == "refs":
             out = []
             for i, it in enumerate(b["items"], 1):
@@ -1247,7 +1300,8 @@ class HtmlWriter:
                 u = self.url(nd[1])
                 ext = u.startswith("http")
                 rel = ' rel="noopener"' if ext else ""
-                out.append(f'<a href="{h(u)}"{rel}>{self.inline(nd[2], False)}</a>')
+                cls = ' class="u"' if plain_inline(nd[2]).strip() == u else ""
+                out.append(f'<a href="{h(u)}"{cls}{rel}>{self.inline(nd[2], False)}</a>')
             elif k == "sup":
                 out.append(f"<sup>{self.inline(nd[1], links)}</sup>")
             elif k == "sub":
@@ -1265,9 +1319,8 @@ class HtmlWriter:
                 out.append(f'<span class="src">Source: {self.inline(nd[1], links)}</span>')
             elif k == "range":
                 out.append(f'<span class="cell-range">{h(nd[1])}</span>')
-            elif k == "figref":
-                text = f"{nd[1]} {nd[2]}"
-                out.append(f'<a href="#figure-{nd[2]}">{h(text)}</a>' if links else h(text))
+            elif k == "xref":
+                out.append(f'<a href="#{h(nd[1])}">{h(nd[2])}</a>' if links else h(nd[2]))
         return "".join(out)
 
     def render(self):
@@ -1307,7 +1360,7 @@ class HtmlWriter:
         L.append(self.hero(title_nodes))
         L.append('<div class="wrap p-layout">')
         L.append(self.toc())
-        L.append('<main id="main" class="p-main">')
+        L.append('<main id="main" class="p-main" tabindex="-1">')
         for p in self.parts:
             L.append(self.part(p))
         L.append("</main>")
@@ -1536,8 +1589,11 @@ class HtmlWriter:
             for c in b["commands"]:
                 self.copy_n += 1
                 cid = self.uid(f"cmd-{b['step']}-{self.copy_n}")
-                text = "\n".join(c["lines"])
-                out.append(f'<div class="cmd"><pre tabindex="0"><code id="{cid}">{h(text)}</code></pre>'
+                # each argument is one unit for line breaking, so a narrow screen wraps a
+                # command between arguments, not inside "--threshold"
+                text = "\n".join(" ".join(f'<span class="tok">{h(t)}</span>' for t in line.split(" "))
+                                 for line in c["lines"])
+                out.append(f'<div class="cmd"><pre tabindex="0"><code id="{cid}">{text}</code></pre>'
                            f'<button type="button" class="copy copy-cmd" data-copy="{cid}" hidden>Copy</button></div>')
             return "".join(out)
         if t == "out":
@@ -1560,7 +1616,7 @@ class HtmlWriter:
                     f'<div class="plate-art">\n{wide}{narrow}</div>'
                     f'<figcaption><span class="plate-num">Figure {b["display"]}.</span> '
                     f'<span class="plate-title">{self.inline(b["title"])}</span> {self.inline(b["caption"])} '
-                    f'<a class="plate-file" href="https://github.com/maciejkochanowski/mcmaster-epg/blob/main/docs/protocol/figures/{F.file_name(n)}" rel="noopener">SVG file</a></figcaption></figure>')
+                    f'<a class="plate-file" href="https://github.com/maciejkochanowski/mcmaster-epg/blob/main/docs/protocol/figures/{F.file_name(n, b["display"])}" rel="noopener">SVG file</a></figcaption></figure>')
         if t == "refs":
             items = []
             for it in b["items"]:
@@ -1649,8 +1705,8 @@ def txt_inline(nodes):
             out.append("(source: " + txt_inline(nd[1]) + ")")
         elif k == "range":
             out.append(f" ({nd[1]})")
-        elif k == "figref":
-            out.append(f"{nd[1]} {nd[2]}")
+        elif k == "xref":
+            out.append(nd[2])
         else:
             out.append(txt_inline(nd[1]))
     return "".join(out)
@@ -1871,7 +1927,7 @@ def deposit_metadata(doc, ctx, parts, steps, folder):
     for n in sorted(ctx.figs, key=ctx.display.get):
         f = ctx.figs[n]
         figs.append({"number": ctx.display[n], "file": "figures/" + png_name(ctx.display[n], n),
-                     "svg": f"docs/protocol/figures/{F.file_name(n)}",
+                     "svg": f"docs/protocol/figures/{F.file_name(n, ctx.display[n])}",
                      "title": plain_inline(inl(f.get("title", ""), ctx, "figure")),
                      "caption": txt_inline(inl(f.get("caption", ""), ctx, "figure")),
                      "alt": f.get("alt", ""), "placed_in": where.get(n, [])})
@@ -2044,8 +2100,8 @@ def build_docx(path, doc, ctx, parts, figdir):
                 runs(paragraph, nd[2], fmt)
             elif k == "range":
                 r = paragraph.add_run(f" ({nd[1]})")
-            elif k == "figref":
-                paragraph.add_run(f"{nd[1]} {nd[2]}")
+            elif k == "xref":
+                paragraph.add_run(nd[2])
             elif k == "src":
                 r = paragraph.add_run("(source: " + txt_inline(nd[1]) + ")")
                 r.italic = True
@@ -2269,7 +2325,8 @@ def build_all(source):
         ctx, parts = build_model(doc)
         md = MdWriter(ctx, doc, parts).render()
         page = HtmlWriter(ctx, doc, parts).render()
-        figs = {(FIG_REL / name).as_posix(): text for name, text in F.all_files(doc).items()}
+        figs = {(FIG_REL / name).as_posix(): text
+                for name, text in F.all_files(doc, ctx.display).items()}
     except F.FigureError as e:
         raise BuildError(str(e)) from None
     css_file = REPO / CSS_PATH
@@ -2283,6 +2340,12 @@ def build_all(source):
 
 
 def write_files(files, root):
+    figdir = Path(root) / FIG_REL
+    if figdir.is_dir():
+        keep = {Path(r).name for r in files if r.startswith(FIG_REL.as_posix())}
+        for p in figdir.glob("fig*.svg"):
+            if p.name not in keep:
+                p.unlink()
     for rel, text in files.items():
         path = Path(root) / rel
         path.parent.mkdir(parents=True, exist_ok=True)

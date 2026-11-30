@@ -27,6 +27,11 @@
   scroll-margin-top: 1.25rem;
 }
 
+/* the skip link moves the focus to main, which needs no ring of its own */
+.p-main:focus {
+  outline: none;
+}
+
 /* ------------------------------------------------------------------ top bar */
 .brand-link {
   display: inline-flex;
@@ -859,7 +864,13 @@
     padding: 0.35rem 1rem 0.5rem;
   }
   .step > .plate {
-    margin: 0.5rem 0.75rem 1rem;
+    margin: 0.5rem 0 1rem;
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+  }
+  .plate-art {
+    padding: 0.25rem 0;
   }
   .defs > div {
     grid-template-columns: minmax(0, 1fr);
@@ -867,6 +878,8 @@
 }
 
 /* commands and program output */
+/* A command wraps inside its box; the Copy button has its own column (its own row on
+   narrow screens), so no part of a command is ever under it. */
 .cmd {
   display: flex;
   align-items: flex-start;
@@ -882,13 +895,36 @@
   padding: 0.7rem 0.9rem;
   font-size: 0.875rem;
   line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-.cmd code {
+@media (max-width: 40rem) {
+  .cmd {
+    flex-direction: column;
+  }
+  .cmd pre {
+    align-self: stretch;
+    padding-top: 0.35rem;
+  }
+  .copy-cmd {
+    order: -1;
+    align-self: flex-end;
+  }
+}
+
+.p-main .cmd code {
   font-size: inherit;
+  overflow-wrap: anywhere;
+}
+
+.cmd .tok {
+  display: inline-block;
+  max-width: 100%;
 }
 
 .copy {
+  font-family: var(--sans);
   font-size: 0.8125rem;
 }
 
@@ -964,7 +1000,10 @@
   overflow: hidden;
 }
 
+/* The layout of a figure follows the width of its plate: the wide drawing from 760 px,
+   the narrow one below (at most 600 px wide), so that figure text is at least 12 px. */
 .plate-art {
+  container-type: inline-size;
   padding: clamp(0.4rem, 1.5vw, 1rem);
 }
 
@@ -978,12 +1017,14 @@
   display: none;
 }
 
-@media (max-width: 44.99rem) {
+@container (max-width: 759.98px) {
   .fig-wide {
     display: none;
   }
   .fig-narrow {
     display: block;
+    max-width: 600px;
+    margin: 0 auto;
   }
 }
 
@@ -1238,8 +1279,18 @@
     overflow-wrap: anywhere;
   }
 
-  .p-main a[href^="http"]::after {
+  /* the address of every link whose text is not the address itself */
+  .p-main a[href^="http"]:not(.u)::after,
+  .p-hero a[href^="http"]::after {
     content: " (" attr(href) ")";
+    font-family: var(--sans);
+    font-size: 0.8em;
+    color: #444444;
+    overflow-wrap: anywhere;
+  }
+
+  .p-main a[href^="index.html"]::after {
+    content: " (https://maciejkochanowski.github.io/mcmaster-epg/" attr(href) ")";
     font-family: var(--sans);
     font-size: 0.8em;
     color: #444444;

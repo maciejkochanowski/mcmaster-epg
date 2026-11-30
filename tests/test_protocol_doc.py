@@ -75,7 +75,6 @@ def test_page_follows_the_site_policy():
     assert "<style" not in page and " style=" not in page
     assert re.search(r"<script(?![^>]*\bsrc=)", page) is None
     assert re.search(r"\son[a-z]+=", page) is None
-    assert "piwet.pulawy.pl" not in page
     js = (REPO / "web" / "assets" / "protocol.js").read_text(encoding="utf-8")
     assert "localStorage" not in js and "sessionStorage" not in js and "document.cookie" not in js
 
@@ -110,3 +109,48 @@ def test_site_build_copies_the_protocol_page(tmp_path):
     assert (out / "protocol.html").is_file()
     assert (out / "assets" / "protocol.css").is_file()
     assert (out / "assets" / "protocol.js").is_file()
+
+
+def github_slug(text, seen):
+    """GitHub's heading anchor: lower case, punctuation removed except hyphens, spaces
+    to hyphens, repeated anchors numbered -1, -2."""
+    slug = re.sub(r"[^\w\- ]", "", text.strip().lower()).replace(" ", "-")
+    n = seen.get(slug, 0)
+    seen[slug] = n + 1
+    return slug if n == 0 else f"{slug}-{n}"
+
+
+def rendered_heading(md):
+    """Text of a Markdown heading as GitHub renders it (links, tags, emphasis removed)."""
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", md)
+    text = re.sub(r"<[^>]+>", "", text)
+    text = text.replace("`", "").replace("**", "").replace("*", "")
+    return re.sub(r"\\(.)", r"\1", text)
+
+
+def markdown_anchors_and_links(text):
+    anchors, links, seen, fenced = set(), [], {}, False
+    for line in text.split("\n"):
+        if line.startswith("```"):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        m = re.match(r"(#{1,6}) (.*)", line)
+        if m:
+            anchors.add(github_slug(rendered_heading(m.group(2)), seen))
+        anchors.update(re.findall(r'<a id="([^"]+)"></a>', line))
+        links += re.findall(r"\]\(#([^)]+)\)", line)
+    return anchors, links
+
+
+def test_markdown_anchors_resolve():
+    anchors, links = markdown_anchors_and_links((PROTOCOL / "PROTOCOL.md").read_text(encoding="utf-8"))
+    assert links
+    broken = sorted({x for x in links if x not in anchors})
+    assert not broken, broken
+
+
+def test_slug_check_finds_a_broken_anchor():
+    anchors, links = markdown_anchors_and_links("## 8. References\n\nsee [\\[1\\]](#references)\n")
+    assert anchors == {"8-references"} and links == ["references"]

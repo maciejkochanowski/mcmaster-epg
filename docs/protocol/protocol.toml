@@ -91,7 +91,7 @@ text = """
 
 **Why the count is not the EPG.** Three sources of error separate the two. *Counting error*: eggs are discrete, so even a perfectly mixed suspension gives counts that scatter around their mean (Poisson variation). *Egg loss*: not every egg of the sample reaches the counted volume and is seen; in spiked samples the share recovered depended on the egg type and on the part of the preparation read {{ref:kochanowski2013}}. *Between-sample variation*: independently prepared portions of one sample differ more than counting error explains. The nominal product count × factor ignores the last two and carries no statement of uncertainty.
 
-**What the software adds.** mcmaster-epg describes a procedure by a method profile (factor, recovery, dispersion and their uncertainty) and treats a count as negative binomial with mean recovery × EPG / factor. From this single count model it derives exact confidence limits, the EPG corrected for egg loss, limits of detection, the number of replicates for a target precision, the interval of a sequential reading record, herd-level quantities and survey size. Figure 1 shows how the laboratory and computational steps of this protocol connect.
+**What the software adds.** mcmaster-epg describes a procedure by a method profile (factor, recovery, dispersion and their uncertainty) and treats a count as negative binomial with mean recovery × EPG / factor. From this single count model it derives exact confidence limits, the EPG corrected for egg loss, limits of detection, the number of replicates for a target precision, the interval of a sequential reading record, herd-level quantities and survey size. {{figure:workflow}} shows how the laboratory and computational steps of this protocol connect.
 
 {{fig:1}}
 """
@@ -117,7 +117,7 @@ text = "The counting slide of the reference study is the FiBL McMaster chamber: 
 
 [[guidelines.definitions.items]]
 term = "Counting variant"
-text = "The part of the preparation that is read: *one grid*, *two grids*, *whole chamber* or *flotation slide* (package values `one_grid`, `two_grids`, `whole_chamber`, `flotation_slide`; see G4 and Fig. 2)."
+text = "The part of the preparation that is read: *one grid*, *two grids*, *whole chamber* or *flotation slide* (package values `one_grid`, `two_grids`, `whole_chamber`, `flotation_slide`; see G4 and {{figref:chamber}})."
 
 [[guidelines.definitions.items]]
 term = "Flotation slide"
@@ -195,7 +195,7 @@ text = "The confidence level (conf; 0.95 unless changed) is the intended coverag
 id = "G4"
 title = "Counting variants"
 text = """
-The counting variants of Raynaud's modification as used by Kochanowski et al. {{ref:kochanowski2013}} and implemented in the package (Fig. 2). The variant fixes the nominal factor and selects the method profile.
+The counting variants of Raynaud's modification as used by Kochanowski et al. {{ref:kochanowski2013}} and implemented in the package ({{figref:chamber}}). The variant fixes the nominal factor and selects the method profile.
 """
 columns = [
   "Variant (package value)",
@@ -383,7 +383,7 @@ source = "Kochanowski et al. 2013, Materials and Methods and Discussion; package
 [[materials.lab]]
 item = "McMaster chamber"
 spec = "FiBL McMaster chamber (Research Institute of Organic Agriculture, Frick, Switzerland): two halves of {{par:half_mm}}, each with one engraved grid of {{par:grid_mm}}; whole chamber {{par:chamber_ml}}. The built-in profiles apply to this chamber."
-source = "Kochanowski et al. 2013, Materials and Methods and Fig. 1"
+source = "Kochanowski et al. 2013, Materials and Methods and {{paperfig:1}}"
 
 [[materials.lab]]
 item = "Flotation tube and cover slips"
@@ -466,7 +466,7 @@ The software is a research and teaching tool. Its results are only as good as th
 
 [[before_start.items]]
 title = "Define the question"
-text = "Use the decision guide below (Fig. 4) to match the question to a task, a command and the steps of this protocol."
+text = "Use the decision guide below ({{figref:decision-tree}}) to match the question to a task, a command and the steps of this protocol."
 
 [[before_start.items]]
 title = "Fix the method completely and record it"
@@ -603,9 +603,9 @@ title = "Count the eggs in one counting variant"
 purpose = "Obtain an integer count from a defined part of the chamber; the part read fixes the factor and the method profile."
 action = "Count the eggs at {{par:magnification}} magnification in the chosen part of the chamber {{ref:kochanowski2013}}. The FiBL McMaster chamber has two halves, each of {{par:half_mm}} and each carrying one engraved grid of {{par:grid_mm}}; the rest of a half is the field outside its grid. Read one of: **one grid**, the engraved grid of one half (nominal factor {{par:factor_one_grid}}); **two grids**, the engraved grids of both halves ({{par:factor_two_grids}}); **whole chamber**, every field of both halves, inside and outside the grids ({{par:factor_whole_chamber}}). Record the variant with the count."
 expected = "One non-negative integer per reading, together with the variant read."
-note = "The variant fixes the nominal factor and the method profile (G4, Fig. 2). Counting rules for eggs on the grid lines and identification criteria: follow your laboratory SOP; not specified by the package or the reference study."
+note = "The variant fixes the nominal factor and the method profile (G4, {{figref:chamber}}). Counting rules for eggs on the grid lines and identification criteria: follow your laboratory SOP; not specified by the package or the reference study."
 figures = [2]
-source = "Magnification and chamber dimensions: Kochanowski et al. 2013, Materials and Methods and Fig. 1 (p. 265); factors: Discussion (p. 270) and package `RAYNAUD_FACTORS`."
+source = "Magnification and chamber dimensions: Kochanowski et al. 2013, Materials and Methods and {{paperfig:1}} (p. 265); factors: Discussion (p. 270) and package `RAYNAUD_FACTORS`."
 
 [[section.step]]
 id = "A4"
@@ -810,7 +810,7 @@ id = "C4"
 title = "Interpret a result near the limit of detection"
 purpose = "Avoid over-reading low counts and negative results."
 action = "Compare the result with LOD50 and LOD95 of the profile and report the interval, not the point estimate alone. Report a negative reading as *no eggs seen*, together with the LOD95 of the profile: the EPG that would be detected in 95% of single examinations."
-click_path = "Browser application → One sample (`#epg`) → result card: interval plot with the LOD50 and LOD95 markers (Fig. 5)."
+click_path = "Browser application → One sample (`#epg`) → result card: interval plot with the LOD50 and LOD95 markers ({{figref:interval-plot}})."
 expected = "A report of the form *EPG x (95% CI a to b); LOD50 c, LOD95 d EPG*, or *no eggs seen; LOD95 d EPG*, with the profile named."
 note = "A negative count is not proof of absence: a sample at the LOD95 is still negative in one examination in twenty, and below LOD50 most examinations are negative. The published LOD of Table 4 is a different quantity (G3) and is not expected to equal the fitted LOD50."
 
@@ -865,7 +865,7 @@ With a built-in profile, the limit from the detection curve fitted to the spiked
 
 {{out:E07}}
 
-The four counting variants for *Ascaris suum* in pig faeces, at probabilities 0.5 and 0.95:
+The four counting variants for *Ascaris suum* in pig faeces, at probabilities 0.5 and 0.95 ({{figref:detection-curve}}):
 
 {{out:E08h}}
 
@@ -913,7 +913,7 @@ Some laboratories read a sample in stages and stop at the first stage with eggs.
 id = "E1"
 title = "Read in stages and record the stage"
 purpose = "Use the larger volumes only for samples that are negative on the grids, and keep the record that the analysis needs."
-action = "Read the two grids. If they hold eggs, record stage 1 and the count. If not, read the whole chamber of the same filling; if it holds eggs, record stage 2 and the count. If not, read a flotation slide prepared from the suspension (step A4); record stage 3 and the count, or *negative* if it holds no eggs."
+action = "Read the two grids. If they hold eggs, record stage 1 and the count. If not, read the whole chamber of the same filling; if it holds eggs, record stage 2 and the count. If not, read a flotation slide prepared from the suspension (step A4); record stage 3 and the count, or *negative* if it holds no eggs ({{figref:sequential-flow}})."
 click_path = "Browser application → Sequential reading (`#sequential`)."
 expected = "One record per sample: stage 1, 2 or 3 with its count, or negative."
 note = "The stored value count × factor does not replace the record; keep the stage and the count (step A5). The stages need not be the Raynaud variants: other variant names or method profiles can be passed to `SequentialProtocol`."
@@ -945,7 +945,7 @@ title = "Describe the detection of the whole protocol"
 purpose = "Know how often the protocol finds eggs, and at which stage."
 action = "`protocol_lod(protocol)` gives LOD50 and LOD95 of the whole protocol; `protocol_detection(epg, protocol)` the probability that any stage finds eggs; `stage_detection(epg, protocol)` that of each stage read alone; `stage_probabilities(epg, protocol)` the share of samples that stop at each stage."
 click_path = "Browser application → Sequential reading → What to compute: Detection limits of the protocol, or Detection at a given EPG → True EPG values → Calculate."
-expected = "In the output of step E2, `protocol_lod` gives the LOD50 and LOD95 of the protocol, and the pair printed after `protocol_detection` compares the whole protocol with the two grids read alone at 25 EPG: the protocol detects eggs in a much larger share of samples. The stage probabilities at the same EPG sum to one with the negative share. Figure 8 shows these shares over the range of EPG."
+expected = "In the output of step E2, `protocol_lod` gives the LOD50 and LOD95 of the protocol, and the pair printed after `protocol_detection` compares the whole protocol with the two grids read alone at 25 EPG: the protocol detects eggs in a much larger share of samples. The stage probabilities at the same EPG sum to one with the negative share. {{figure:sequential-detection}} shows these shares over the range of EPG."
 note = "The limits of detection of the protocol use the count model, not a detection curve fitted to the protocol; the grids are part of the chamber and do not enter them."
 figures = [8]
 
@@ -1021,7 +1021,7 @@ Read the four blocks of the output of step F2 in order.
 
 **Gamma aggregation model.** Estimates and intervals of the same quantities, narrower but valid only as far as the model holds.
 """
-click_path = "Browser application → Herd → Show tables → Calculate; the result card draws the ranges and the model intervals (Fig. 7)."
+click_path = "Browser application → Herd → Show tables → Calculate; the result card draws the ranges and the model intervals ({{figref:herd}})."
 expected = "The limits without assumptions are wide because one McMaster count cannot place an animal near the threshold on one side of it. The gamma-model intervals lie inside them when the model fits. Without assumptions infection has no upper limit, and under the model its interval often extends to all animals (step F4)."
 note = "Report both: the limits without assumptions state what the counts alone establish; the model adds precision only as far as it holds."
 figures = [7]

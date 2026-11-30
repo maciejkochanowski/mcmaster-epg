@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1032" width="1200" height="1032" role="img" aria-labelledby="f7w-title f7w-desc">
+<title id="f7w-title">Herd result</title>
+<desc id="f7w-desc">Chart of herd results: apparent prevalence, mean EPG, and for two EPG thresholds the wide ranges without assumptions beside the narrower gamma-model intervals.</desc>
+<style>
+svg{font-family:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif}
+.fg-h{font-family:"Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif}
+.fg-mono{font-family:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace}
+.fg-bg{fill:#ffffff}
+.fg-lane{fill:#f3f6f5;stroke:#c6d0cc;stroke-width:1}
+.fg-box{fill:#ffffff;stroke:#7c8c87;stroke-width:1.5}
+.fg-box-soft{fill:#e9efed;stroke:#c6d0cc;stroke-width:1}
+.fg-box-acc{fill:#d9eae6;stroke:#0b5d5b;stroke-width:1.5}
+.fg-box-sig{fill:#f3e3c4;stroke:#a9670f;stroke-width:1.5}
+.fg-box-ex{fill:#ffffff;stroke:#a9670f;stroke-width:1.5}
+.fg-box-dash{fill:#ffffff;stroke:#7c8c87;stroke-width:1.5;stroke-dasharray:6 4}
+.fg-fill-acc{fill:#0b5d5b}
+.fg-tag{fill:#ffffff;stroke:#0b5d5b;stroke-width:1.2}
+.fg-t{fill:#16201e}
+.fg-t2{fill:#364240}
+.fg-tm{fill:#55625e}
+.fg-ta{fill:#0a5553}
+.fg-ts{fill:#7c4a06}
+.fg-ton{fill:#ffffff}
+.fg-flow{fill:none;stroke:#0b5d5b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fg-head{fill:#0b5d5b}
+.fg-line{fill:none;stroke:#364240;stroke-width:1.5}
+.fg-thin{fill:none;stroke:#7c8c87;stroke-width:1}
+.fg-dim{fill:none;stroke:#55625e;stroke-width:1.2}
+.fg-grid{fill:none;stroke:#c6d0cc;stroke-width:1}
+.fg-axis{fill:none;stroke:#7c8c87;stroke-width:1.2}
+.fg-ci{fill:none;stroke:#a9670f;stroke-width:3.5;stroke-linecap:butt}
+.fg-cap{fill:none;stroke:#a9670f;stroke-width:2}
+.fg-pt{fill:#0b5d5b;stroke:#ffffff;stroke-width:2}
+.fg-pt-open{fill:#ffffff;stroke:#0b5d5b;stroke-width:2.5}
+.fg-curve{fill:none;stroke:#0b5d5b;stroke-width:2;stroke-linejoin:round}
+.fg-mark{fill:#ffffff;stroke:#364240;stroke-width:2}
+.fg-mark-fill{fill:#364240;stroke:#ffffff;stroke-width:1.5}
+.fg-ref1{fill:none;stroke:#364240;stroke-width:1.5;stroke-dasharray:2 4}
+.fg-ref2{fill:none;stroke:#364240;stroke-width:1.5;stroke-dasharray:9 5}
+.fg-band-bg{fill:#f3e3c4}
+.fg-hatch{stroke:#a9670f;stroke-opacity:0.6;stroke-width:1.2}
+.fg-band{fill:none;stroke:#a9670f;stroke-width:1.2;stroke-dasharray:5 3}
+.fg-open{fill:#a9670f}
+.fg-s1{fill:#0b5d5b}
+.fg-s2{fill:#4a948b}
+.fg-s3{fill:#93c6bd}
+.fg-neg{fill:#e9efed;stroke:#7c8c87;stroke-width:1;stroke-dasharray:3 2}
+.fg-ts1{fill:#ffffff}
+.fg-ts2{fill:#16201e}
+.fg-ts3{fill:#16201e}
+.fg-gap{fill:none;stroke:#ffffff;stroke-width:2}
+.fg-slide{fill:#ffffff;stroke:#7c8c87;stroke-width:1.5}
+.fg-field{fill:#e9efed;stroke:#364240;stroke-width:1.5}
+.fg-grid-fill{fill:#0b5d5b;fill-opacity:0.2;stroke:#0b5d5b;stroke-width:1.8}
+.fg-engr{fill:none;stroke:#0b5d5b;stroke-width:1;stroke-opacity:0.8}
+.fg-read{fill:#0b5d5b;fill-opacity:0.42;stroke:#0b5d5b;stroke-width:2.5}
+.fg-unread{fill:#ffffff;stroke:#7c8c87;stroke-width:1.2;stroke-dasharray:4 3}
+.fg-liquid{fill:#d9eae6;stroke:none}
+.fg-glass{fill:none;stroke:#364240;stroke-width:2.2;stroke-linejoin:round}
+.fg-slip{fill:#ffffff;stroke:#364240;stroke-width:1.8}
+.fg-egg{fill:#f3e3c4;stroke:#a9670f;stroke-width:1.4}
+.fg-halo{paint-order:stroke;stroke:#ffffff;stroke-width:5px;stroke-linejoin:round}
+.fg-halo-paper{paint-order:stroke;stroke:#f3f6f5;stroke-width:5px;stroke-linejoin:round}
+@media (prefers-color-scheme: dark) {
+  .fg-bg{fill:#131c1a}
+  .fg-lane{fill:#0d1413;stroke:#2b3836;stroke-width:1}
+  .fg-box{fill:#131c1a;stroke:#64776f;stroke-width:1.5}
+  .fg-box-soft{fill:#1a2523;stroke:#2b3836;stroke-width:1}
+  .fg-box-acc{fill:#15332f;stroke:#5fc1b4;stroke-width:1.5}
+  .fg-box-sig{fill:#3a2d15;stroke:#e2a84a;stroke-width:1.5}
+  .fg-box-ex{fill:#131c1a;stroke:#e2a84a;stroke-width:1.5}
+  .fg-box-dash{fill:#131c1a;stroke:#64776f;stroke-width:1.5;stroke-dasharray:6 4}
+  .fg-fill-acc{fill:#5fc1b4}
+  .fg-tag{fill:#131c1a;stroke:#5fc1b4;stroke-width:1.2}
+  .fg-t{fill:#e2e9e6}
+  .fg-t2{fill:#c2cdc9}
+  .fg-tm{fill:#9aa8a4}
+  .fg-ta{fill:#7fd0c5}
+  .fg-ts{fill:#edc078}
+  .fg-ton{fill:#052220}
+  .fg-flow{fill:none;stroke:#5fc1b4;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .fg-head{fill:#5fc1b4}
+  .fg-line{fill:none;stroke:#c2cdc9;stroke-width:1.5}
+  .fg-thin{fill:none;stroke:#64776f;stroke-width:1}
+  .fg-dim{fill:none;stroke:#9aa8a4;stroke-width:1.2}
+  .fg-grid{fill:none;stroke:#2b3836;stroke-width:1}
+  .fg-axis{fill:none;stroke:#64776f;stroke-width:1.2}
+  .fg-ci{fill:none;stroke:#e2a84a;stroke-width:3.5;stroke-linecap:butt}
+  .fg-cap{fill:none;stroke:#e2a84a;stroke-width:2}
+  .fg-pt{fill:#5fc1b4;stroke:#131c1a;stroke-width:2}
+  .fg-pt-open{fill:#131c1a;stroke:#5fc1b4;stroke-width:2.5}
+  .fg-curve{fill:none;stroke:#5fc1b4;stroke-width:2;stroke-linejoin:round}
+  .fg-mark{fill:#131c1a;stroke:#c2cdc9;stroke-width:2}
+  .fg-mark-fill{fill:#c2cdc9;stroke:#131c1a;stroke-width:1.5}
+  .fg-ref1{fill:none;stroke:#c2cdc9;stroke-width:1.5;stroke-dasharray:2 4}
+  .fg-ref2{fill:none;stroke:#c2cdc9;stroke-width:1.5;stroke-dasharray:9 5}
+  .fg-band-bg{fill:#3a2d15}
+  .fg-hatch{stroke:#e2a84a;stroke-opacity:0.6;stroke-width:1.2}
+  .fg-band{fill:none;stroke:#e2a84a;stroke-width:1.2;stroke-dasharray:5 3}
+  .fg-open{fill:#e2a84a}
+  .fg-s1{fill:#6fcabd}
+  .fg-s2{fill:#2a7067}
+  .fg-s3{fill:#1c3f3b}
+  .fg-neg{fill:#1a2523;stroke:#64776f;stroke-width:1;stroke-dasharray:3 2}
+  .fg-ts1{fill:#052220}
+  .fg-ts2{fill:#e2e9e6}
+  .fg-ts3{fill:#e2e9e6}
+  .fg-gap{fill:none;stroke:#131c1a;stroke-width:2}
+  .fg-slide{fill:#131c1a;stroke:#64776f;stroke-width:1.5}
+  .fg-field{fill:#1a2523;stroke:#c2cdc9;stroke-width:1.5}
+  .fg-grid-fill{fill:#5fc1b4;fill-opacity:0.2;stroke:#5fc1b4;stroke-width:1.8}
+  .fg-engr{fill:none;stroke:#5fc1b4;stroke-width:1;stroke-opacity:0.8}
+  .fg-read{fill:#5fc1b4;fill-opacity:0.42;stroke:#5fc1b4;stroke-width:2.5}
+  .fg-unread{fill:#131c1a;stroke:#64776f;stroke-width:1.2;stroke-dasharray:4 3}
+  .fg-liquid{fill:#15332f;stroke:none}
+  .fg-glass{fill:none;stroke:#c2cdc9;stroke-width:2.2;stroke-linejoin:round}
+  .fg-slip{fill:#131c1a;stroke:#c2cdc9;stroke-width:1.8}
+  .fg-egg{fill:#3a2d15;stroke:#e2a84a;stroke-width:1.4}
+  .fg-halo{paint-order:stroke;stroke:#131c1a;stroke-width:5px;stroke-linejoin:round}
+  .fg-halo-paper{paint-order:stroke;stroke:#0d1413;stroke-width:5px;stroke-linejoin:round}
+}
+</style>
+<defs><pattern id="f7w-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" class="fg-band-bg"/><line x1="0" y1="0" x2="0" y2="7" class="fg-hatch"/></pattern></defs>
+<rect x="0" y="0" width="1200" height="1032" class="fg-bg"/>
+<text x="28" y="52" font-size="30" font-weight="700" class="fg-t fg-h">A</text>
+<text x="62" y="52" font-size="25" font-weight="600" class="fg-t fg-h">Share of animals</text>
+<rect x="28" y="70" width="38" height="16" fill="url(#f7w-hatch)"/>
+<rect x="28" y="70" width="38" height="16" class="fg-band"/>
+<text x="80" y="84" font-size="19" class="fg-t2">range without assumptions about the EPG distribution (95%)</text>
+<line x1="28" y1="115.5" x2="66" y2="115.5" class="fg-ci"/>
+<circle cx="47" cy="115.5" r="6" class="fg-pt"/>
+<text x="80" y="121.5" font-size="19" class="fg-t2">estimate and 95% interval (exact binomial, or gamma aggregation model)</text>
+<line x1="370" y1="126" x2="370" y2="690" class="fg-grid"/>
+<text x="370" y="717" font-size="19" text-anchor="middle" class="fg-tm">0%</text>
+<line x1="565" y1="126" x2="565" y2="690" class="fg-grid"/>
+<text x="565" y="717" font-size="19" text-anchor="middle" class="fg-tm">25%</text>
+<line x1="760" y1="126" x2="760" y2="690" class="fg-grid"/>
+<text x="760" y="717" font-size="19" text-anchor="middle" class="fg-tm">50%</text>
+<line x1="955" y1="126" x2="955" y2="690" class="fg-grid"/>
+<text x="955" y="717" font-size="19" text-anchor="middle" class="fg-tm">75%</text>
+<line x1="1150" y1="126" x2="1150" y2="690" class="fg-grid"/>
+<text x="1150" y="717" font-size="19" text-anchor="middle" class="fg-tm">100%</text>
+<line x1="370" y1="690" x2="1150" y2="690" class="fg-axis"/>
+<text x="760" y="750" font-size="19" text-anchor="middle" class="fg-t2">Animals (%)</text>
+<text x="28" y="168" font-size="21" font-weight="600" class="fg-t">Positive animals</text>
+<text x="28" y="190" font-size="19" class="fg-tm">apparent prevalence, exact 95% CI</text>
+<line x1="504.8" y1="174" x2="781.9" y2="174" class="fg-ci"/>
+<line x1="504.8" y1="167" x2="504.8" y2="181" class="fg-cap"/>
+<line x1="781.9" y1="167" x2="781.9" y2="181" class="fg-cap"/>
+<circle cx="630" cy="174" r="6" class="fg-pt"/>
+<text x="630" y="160" font-size="19" text-anchor="middle" font-weight="650" class="fg-t fg-halo">33.3%</text>
+<text x="504.8" y="207" font-size="19" text-anchor="middle" class="fg-tm fg-halo">17.3%</text>
+<text x="781.9" y="207" font-size="19" text-anchor="middle" class="fg-tm fg-halo">52.8%</text>
+<text x="28" y="244" font-size="21" font-weight="600" class="fg-t">Infected (any eggs)</text>
+<text x="28" y="266" font-size="19" class="fg-tm">without assumptions: at least</text>
+<rect x="504.9" y="242" width="645.1" height="16" fill="url(#f7w-hatch)"/>
+<path d="M1154 242 H504.9 V258 H1154" class="fg-band"/>
+<path d="M1152 243 L1161 250 L1152 257 Z" class="fg-open"/>
+<text x="504.9" y="283" font-size="19" text-anchor="middle" class="fg-tm fg-halo">17.3%</text>
+<text x="1146" y="236" font-size="19" text-anchor="end" class="fg-tm fg-halo">no upper limit</text>
+<text x="28" y="331" font-size="19" class="fg-tm">gamma model</text>
+<line x1="503.6" y1="326" x2="1150" y2="326" class="fg-ci"/>
+<line x1="503.6" y1="319" x2="503.6" y2="333" class="fg-cap"/>
+<line x1="1150" y1="319" x2="1150" y2="333" class="fg-cap"/>
+<circle cx="646.1" cy="326" r="6" class="fg-pt"/>
+<text x="646.1" y="312" font-size="19" text-anchor="middle" font-weight="650" class="fg-t fg-halo">35.4%</text>
+<text x="503.6" y="359" font-size="19" text-anchor="middle" class="fg-tm fg-halo">17.1%</text>
+<text x="1150" y="359" font-size="19" text-anchor="middle" class="fg-tm fg-halo">100.0%</text>
+<text x="28" y="396" font-size="21" font-weight="600" class="fg-t">True EPG ≥ 50</text>
+<text x="28" y="418" font-size="19" class="fg-tm">without assumptions</text>
+<rect x="382.3" y="394" width="512.9" height="16" fill="url(#f7w-hatch)"/>
+<rect x="382.3" y="394" width="512.9" height="16" class="fg-band"/>
+<text x="382.3" y="435" font-size="19" text-anchor="middle" class="fg-tm fg-halo">1.6%</text>
+<text x="895.2" y="435" font-size="19" text-anchor="middle" class="fg-tm fg-halo">67.3%</text>
+<text x="28" y="483" font-size="19" class="fg-tm">gamma model</text>
+<line x1="469.8" y1="478" x2="769" y2="478" class="fg-ci"/>
+<line x1="469.8" y1="471" x2="469.8" y2="485" class="fg-cap"/>
+<line x1="769" y1="471" x2="769" y2="485" class="fg-cap"/>
+<circle cx="598.7" cy="478" r="6" class="fg-pt"/>
+<text x="598.7" y="464" font-size="19" text-anchor="middle" font-weight="650" class="fg-t fg-halo">29.3%</text>
+<text x="469.8" y="511" font-size="19" text-anchor="middle" class="fg-tm fg-halo">12.8%</text>
+<text x="769" y="511" font-size="19" text-anchor="middle" class="fg-tm fg-halo">51.2%</text>
+<text x="28" y="548" font-size="21" font-weight="600" class="fg-t">True EPG ≥ 150</text>
+<text x="28" y="570" font-size="19" class="fg-tm">without assumptions</text>
+<rect x="370" y="546" width="467.3" height="16" fill="url(#f7w-hatch)"/>
+<rect x="370" y="546" width="467.3" height="16" class="fg-band"/>
+<text x="370" y="587" font-size="19" text-anchor="middle" class="fg-tm fg-halo">0.0%</text>
+<text x="837.3" y="587" font-size="19" text-anchor="middle" class="fg-tm fg-halo">59.9%</text>
+<text x="28" y="635" font-size="19" class="fg-tm">gamma model</text>
+<line x1="401.9" y1="630" x2="647" y2="630" class="fg-ci"/>
+<line x1="401.9" y1="623" x2="401.9" y2="637" class="fg-cap"/>
+<line x1="647" y1="623" x2="647" y2="637" class="fg-cap"/>
+<circle cx="487.8" cy="630" r="6" class="fg-pt"/>
+<text x="487.8" y="616" font-size="19" text-anchor="middle" font-weight="650" class="fg-t fg-halo">15.1%</text>
+<text x="401.9" y="663" font-size="19" text-anchor="middle" class="fg-tm fg-halo">4.1%</text>
+<text x="647" y="663" font-size="19" text-anchor="middle" class="fg-tm fg-halo">35.5%</text>
+<text x="28" y="798" font-size="30" font-weight="700" class="fg-t fg-h">B</text>
+<text x="62" y="798" font-size="25" font-weight="600" class="fg-t fg-h">Mean EPG of the herd, corrected for egg loss</text>
+<line x1="370" y1="828" x2="370" y2="934" class="fg-grid"/>
+<text x="370" y="961" font-size="19" text-anchor="middle" class="fg-tm">10</text>
+<line x1="508.2" y1="828" x2="508.2" y2="934" class="fg-grid"/>
+<text x="508.2" y="961" font-size="19" text-anchor="middle" class="fg-tm">20</text>
+<line x1="690.9" y1="828" x2="690.9" y2="934" class="fg-grid"/>
+<text x="690.9" y="961" font-size="19" text-anchor="middle" class="fg-tm">50</text>
+<line x1="829.1" y1="828" x2="829.1" y2="934" class="fg-grid"/>
+<text x="829.1" y="961" font-size="19" text-anchor="middle" class="fg-tm">100</text>
+<line x1="967.3" y1="828" x2="967.3" y2="934" class="fg-grid"/>
+<text x="967.3" y="961" font-size="19" text-anchor="middle" class="fg-tm">200</text>
+<line x1="1150" y1="828" x2="1150" y2="934" class="fg-grid"/>
+<text x="1150" y="961" font-size="19" text-anchor="middle" class="fg-tm">500</text>
+<line x1="370" y1="934" x2="1150" y2="934" class="fg-axis"/>
+<text x="760" y="994" font-size="19" text-anchor="middle" class="fg-t2">EPG (log scale)</text>
+<text x="28" y="880" font-size="21" font-weight="600" class="fg-t">Mean EPG</text>
+<text x="28" y="902" font-size="19" class="fg-tm">factor 20.3, 95% CI</text>
+<line x1="494.7" y1="886" x2="1030.4" y2="886" class="fg-ci"/>
+<line x1="494.7" y1="879" x2="494.7" y2="893" class="fg-cap"/>
+<line x1="1030.4" y1="879" x2="1030.4" y2="893" class="fg-cap"/>
+<circle cx="716.3" cy="886" r="7" class="fg-pt"/>
+<text x="716.3" y="872" font-size="21" text-anchor="middle" font-weight="650" class="fg-t fg-halo">57</text>
+<text x="494.7" y="919" font-size="19" text-anchor="middle" class="fg-tm fg-halo">19</text>
+<text x="1030.4" y="919" font-size="19" text-anchor="middle" class="fg-tm fg-halo">274</text>
+</svg>
